@@ -2,7 +2,6 @@ import { supabaseClient } from "./script.js";
 
 const MAX_VIDEO_BYTES = 25 * 1024 * 1024; // 25 MB free-tier safety cap
 
-// Creator-diversity rotation (prevents one account from playing back-to-back)
 function interleaveByCreator(videos) {
     const buckets = new Map();
     for (const video of videos) {
@@ -72,6 +71,8 @@ export async function loadLiveFeed() {
 function setupCreateStudio() {
     const fileInput = document.getElementById("videoFileInput");
     const dropZone = document.getElementById("videoDropZone");
+    const guidelineCard = document.getElementById("guidelineCard");
+    const guidelineMiniTab = document.getElementById("guidelineMiniTab");
     const changeBtn = document.getElementById("changeVideoBtn");
     const placeholder = document.getElementById("dropPlaceholder");
     const previewPlayer = document.getElementById("videoPreviewPlayer");
@@ -82,18 +83,56 @@ function setupCreateStudio() {
     if (!fileInput || !publishBtn) return;
 
     let currentPreviewUrl = null;
+    let selectedFile = null;
 
-    // Tap "+ Add Your video here" to open Windows file picker (only when no video is loaded yet)
+    function updateButtonStates(hasVideo) {
+        if (changeBtn) {
+            changeBtn.disabled = !hasVideo;
+            changeBtn.style.backgroundColor = hasVideo ? "#0066ff" : "#e2e8f0";
+            changeBtn.style.color = hasVideo ? "#ffffff" : "#94a3b8";
+            changeBtn.style.borderColor = hasVideo ? "#0066ff" : "#cbd5e1";
+            changeBtn.style.cursor = hasVideo ? "pointer" : "not-allowed";
+        }
+        if (publishBtn) {
+            publishBtn.disabled = !hasVideo;
+            publishBtn.style.backgroundColor = hasVideo ? "#0066ff" : "#cbd5e1";
+            publishBtn.style.color = hasVideo ? "#ffffff" : "#64748b";
+            publishBtn.style.boxShadow = hasVideo ? "0 8px 20px rgba(0, 102, 255, 0.25)" : "none";
+            publishBtn.style.cursor = hasVideo ? "pointer" : "not-allowed";
+        }
+    }
+
+    updateButtonStates(false);
+
+    // Tapping the compact "Community Guidelines" tab opens the full banner back up
+    if (guidelineMiniTab) {
+        guidelineMiniTab.addEventListener("click", () => {
+            guidelineMiniTab.style.display = "none";
+            if (guidelineCard) guidelineCard.style.display = "flex";
+        });
+    }
+
+    // Tapping the expanded banner while a video is loaded collapses it back into the tab
+    if (guidelineCard) {
+        guidelineCard.addEventListener("click", (e) => {
+            if (!selectedFile) return;
+            if (e.target.closest("#guidelineSpeakerBtn")) return;
+            guidelineCard.style.display = "none";
+            if (guidelineMiniTab) guidelineMiniTab.style.display = "flex";
+        });
+    }
+
     if (dropZone) {
-        dropZone.addEventListener("click", (e) => {
-            if (previewPlayer && previewPlayer.style.display === "block") return;
+        dropZone.addEventListener("click", () => {
+            if (selectedFile) return;
             fileInput.click();
         });
     }
 
-    // "Change Video" completely removes the video and resets back to "+ Add Your video here"
     if (changeBtn) {
         changeBtn.addEventListener("click", () => {
+            if (!selectedFile) return;
+            selectedFile = null;
             if (previewPlayer) {
                 previewPlayer.pause();
                 previewPlayer.removeAttribute("src");
@@ -105,8 +144,12 @@ function setupCreateStudio() {
                 currentPreviewUrl = null;
             }
             fileInput.value = "";
+            if (dropZone) dropZone.classList.remove("has-video");
+            if (guidelineMiniTab) guidelineMiniTab.style.display = "none";
+            if (guidelineCard) guidelineCard.style.display = "flex";
             if (placeholder) placeholder.style.display = "flex";
             statusMsg.textContent = "";
+            updateButtonStates(false);
         });
     }
 
@@ -118,27 +161,29 @@ function setupCreateStudio() {
             statusMsg.style.color = "#dc2626";
             statusMsg.textContent = "Keep videos under 25 MB for fast loading.";
             fileInput.value = "";
+            selectedFile = null;
+            updateButtonStates(false);
             return;
         }
 
+        selectedFile = file;
         statusMsg.textContent = "";
         if (currentPreviewUrl) URL.revokeObjectURL(currentPreviewUrl);
         currentPreviewUrl = URL.createObjectURL(file);
 
+        if (guidelineCard) guidelineCard.style.display = "none";
+        if (guidelineMiniTab) guidelineMiniTab.style.display = "flex";
         if (placeholder) placeholder.style.display = "none";
+        if (dropZone) dropZone.classList.add("has-video");
         if (previewPlayer) {
             previewPlayer.src = currentPreviewUrl;
             previewPlayer.style.display = "block";
         }
+        updateButtonStates(true);
     });
 
     publishBtn.addEventListener("click", async () => {
-        const file = fileInput.files && fileInput.files;
-        if (!file) {
-            statusMsg.style.color = "#dc2626";
-            statusMsg.textContent = "Tap '+ Add Your video here' to select a video first.";
-            return;
-        }
+        if (!selectedFile) return;
 
         const { data: { user } } = await supabaseClient.auth.getUser();
         if (!user) {
@@ -152,12 +197,12 @@ function setupCreateStudio() {
         statusMsg.style.color = "#0066ff";
         statusMsg.textContent = "Uploading your creation...";
 
-        const ext = file.name.split(".").pop() || "mp4";
+        const ext = selectedFile.name.split(".").pop() || "mp4";
         const filePath = `${user.id}/${Date.now()}.${ext}`;
 
         const { error: uploadError } = await supabaseClient.storage
             .from("videos")
-            .upload(filePath, file, { contentType: file.type || "video/mp4" });
+            .upload(filePath, selectedFile, { contentType: selectedFile.type || "video/mp4" });
 
         if (uploadError) {
             publishBtn.disabled = false;
