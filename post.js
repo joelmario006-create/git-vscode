@@ -104,7 +104,6 @@ function setupCreateStudio() {
 
     updateButtonStates(false);
 
-    // Tapping the compact "Community Guidelines" tab opens the full banner back up
     if (guidelineMiniTab) {
         guidelineMiniTab.addEventListener("click", () => {
             guidelineMiniTab.style.display = "none";
@@ -112,7 +111,6 @@ function setupCreateStudio() {
         });
     }
 
-    // Tapping the expanded banner while a video is loaded collapses it back into the tab
     if (guidelineCard) {
         guidelineCard.addEventListener("click", (e) => {
             if (!selectedFile) return;
@@ -154,7 +152,8 @@ function setupCreateStudio() {
     }
 
     fileInput.addEventListener("change", () => {
-        const file = fileInput.files && fileInput.files;
+        const files = fileInput.files;
+        const file = files && files.length > 0 ? files[0] : null;
         if (!file) return;
 
         if (file.size > MAX_VIDEO_BYTES) {
