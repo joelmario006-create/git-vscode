@@ -253,8 +253,10 @@
                 <div class="plus-circle">+</div>
                 <div class="drop-label">Add Your video here</div>
             </div>
-            <video id="videoPreviewPlayer" playsinline controls></video>
-        </div>
+            <video id="videoPreviewPlayer" playsinline style="display: none; width: 100%; height: 100%; object-fit: contain; background-color: #000000; cursor: pointer;"></video>
+            <div id="customScrubWrap" style="display: none; position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 10; align-items: center;">
+                <input type="range" id="customVideoScrubber" min="0" max="100" value="0" step="0.1" style="width: 100%; height: 5px; accent-color: #ffffff; cursor: pointer;">
+            </div>
 
         <textarea id="videoCaptionInput" class="desc-box" placeholder="Write a caption..."></textarea>
 
