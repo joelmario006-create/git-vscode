@@ -2,72 +2,6 @@ import { supabaseClient } from "./script.js";
 
 const MAX_VIDEO_BYTES = 25 * 1024 * 1024; // 25 MB free-tier safety cap
 
-function interleaveByCreator(videos) {
-    const buckets = new Map();
-    for (const video of videos) {
-        const key = video.user_id || "unknown";
-        if (!buckets.has(key)) buckets.set(key, []);
-        buckets.get(key).push(video);
-    }
-    const result = [];
-    let added = true;
-    while (added) {
-        added = false;
-        for (const list of buckets.values()) {
-            if (list.length > 0) {
-                result.push(list.shift());
-                added = true;
-            }
-        }
-    }
-    return result;
-}
-
-export async function loadLiveFeed() {
-    const container = document.querySelector(".scroll-container");
-    if (!container) return;
-
-    const { data: videos, error } = await supabaseClient
-        .from("videos")
-        .select("id, user_id, video_url, caption, created_at")
-        .order("created_at", { ascending: false })
-        .limit(40);
-
-    if (error || !videos || videos.length === 0) return;
-
-    const userIds = [...new Set(videos.map((v) => v.user_id).filter(Boolean))];
-    const { data: profiles } = await supabaseClient
-        .from("profiles")
-        .select("id, username, full_name, avatar_color")
-        .in("id", userIds);
-
-    const profileMap = new Map((profiles || []).map((p) => [p.id, p]));
-    const diverseVideos = interleaveByCreator(videos);
-
-    container.innerHTML = "";
-    diverseVideos.forEach((video) => {
-        const creator = profileMap.get(video.user_id) || {};
-        const handle = creator.username ? `@${creator.username}` : (creator.full_name || "@creator");
-        const color = creator.avatar_color || "#007AFF";
-
-        const slide = document.createElement("div");
-        slide.className = "video-slide";
-        slide.style.cssText = "position: relative; width: 100%; height: 100%; scroll-snap-align: start; background: #000;";
-
-        slide.innerHTML = `
-            <video src="${video.video_url}" playsinline loop controls style="width: 100%; height: 100%; object-fit: cover;"></video>
-            <div style="position: absolute; left: 14px; bottom: 22px; right: 76px; color: #fff; font-family: Arial, sans-serif; text-shadow: 0 2px 8px rgba(0,0,0,0.85);">
-                <a href="user-page.html?id=${video.user_id}" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #fff; font-weight: 700; font-size: 14px; margin-bottom: 6px;">
-                    <span style="width: 28px; height: 28px; border-radius: 50%; background: ${color}; display: inline-block; border: 1.5px solid #fff;"></span>
-                    <span>${handle}</span>
-                </a>
-                <p style="margin: 0; font-size: 13px; line-height: 1.35;">${video.caption || ""}</p>
-            </div>
-        `;
-        container.appendChild(slide);
-    });
-}
-
 function setupCreateStudio() {
     const fileInput = document.getElementById("videoFileInput");
     const dropZone = document.getElementById("videoDropZone");
@@ -76,6 +10,8 @@ function setupCreateStudio() {
     const changeBtn = document.getElementById("changeVideoBtn");
     const placeholder = document.getElementById("dropPlaceholder");
     const previewPlayer = document.getElementById("videoPreviewPlayer");
+    const scrubWrap = document.getElementById("customScrubWrap");
+    const scrubber = document.getElementById("customVideoScrubber");
     const publishBtn = document.getElementById("publishVideoBtn");
     const captionInput = document.getElementById("videoCaptionInput");
     const statusMsg = document.getElementById("uploadStatusMsg");
@@ -84,6 +20,28 @@ function setupCreateStudio() {
 
     let currentPreviewUrl = null;
     let selectedFile = null;
+
+    if (previewPlayer && scrubber) {
+        previewPlayer.addEventListener("click", () => {
+            if (previewPlayer.paused) {
+                previewPlayer.play();
+            } else {
+                previewPlayer.pause();
+            }
+        });
+
+        previewPlayer.addEventListener("timeupdate", () => {
+            if (previewPlayer.duration) {
+                scrubber.value = (previewPlayer.currentTime / previewPlayer.duration) * 100;
+            }
+        });
+
+        scrubber.addEventListener("input", () => {
+            if (previewPlayer.duration) {
+                previewPlayer.currentTime = (scrubber.value / 100) * previewPlayer.duration;
+            }
+        });
+    }
 
     function updateButtonStates(hasVideo) {
         if (changeBtn) {
@@ -137,6 +95,8 @@ function setupCreateStudio() {
                 previewPlayer.load();
                 previewPlayer.style.display = "none";
             }
+            if (scrubWrap) scrubWrap.style.display = "none";
+            if (scrubber) scrubber.value = 0;
             if (currentPreviewUrl) {
                 URL.revokeObjectURL(currentPreviewUrl);
                 currentPreviewUrl = null;
@@ -153,7 +113,7 @@ function setupCreateStudio() {
 
     fileInput.addEventListener("change", () => {
         const files = fileInput.files;
-        const file = files && files.length > 0 ? files[0] : null;
+        const file = files && files.length > 0 ? files : null;
         if (!file) return;
 
         if (file.size > MAX_VIDEO_BYTES) {
@@ -178,6 +138,7 @@ function setupCreateStudio() {
             previewPlayer.src = currentPreviewUrl;
             previewPlayer.style.display = "block";
         }
+        if (scrubWrap) scrubWrap.style.display = "flex";
         updateButtonStates(true);
     });
 
@@ -239,7 +200,4 @@ function setupCreateStudio() {
     });
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-    setupCreateStudio();
-    loadLiveFeed();
-});
+document.addEventListener("DOMContentLoaded", setupCreateStudio);
