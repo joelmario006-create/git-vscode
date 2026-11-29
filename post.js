@@ -81,12 +81,37 @@ function setupCreateStudio() {
 
     if (!fileInput || !publishBtn) return;
 
-    const openPicker = () => fileInput.click();
-    if (dropZone) dropZone.addEventListener("click", openPicker);
-    if (changeBtn) changeBtn.addEventListener("click", openPicker);
+    let currentPreviewUrl = null;
+
+    // Tap "+ Add Your video here" to open Windows file picker (only when no video is loaded yet)
+    if (dropZone) {
+        dropZone.addEventListener("click", (e) => {
+            if (previewPlayer && previewPlayer.style.display === "block") return;
+            fileInput.click();
+        });
+    }
+
+    // "Change Video" completely removes the video and resets back to "+ Add Your video here"
+    if (changeBtn) {
+        changeBtn.addEventListener("click", () => {
+            if (previewPlayer) {
+                previewPlayer.pause();
+                previewPlayer.removeAttribute("src");
+                previewPlayer.load();
+                previewPlayer.style.display = "none";
+            }
+            if (currentPreviewUrl) {
+                URL.revokeObjectURL(currentPreviewUrl);
+                currentPreviewUrl = null;
+            }
+            fileInput.value = "";
+            if (placeholder) placeholder.style.display = "flex";
+            statusMsg.textContent = "";
+        });
+    }
 
     fileInput.addEventListener("change", () => {
-        const file = fileInput.files?.[0];
+        const file = fileInput.files && fileInput.files;
         if (!file) return;
 
         if (file.size > MAX_VIDEO_BYTES) {
@@ -97,16 +122,18 @@ function setupCreateStudio() {
         }
 
         statusMsg.textContent = "";
-        const localUrl = URL.createObjectURL(file);
+        if (currentPreviewUrl) URL.revokeObjectURL(currentPreviewUrl);
+        currentPreviewUrl = URL.createObjectURL(file);
+
         if (placeholder) placeholder.style.display = "none";
         if (previewPlayer) {
-            previewPlayer.src = localUrl;
+            previewPlayer.src = currentPreviewUrl;
             previewPlayer.style.display = "block";
         }
     });
 
     publishBtn.addEventListener("click", async () => {
-        const file = fileInput.files?.;
+        const file = fileInput.files && fileInput.files;
         if (!file) {
             statusMsg.style.color = "#dc2626";
             statusMsg.textContent = "Tap '+ Add Your video here' to select a video first.";
