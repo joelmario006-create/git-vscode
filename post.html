@@ -1,284 +1,203 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Retu - Add Creation</title>
-    <link rel="icon" type="image/jpeg" href="images/Retu logo.jpeg">
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-        body {
-            background-color: #000000;
-            display: flex;
-            justify-content: center;
-            min-height: 100vh;
-        }
-        .studio-shell {
-            width: 100%;
-            max-width: 420px;
-            background-color: #ffffff;
-            min-height: 100vh;
-            padding: 18px 16px 28px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-        .top-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .back-btn {
-            background: transparent;
-            border: none;
-            cursor: pointer;
-            padding: 4px;
-            display: flex;
-            align-items: center;
-        }
-        .change-video-btn {
-            background-color: #e2e8f0;
-            color: #94a3b8;
-            border: 1px solid #cbd5e1;
-            border-radius: 999px;
-            padding: 8px 18px;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: not-allowed;
-        }
-        .guideline-card {
-            background-color: #f4f6fc;
-            border-radius: 16px;
-            padding: 12px 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            cursor: pointer;
-        }
-        .guideline-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .info-badge {
-            width: 28px;
-            height: 28px;
-            min-width: 28px;
-            border-radius: 50%;
-            border: 2px solid #0b1b4d;
-            color: #0b1b4d;
-            font-weight: 800;
-            font-size: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .guideline-text {
-            border-left: 1px solid #cbd5e1;
-            padding-left: 10px;
-            font-size: 11.5px;
-            line-height: 1.35;
-            color: #0b1b4d;
-            font-weight: 600;
-        }
-        .speaker-btn {
-            background: transparent;
-            border: none;
-            color: #0b1b4d;
-            font-size: 13px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-        .drop-zone {
-            position: relative;
-            width: 100%;
-            height: 240px;
-            background-color: #f4f6fc;
-            border: 2px dashed #cbd5e1;
-            border-radius: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            cursor: pointer;
-            overflow: hidden;
-        }
-        .drop-zone.has-video {
-            height: 330px;
-            background-color: #000000;
-            border: none;
-            cursor: default;
-        }
-        .plus-circle {
-            width: 54px;
-            height: 54px;
-            border-radius: 50%;
-            background-color: #0066ff;
-            color: #ffffff;
-            font-size: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 6px 16px rgba(0, 102, 255, 0.28);
-        }
-        .drop-label {
-            font-size: 18px;
-            font-weight: 700;
-            color: #0b1b4d;
-        }
-        #videoPreviewPlayer {
-            display: none;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            background-color: #000000;
-        }
-        .desc-box {
-            width: 100%;
-            height: 104px;
-            background-color: #f4f6fc;
-            border: 1.5px solid #e2e8f0;
-            border-radius: 16px;
-            padding: 14px;
-            font-size: 15px;
-            color: #0b1b4d;
-            resize: none;
-            outline: none;
-        }
-        .desc-box::placeholder {
-            color: #7c8db5;
-        }
-        .submit-btn {
-            width: 100%;
-            background-color: #cbd5e1;
-            color: #64748b;
-            border: none;
-            border-radius: 999px;
-            padding: 15px;
-            font-size: 18px;
-            font-weight: 700;
-            cursor: not-allowed;
-        }
-        .longform-card {
-            background-color: #f4f6fc;
-            border-radius: 18px;
-            padding: 14px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .longform-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .longform-title {
-            font-size: 14.5px;
-            font-weight: 700;
-            color: #0b1b4d;
-        }
-        .longform-sub {
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #4f6bed;
-            margin-top: 2px;
-        }
-        .fake-toggle {
-            width: 48px;
-            height: 28px;
-            background-color: #cbd5e1;
-            border-radius: 999px;
-            position: relative;
-            opacity: 0.75;
-        }
-        .fake-toggle::after {
-            content: "";
-            position: absolute;
-            top: 3px;
-            left: 3px;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background-color: #ffffff;
-        }
-        #uploadStatusMsg {
-            text-align: center;
-            font-size: 13.5px;
-            font-weight: 700;
-            min-height: 18px;
-        }
-    </style>
-</head>
-<body>
-    <main class="studio-shell">
-        <div class="top-row">
-            <button class="back-btn" onclick="window.location.href='feed.html'" title="Back to Feed">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-                    <path d="M15 19L8 12L15 5" stroke="#000000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-            </button>
-            <button type="button" id="changeVideoBtn" class="change-video-btn" disabled>Change Video</button>
-        </div>
+import { supabaseClient } from "./script.js";
 
-        <div id="guidelineCard" class="guideline-card">
-            <div class="guideline-left">
-                <div class="info-badge">!</div>
-                <p id="guidelineNoticeText" class="guideline-text">
-                    Please follow our strict Community Guidelines. Do not post any sexual, copyrighted, or abusive content on this platform. We are aiming for original and positive content.
-                </p>
-            </div>
-            <button type="button" id="guidelineSpeakerBtn" class="speaker-btn" title="Voice pipeline coming soon">
-                <span>Speaker</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="#0b1b4d">
-                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
-                </svg>
-            </button>
-        </div>
+const MAX_VIDEO_BYTES = 25 * 1024 * 1024; // 25 MB free-tier safety cap
 
-        <button type="button" id="guidelineMiniTab" style="display: none; width: 100%; background-color: #f4f6fc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px 16px; color: #0b1b4d; font-size: 14px; font-weight: 700; cursor: pointer; align-items: center; gap: 10px;">
-            <span style="width: 24px; height: 24px; min-width: 24px; border-radius: 50%; border: 2px solid #0b1b4d; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px;">!</span>
-            <span>Community Guidelines</span>
-        </button>
+function setupCreateStudio() {
+    const fileInput = document.getElementById("videoFileInput");
+    const dropZone = document.getElementById("videoDropZone");
+    const guidelineCard = document.getElementById("guidelineCard");
+    const guidelineMiniTab = document.getElementById("guidelineMiniTab");
+    const changeBtn = document.getElementById("changeVideoBtn");
+    const placeholder = document.getElementById("dropPlaceholder");
+    const previewPlayer = document.getElementById("videoPreviewPlayer");
+    const scrubWrap = document.getElementById("customScrubWrap");
+    const scrubber = document.getElementById("customVideoScrubber");
+    const publishBtn = document.getElementById("publishVideoBtn");
+    const captionInput = document.getElementById("videoCaptionInput");
+    const statusMsg = document.getElementById("uploadStatusMsg");
 
-        <input type="file" id="videoFileInput" accept="video/*" style="display: none;">
+    if (!fileInput || !publishBtn) return;
 
-        <div id="videoDropZone" class="drop-zone">
-            <div id="dropPlaceholder" style="display: flex; flex-direction: column; align-items: center; gap: 12px;">
-                <div class="plus-circle">+</div>
-                <div class="drop-label">Add Your video here</div>
-            </div>
-            <video id="videoPreviewPlayer" playsinline style="display: none; width: 100%; height: 100%; object-fit: contain; background-color: #000000; cursor: pointer;"></video>
-            <div id="customScrubWrap" style="display: none; position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 10; align-items: center;">
-                <input type="range" id="customVideoScrubber" min="0" max="100" value="0" step="0.1" style="width: 100%; height: 5px; accent-color: #ffffff; cursor: pointer;">
-            </div>
+    let currentPreviewUrl = null;
+    let selectedFile = null;
 
-        <textarea id="videoCaptionInput" class="desc-box" placeholder="Write a caption..."></textarea>
+    if (previewPlayer && scrubber) {
+        previewPlayer.addEventListener("click", () => {
+            if (previewPlayer.paused) {
+                previewPlayer.play();
+            } else {
+                previewPlayer.pause();
+            }
+        });
 
-        <button type="button" id="publishVideoBtn" class="submit-btn" disabled>Add Creation</button>
+        previewPlayer.addEventListener("timeupdate", () => {
+            if (previewPlayer.duration) {
+                scrubber.value = (previewPlayer.currentTime / previewPlayer.duration) * 100;
+            }
+        });
 
-        <p id="uploadStatusMsg"></p>
+        scrubber.addEventListener("input", () => {
+            if (previewPlayer.duration) {
+                previewPlayer.currentTime = (scrubber.value / 100) * previewPlayer.duration;
+            }
+        });
+    }
 
-        <div class="longform-card" title="Unlocking in March–April 2027">
-            <div class="longform-left">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="12" r="9" stroke="#0b1b4d" stroke-width="2.2"/>
-                    <path d="M12 7V12L15 14" stroke="#0b1b4d" stroke-width="2.2" stroke-linecap="round"/>
-                </svg>
-                <div>
-                    <div class="longform-title">Long form videos (1-2 minutes)</div>
-                    <div class="longform-sub">Coming soon</div>
-                </div>
-            </div>
-            <div class="fake-toggle"></div>
-        </div>
-    </main>
+    function updateButtonStates(hasVideo) {
+        if (changeBtn) {
+            changeBtn.disabled = !hasVideo;
+            changeBtn.style.backgroundColor = hasVideo ? "#0066ff" : "#e2e8f0";
+            changeBtn.style.color = hasVideo ? "#ffffff" : "#94a3b8";
+            changeBtn.style.borderColor = hasVideo ? "#0066ff" : "#cbd5e1";
+            changeBtn.style.cursor = hasVideo ? "pointer" : "not-allowed";
+        }
+        if (publishBtn) {
+            publishBtn.disabled = !hasVideo;
+            publishBtn.style.backgroundColor = hasVideo ? "#0066ff" : "#cbd5e1";
+            publishBtn.style.color = hasVideo ? "#ffffff" : "#64748b";
+            publishBtn.style.boxShadow = hasVideo ? "0 8px 20px rgba(0, 102, 255, 0.25)" : "none";
+            publishBtn.style.cursor = hasVideo ? "pointer" : "not-allowed";
+        }
+    }
 
-    <script type="module" src="post.js"></script>
-</body>
-</html>
+    updateButtonStates(false);
+
+    if (guidelineMiniTab) {
+        guidelineMiniTab.addEventListener("click", () => {
+            guidelineMiniTab.style.display = "none";
+            if (guidelineCard) guidelineCard.style.display = "flex";
+        });
+    }
+
+    if (guidelineCard) {
+        guidelineCard.addEventListener("click", (e) => {
+            if (!selectedFile) return;
+            if (e.target.closest("#guidelineSpeakerBtn")) return;
+            guidelineCard.style.display = "none";
+            if (guidelineMiniTab) guidelineMiniTab.style.display = "flex";
+        });
+    }
+
+    if (dropZone) {
+        dropZone.addEventListener("click", () => {
+            if (selectedFile) return;
+            fileInput.click();
+        });
+    }
+
+    if (changeBtn) {
+        changeBtn.addEventListener("click", () => {
+            if (!selectedFile) return;
+            selectedFile = null;
+            if (previewPlayer) {
+                previewPlayer.pause();
+                previewPlayer.removeAttribute("src");
+                previewPlayer.load();
+                previewPlayer.style.display = "none";
+            }
+            if (scrubWrap) scrubWrap.style.display = "none";
+            if (scrubber) scrubber.value = 0;
+            if (currentPreviewUrl) {
+                URL.revokeObjectURL(currentPreviewUrl);
+                currentPreviewUrl = null;
+            }
+            fileInput.value = "";
+            if (dropZone) dropZone.classList.remove("has-video");
+            if (guidelineMiniTab) guidelineMiniTab.style.display = "none";
+            if (guidelineCard) guidelineCard.style.display = "flex";
+            if (placeholder) placeholder.style.display = "flex";
+            statusMsg.textContent = "";
+            updateButtonStates(false);
+        });
+    }
+
+    fileInput.addEventListener("change", () => {
+        const files = fileInput.files;
+        const file = files && files.length > 0 ? files : null;
+        if (!file) return;
+
+        if (file.size > MAX_VIDEO_BYTES) {
+            statusMsg.style.color = "#dc2626";
+            statusMsg.textContent = "Keep videos under 25 MB for fast loading.";
+            fileInput.value = "";
+            selectedFile = null;
+            updateButtonStates(false);
+            return;
+        }
+
+        selectedFile = file;
+        statusMsg.textContent = "";
+        if (currentPreviewUrl) URL.revokeObjectURL(currentPreviewUrl);
+        currentPreviewUrl = URL.createObjectURL(file);
+
+        if (guidelineCard) guidelineCard.style.display = "none";
+        if (guidelineMiniTab) guidelineMiniTab.style.display = "flex";
+        if (placeholder) placeholder.style.display = "none";
+        if (dropZone) dropZone.classList.add("has-video");
+        if (previewPlayer) {
+            previewPlayer.src = currentPreviewUrl;
+            previewPlayer.style.display = "block";
+        }
+        if (scrubWrap) scrubWrap.style.display = "flex";
+        updateButtonStates(true);
+    });
+
+    publishBtn.addEventListener("click", async () => {
+        if (!selectedFile) return;
+
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (!user) {
+            statusMsg.style.color = "#dc2626";
+            statusMsg.textContent = "Please sign in with Google on the feed first.";
+            return;
+        }
+
+        publishBtn.disabled = true;
+        publishBtn.textContent = "Uploading...";
+        statusMsg.style.color = "#0066ff";
+        statusMsg.textContent = "Uploading your creation...";
+
+        const ext = selectedFile.name.split(".").pop() || "mp4";
+        const filePath = `${user.id}/${Date.now()}.${ext}`;
+
+        const { error: uploadError } = await supabaseClient.storage
+            .from("videos")
+            .upload(filePath, selectedFile, { contentType: selectedFile.type || "video/mp4" });
+
+        if (uploadError) {
+            publishBtn.disabled = false;
+            publishBtn.textContent = "Add Creation";
+            statusMsg.style.color = "#dc2626";
+            statusMsg.textContent = `Upload failed: ${uploadError.message}`;
+            return;
+        }
+
+        const { data: publicData } = supabaseClient.storage
+            .from("videos")
+            .getPublicUrl(filePath);
+
+        const { error: dbError } = await supabaseClient
+            .from("videos")
+            .insert({
+                user_id: user.id,
+                video_url: publicData.publicUrl,
+                caption: captionInput?.value?.trim() || ""
+            });
+
+        if (dbError) {
+            publishBtn.disabled = false;
+            publishBtn.textContent = "Add Creation";
+            statusMsg.style.color = "#dc2626";
+            statusMsg.textContent = `Database error: ${dbError.message}`;
+            return;
+        }
+
+        statusMsg.style.color = "#16a34a";
+        statusMsg.textContent = "Creation added! Returning to feed...";
+        setTimeout(() => {
+            window.location.href = "feed.html";
+        }, 900);
+    });
+}
+
+document.addEventListener("DOMContentLoaded", setupCreateStudio);
