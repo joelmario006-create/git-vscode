@@ -113,7 +113,7 @@ function setupCreateStudio() {
 
     fileInput.addEventListener("change", () => {
         const files = fileInput.files;
-        const file = files && files.length > 0 ? files : null;
+const file = files && files.length > 0 ? files[0] : null;
         if (!file) return;
 
         if (file.size > MAX_VIDEO_BYTES) {
