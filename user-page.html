@@ -215,79 +215,79 @@
             const grid = document.getElementById("creationsGrid");
             const emptyState = document.getElementById("emptyState");
 
-            // Modal player setup
             const modal = document.getElementById("profileVideoModal");
             const modalPlayer = document.getElementById("modalVideoPlayer");
             const modalCaption = document.getElementById("modalVideoCaption");
             const modalScrubber = document.getElementById("modalVideoScrubber");
             const closeModalBtn = document.getElementById("closeModalBtn");
 
-            closeModalBtn.addEventListener("click", () => {
-                modalPlayer.pause();
-                modalPlayer.removeAttribute("src");
-                modal.style.display = "none";
-            });
+            if (closeModalBtn) {
+                closeModalBtn.addEventListener("click", () => {
+                    modalPlayer.pause();
+                    modalPlayer.removeAttribute("src");
+                    modal.style.display = "none";
+                });
+            }
 
-            modalPlayer.addEventListener("click", () => {
-                if (modalPlayer.paused) modalPlayer.play();
-                else modalPlayer.pause();
-            });
+            if (modalPlayer && modalScrubber) {
+                modalPlayer.addEventListener("click", () => {
+                    if (modalPlayer.paused) modalPlayer.play();
+                    else modalPlayer.pause();
+                });
 
-            modalPlayer.addEventListener("timeupdate", () => {
-                if (modalPlayer.duration) {
-                    modalScrubber.value = (modalPlayer.currentTime / modalPlayer.duration) * 100;
-                }
-            });
+                modalPlayer.addEventListener("timeupdate", () => {
+                    if (modalPlayer.duration) {
+                        modalScrubber.value = (modalPlayer.currentTime / modalPlayer.duration) * 100;
+                    }
+                });
 
-            modalScrubber.addEventListener("input", () => {
-                if (modalPlayer.duration) {
-                    modalPlayer.currentTime = (modalScrubber.value / 100) * modalPlayer.duration;
-                }
-            });
+                modalScrubber.addEventListener("input", () => {
+                    if (modalPlayer.duration) {
+                        modalPlayer.currentTime = (modalScrubber.value / 100) * modalPlayer.duration;
+                    }
+                });
+            }
 
-            if (videosList.length > 0) {
-                emptyState.style.display = "none";
-                grid.style.display = "grid";
-                grid.style.gridTemplateColumns = "repeat(3, 1fr)";
-                grid.style.gap = "2px";
+            if (videosList.length > 0 && grid) {
+                if (emptyState) emptyState.style.display = "none";
+                grid.style.cssText = "display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: 100%; max-width: 600px; margin: 16px auto; padding: 0 8px;";
                 grid.innerHTML = "";
 
                 videosList.forEach((v) => {
                     const card = document.createElement("div");
                     card.className = "creation-card";
-                    card.style.cssText = "position: relative; aspect-ratio: 9/16; background: #000; overflow: hidden; cursor: pointer;";
+                    card.style.cssText = "position: relative; width: 100%; aspect-ratio: 9/16; background: #000000; border-radius: 8px; overflow: hidden; cursor: pointer;";
 
                     card.innerHTML = `
                         <video src="${v.video_url}#t=0.1" muted playsinline preload="metadata" style="width: 100%; height: 100%; object-fit: cover; pointer-events: none;"></video>
 
-                        <!-- Centered Circle Play Icon -->
                         <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;">
-                            <div style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.9); background: rgba(0,0,0,0.28); display: flex; align-items: center; justify-content: center;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.9); background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="#ffffff" style="margin-left: 2px;">
                                     <polygon points="5 3 19 12 5 21 5 3"></polygon>
                                 </svg>
                             </div>
                         </div>
 
-                        <!-- Bottom-Left View Count (▷ 0) -->
-                        <div style="position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 5px; color: #ffffff; font-size: 13px; font-weight: 700; text-shadow: 0 1px 4px rgba(0,0,0,0.9); pointer-events: none;">
+                        <div style="position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 5px; color: #ffffff; font-size: 13px; font-weight: 700; text-shadow: 0 1px 4px rgba(0,0,0,0.95); pointer-events: none;">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round">
                                 <polygon points="5 3 19 12 5 21 5 3"></polygon>
                             </svg>
                             <span class="view-count-label">${formatViews(v.views)}</span>
                         </div>
 
-                        ${isOwner ? `<button type="button" class="delete-creation-btn" title="Delete creation" style="position: absolute; top: 6px; right: 6px; background: rgba(220, 38, 38, 0.88); color: #fff; border: none; border-radius: 999px; width: 24px; height: 24px; font-size: 12px; font-weight: 700; cursor: pointer; z-index: 6; display: flex; align-items: center; justify-content: center;">✕</button>` : ""}
+                        ${isOwner ? `<button type="button" class="delete-creation-btn" title="Delete creation" style="position: absolute; top: 6px; right: 6px; background: rgba(220, 38, 38, 0.9); color: #fff; border: none; border-radius: 999px; width: 24px; height: 24px; font-size: 12px; font-weight: 700; cursor: pointer; z-index: 6; display: flex; align-items: center; justify-content: center;">✕</button>` : ""}
                     `;
 
-                    // Tap card to play cleanly & increment view count
                     card.addEventListener("click", async (e) => {
                         if (e.target.closest(".delete-creation-btn")) return;
-                        modalCaption.textContent = v.caption || "";
-                        modalScrubber.value = 0;
-                        modalPlayer.src = v.video_url;
-                        modal.style.display = "flex";
-                        modalPlayer.play();
+                        if (modal && modalPlayer) {
+                            modalCaption.textContent = v.caption || "";
+                            modalScrubber.value = 0;
+                            modalPlayer.src = v.video_url;
+                            modal.style.display = "flex";
+                            modalPlayer.play();
+                        }
 
                         const nextViews = (Number(v.views) || 0) + 1;
                         v.views = nextViews;
@@ -295,12 +295,11 @@
                         await supabaseClient.from("videos").update({ views: nextViews }).eq("id", v.id);
                     });
 
-                    // Delete button for owner
                     if (isOwner) {
                         card.querySelector(".delete-creation-btn").addEventListener("click", async (e) => {
                             e.stopPropagation();
-                            const storagePath = v.video_url.split("/storage/v1/object/public/videos/").item(1);
-                            if (storagePath) {
+                            const storagePath = v.video_url.split("/storage/v1/object/public/videos/").pop();
+                            if (storagePath && storagePath !== v.video_url) {
                                 await supabaseClient.storage.from("videos").remove([storagePath]);
                             }
                             await supabaseClient.from("videos").delete().eq("id", v.id);
@@ -310,10 +309,12 @@
                             countEl.textContent = nextCount;
                             if (nextCount === 0) {
                                 grid.style.display = "none";
-                                emptyState.style.display = "block";
+                                if (emptyState) emptyState.style.display = "block";
                             }
                         });
                     }
+
+                    grid.appendChild(card);
                 });
             }
         }
