@@ -3,153 +3,202 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Retu — Creator Page</title>
+    <title>Retu - Creator Page</title>
     <link rel="icon" type="image/jpeg" href="images/Retu logo.jpeg">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
         body {
-            background-color: #060818;
-            color: #ffffff;
             min-height: 100vh;
-            padding: 22px 24px;
+            background: linear-gradient(180deg, #1b1b2f 0%, #242466 55%, #2b2b8f 100%);
+            color: #ffffff;
+            padding-bottom: 40px;
         }
-        .page-wrapper {
-            max-width: 900px;
+        .page-container {
+            width: 100%;
+            max-width: 760px;
             margin: 0 auto;
+            padding: 20px 16px;
         }
         .top-nav {
-            margin-bottom: 24px;
-        }
-        .back-arrow {
-            color: #ffffff;
-            text-decoration: none;
-            font-size: 26px;
-            display: inline-flex;
+            display: flex;
             align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+        .back-btn {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 4px 8px;
         }
         .profile-header {
             display: flex;
             align-items: center;
             gap: 18px;
-            margin-bottom: 28px;
+            margin-bottom: 24px;
         }
-        .creator-color-avatar {
-            width: 78px;
-            height: 78px;
+        .color-avatar {
+            width: 72px;
+            height: 72px;
+            min-width: 72px;
             border-radius: 50%;
             background-color: #007AFF;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
+            border: 2px solid rgba(255, 255, 255, 0.25);
         }
-        .creator-display-name {
+        .profile-meta h1 {
             font-size: 22px;
-            font-weight: 700;
+            font-weight: 800;
             margin-bottom: 4px;
         }
-        .creator-username {
-            font-size: 14px;
-            color: #94a3b8;
-            margin-bottom: 6px;
+        .profile-username {
+            font-size: 13.5px;
+            color: #a5b4fc;
+            margin-bottom: 4px;
         }
-        .creator-bio {
-            font-size: 13px;
-            color: #cbd5e1;
+        .profile-bio {
+            font-size: 14px;
+            color: #e2e8f0;
         }
         .stats-bar {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             text-align: center;
-            padding-bottom: 18px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 14px 0 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+            margin-bottom: 18px;
         }
-        .stat-number {
+        .stat-num {
             font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 4px;
+            font-weight: 800;
+            color: #ffffff;
         }
         .stat-label {
-            font-size: 13px;
-            color: #94a3b8;
-        }
-        .empty-state {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 130px 20px;
-        }
-        .empty-title {
-            font-size: 18px;
-            font-weight: 700;
-            margin-top: 16px;
-            margin-bottom: 6px;
-        }
-        .empty-sub {
-            font-size: 14px;
-            color: #94a3b8;
+            font-size: 12.5px;
+            color: #93c5fd;
+            margin-top: 3px;
+            font-weight: 600;
         }
         .creations-grid {
-            display: none;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 14px;
-            padding-top: 24px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            width: 100%;
         }
         .creation-card {
-            background: #000000;
-            border-radius: 12px;
-            overflow: hidden;
+            position: relative;
+            width: 100%;
             aspect-ratio: 9 / 16;
+            background-color: #000000;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
         }
         .creation-card video {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            pointer-events: none;
+            display: block;
+        }
+        .center-play-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+        .center-play-circle {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.92);
+            background: rgba(0, 0, 0, 0.28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .views-badge {
+            position: absolute;
+            left: 8px;
+            bottom: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95);
+            pointer-events: none;
+        }
+        .delete-creation-btn {
+            position: absolute;
+            top: 7px;
+            right: 7px;
+            background: rgba(220, 38, 38, 0.9);
+            color: #ffffff;
+            border: none;
+            border-radius: 999px;
+            width: 26px;
+            height: 26px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .empty-state {
+            text-align: center;
+            color: #cbd5e1;
+            font-size: 15px;
+            margin-top: 48px;
         }
     </style>
 </head>
 <body>
-    <div class="page-wrapper">
+    <div class="page-container">
         <div class="top-nav">
-            <a href="feed.html" class="back-arrow" title="Back to Feed">&#8592;</a>
+            <button type="button" class="back-btn" onclick="window.location.href='feed.html'" title="Back to Feed">←</button>
         </div>
 
         <div class="profile-header">
-            <div id="pageColorAvatar" class="creator-color-avatar"></div>
-            <div>
-                <div id="pageDisplayName" class="creator-display-name"></div>
-                <div id="pageUsername" class="creator-username">@user</div>
-                <div id="pageBio" class="creator-bio"></div>
-                <button id="followCreatorBtn" style="display: none; margin-top: 10px; background-color: #007AFF; color: #ffffff; border: none; border-radius: 999px; padding: 7px 20px; font-size: 13px; font-weight: 700; cursor: pointer;">
-                    Follow
-                </button>
+            <div id="pageColorAvatar" class="color-avatar"></div>
+            <div class="profile-meta">
+                <h1 id="pageDisplayName">Creator</h1>
+                <div id="pageUsername" class="profile-username">@user</div>
+                <p id="pageBio" class="profile-bio"></p>
             </div>
         </div>
-        
-                
 
         <div class="stats-bar">
             <div>
-                <div id="creationCount" class="stat-number">0</div>
+                <div id="creationCount" class="stat-num">0</div>
                 <div class="stat-label">Creation</div>
             </div>
             <div>
-                <div id="followersCount" class="stat-number">0</div>
+                <div id="followersCount" class="stat-num">0</div>
                 <div class="stat-label">Followers</div>
             </div>
             <div>
-                <div id="followingCount" class="stat-number">0</div>
+                <div id="followingCount" class="stat-num">0</div>
                 <div class="stat-label">Following</div>
             </div>
         </div>
 
-        <!-- Clean Full-Screen Video Modal (Zero browser controls tabs) -->
+        <div id="creationsGrid" class="creations-grid"></div>
+        <p id="emptyState" class="empty-state">No creations yet.</p>
+    </div>
+
+    <!-- Clean Full-Screen Video Modal -->
     <div id="profileVideoModal" style="display: none; position: fixed; inset: 0; background: #000000; z-index: 99999; flex-direction: column; align-items: center; justify-content: center;">
-        <button type="button" id="closeModalBtn" style="position: absolute; top: 18px; left: 18px; background: rgba(255,255,255,0.16); color: #ffffff; border: none; border-radius: 999px; width: 38px; height: 38px; font-size: 20px; font-weight: 700; cursor: pointer; z-index: 10;">✕</button>
+        <button type="button" id="closeModalBtn" style="position: absolute; top: 18px; left: 18px; background: rgba(255,255,255,0.18); color: #ffffff; border: none; border-radius: 999px; width: 38px; height: 38px; font-size: 20px; font-weight: 700; cursor: pointer; z-index: 10;">✕</button>
         <div style="position: relative; width: 100%; max-width: 420px; height: 100%; background: #000; display: flex; align-items: center; justify-content: center;">
-            <video id="modalVideoPlayer" playsinline loop style="width: 100%; height: 100%; object-fit: cover; cursor: pointer;"></video>
+            <video id="modalVideoPlayer" playsinline loop style="width: 100%; height: 100%; object-fit: contain; cursor: pointer;"></video>
             <div style="position: absolute; left: 16px; right: 16px; bottom: 26px; z-index: 10;">
                 <p id="modalVideoCaption" style="color: #fff; font-size: 14px; margin: 0 0 12px; text-shadow: 0 1px 6px rgba(0,0,0,0.9);"></p>
                 <input type="range" id="modalVideoScrubber" min="0" max="100" value="0" step="0.1" style="width: 100%; height: 5px; accent-color: #ffffff; cursor: pointer;">
@@ -217,105 +266,111 @@
 
             const modal = document.getElementById("profileVideoModal");
             const modalPlayer = document.getElementById("modalVideoPlayer");
+            const closeModalBtn = document.getElementById("closeModalBtn");
             const modalCaption = document.getElementById("modalVideoCaption");
             const modalScrubber = document.getElementById("modalVideoScrubber");
-            const closeModalBtn = document.getElementById("closeModalBtn");
 
-            if (closeModalBtn) {
-                closeModalBtn.addEventListener("click", () => {
-                    modalPlayer.pause();
-                    modalPlayer.removeAttribute("src");
-                    modal.style.display = "none";
-                });
+            grid.innerHTML = "";
+            emptyState.style.display = videosList.length ? "none" : "block";
+
+            function closeModal() {
+                modal.style.display = "none";
+                modalPlayer.pause();
+                modalPlayer.removeAttribute("src");
+                modalPlayer.load();
+                modalCaption.textContent = "";
+                modalScrubber.value = 0;
             }
 
-            if (modalPlayer && modalScrubber) {
-                modalPlayer.addEventListener("click", () => {
-                    if (modalPlayer.paused) modalPlayer.play();
-                    else modalPlayer.pause();
-                });
+            closeModalBtn.addEventListener("click", closeModal);
 
-                modalPlayer.addEventListener("timeupdate", () => {
-                    if (modalPlayer.duration) {
-                        modalScrubber.value = (modalPlayer.currentTime / modalPlayer.duration) * 100;
+            modalPlayer.addEventListener("click", () => {
+                if (modalPlayer.paused) modalPlayer.play();
+                else modalPlayer.pause();
+            });
+
+            modalPlayer.addEventListener("loadedmetadata", () => {
+                if (Number.isFinite(modalPlayer.duration) && modalPlayer.duration > 0) {
+                    modalScrubber.value = 0;
+                }
+            });
+
+            modalPlayer.addEventListener("timeupdate", () => {
+                if (Number.isFinite(modalPlayer.duration) && modalPlayer.duration > 0) {
+                    modalScrubber.value = (modalPlayer.currentTime / modalPlayer.duration) * 100;
+                }
+            });
+
+            modalScrubber.addEventListener("input", () => {
+                if (Number.isFinite(modalPlayer.duration) && modalPlayer.duration > 0) {
+                    modalPlayer.currentTime = (Number(modalScrubber.value) / 100) * modalPlayer.duration;
+                }
+            });
+
+            for (const video of videosList) {
+                const card = document.createElement("div");
+                card.className = "creation-card";
+
+                const preview = document.createElement("video");
+                preview.src = video.video_url;
+                preview.muted = true;
+                preview.playsInline = true;
+                preview.preload = "metadata";
+
+                const playOverlay = document.createElement("div");
+                playOverlay.className = "center-play-overlay";
+                playOverlay.innerHTML = '<div class="center-play-circle">▶</div>';
+
+                const viewsBadge = document.createElement("div");
+                viewsBadge.className = "views-badge";
+                viewsBadge.textContent = "▶ " + formatViews(video.views);
+
+                card.append(preview, playOverlay, viewsBadge);
+
+                card.addEventListener("click", async () => {
+                    modalPlayer.src = video.video_url;
+                    modalCaption.textContent = video.caption || "";
+                    modal.style.display = "flex";
+                    modalScrubber.value = 0;
+                    try {
+                        await modalPlayer.play();
+                    } catch (_) {
+                        modalPlayer.pause();
                     }
                 });
 
-                modalScrubber.addEventListener("input", () => {
-                    if (modalPlayer.duration) {
-                        modalPlayer.currentTime = (modalScrubber.value / 100) * modalPlayer.duration;
-                    }
-                });
-            }
+                if (isOwner) {
+                    const deleteBtn = document.createElement("button");
+                    deleteBtn.type = "button";
+                    deleteBtn.className = "delete-creation-btn";
+                    deleteBtn.textContent = "×";
+                    deleteBtn.title = "Delete creation";
 
-            if (videosList.length > 0 && grid) {
-                if (emptyState) emptyState.style.display = "none";
-                grid.style.cssText = "display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: 100%; max-width: 600px; margin: 16px auto; padding: 0 8px;";
-                grid.innerHTML = "";
+                    deleteBtn.addEventListener("click", async (event) => {
+                        event.stopPropagation();
+                        if (!confirm("Delete this creation?")) return;
 
-                videosList.forEach((v) => {
-                    const card = document.createElement("div");
-                    card.className = "creation-card";
-                    card.style.cssText = "position: relative; width: 100%; aspect-ratio: 9/16; background: #000000; border-radius: 8px; overflow: hidden; cursor: pointer;";
+                        const { error } = await supabaseClient
+                            .from("videos")
+                            .delete()
+                            .eq("id", video.id)
+                            .eq("user_id", loggedInUser.id);
 
-                    card.innerHTML = `
-                        <video src="${v.video_url}#t=0.1" muted playsinline preload="metadata" style="width: 100%; height: 100%; object-fit: cover; pointer-events: none;"></video>
-
-                        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;">
-                            <div style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.9); background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="#ffffff" style="margin-left: 2px;">
-                                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                                </svg>
-                            </div>
-                        </div>
-
-                        <div style="position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 5px; color: #ffffff; font-size: 13px; font-weight: 700; text-shadow: 0 1px 4px rgba(0,0,0,0.95); pointer-events: none;">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round">
-                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                            </svg>
-                            <span class="view-count-label">${formatViews(v.views)}</span>
-                        </div>
-
-                        ${isOwner ? `<button type="button" class="delete-creation-btn" title="Delete creation" style="position: absolute; top: 6px; right: 6px; background: rgba(220, 38, 38, 0.9); color: #fff; border: none; border-radius: 999px; width: 24px; height: 24px; font-size: 12px; font-weight: 700; cursor: pointer; z-index: 6; display: flex; align-items: center; justify-content: center;">✕</button>` : ""}
-                    `;
-
-                    card.addEventListener("click", async (e) => {
-                        if (e.target.closest(".delete-creation-btn")) return;
-                        if (modal && modalPlayer) {
-                            modalCaption.textContent = v.caption || "";
-                            modalScrubber.value = 0;
-                            modalPlayer.src = v.video_url;
-                            modal.style.display = "flex";
-                            modalPlayer.play();
+                        if (error) {
+                            alert("Unable to delete this creation.");
+                            return;
                         }
 
-                        const nextViews = (Number(v.views) || 0) + 1;
-                        v.views = nextViews;
-                        card.querySelector(".view-count-label").textContent = formatViews(nextViews);
-                        await supabaseClient.from("videos").update({ views: nextViews }).eq("id", v.id);
+                        card.remove();
+                        const remaining = grid.querySelectorAll(".creation-card").length;
+                        document.getElementById("creationCount").textContent = remaining;
+                        emptyState.style.display = remaining ? "none" : "block";
                     });
 
-                    if (isOwner) {
-                        card.querySelector(".delete-creation-btn").addEventListener("click", async (e) => {
-                            e.stopPropagation();
-                            const storagePath = v.video_url.split("/storage/v1/object/public/videos/").pop();
-                            if (storagePath && storagePath !== v.video_url) {
-                                await supabaseClient.storage.from("videos").remove([storagePath]);
-                            }
-                            await supabaseClient.from("videos").delete().eq("id", v.id);
-                            card.remove();
-                            const countEl = document.getElementById("creationCount");
-                            const nextCount = Math.max(0, Number(countEl.textContent || 1) - 1);
-                            countEl.textContent = nextCount;
-                            if (nextCount === 0) {
-                                grid.style.display = "none";
-                                if (emptyState) emptyState.style.display = "block";
-                            }
-                        });
-                    }
+                    card.appendChild(deleteBtn);
+                }
 
-                    grid.appendChild(card);
-                });
+                grid.appendChild(card);
             }
         }
 
