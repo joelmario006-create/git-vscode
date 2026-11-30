@@ -27,7 +27,7 @@ export async function loadLiveFeed() {
 
     const { data: videos, error } = await supabaseClient
         .from("videos")
-        .select("id, user_id, video_url, caption, views, created_at")
+        .select("*")
         .order("created_at", { ascending: false })
         .limit(40);
 
@@ -36,7 +36,7 @@ export async function loadLiveFeed() {
     const userIds = [...new Set(videos.map((v) => v.user_id).filter(Boolean))];
     const { data: profiles } = await supabaseClient
         .from("profiles")
-        .select("id, username, display_name, profile_color")
+        .select("*")
         .in("id", userIds);
 
     const profileMap = new Map((profiles || []).map((p) => [p.id, p]));
