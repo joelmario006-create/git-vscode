@@ -26,11 +26,11 @@ export async function loadLiveFeed() {
     if (!container) return;
 
     const { data: videos, error } = await supabaseClient
-        .from("videos")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(40);
+    .from("videos")
+    .select("*")
+    .limit(40);
 
+    
     if (error || !videos || videos.length === 0) return;
 
     const userIds = [...new Set(videos.map((v) => v.user_id).filter(Boolean))];

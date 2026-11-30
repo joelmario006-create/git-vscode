@@ -264,11 +264,11 @@
             document.getElementById("followingCount").textContent = followingCount || 0;
             document.getElementById("followersCount").textContent = followerCount || 0;
 
-            const { data: creations, error } = await supabaseClient
-                .from("creations")
-                .select("*")
-                .eq("user_id", targetUserId)
-                .order("created_at", { ascending: false });
+          const { data: userVideos } = await supabaseClient
+            .from("videos")
+            .select("*")
+            .eq("user_id", targetUserId);
+
 
             const grid = document.getElementById("creationsGrid");
             const emptyState = document.getElementById("emptyState");
