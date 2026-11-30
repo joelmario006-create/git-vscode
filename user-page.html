@@ -264,7 +264,7 @@
             document.getElementById("followingCount").textContent = followingCount || 0;
             document.getElementById("followersCount").textContent = followerCount || 0;
 
-          const { data: userVideos } = await supabaseClient
+          const { data: creations, error } = await supabaseClient
             .from("videos")
             .select("*")
             .eq("user_id", targetUserId);
