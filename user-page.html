@@ -145,23 +145,27 @@
             </div>
         </div>
 
-        <!-- Shown when user has 0 posts -->
-        <div id="emptyState" class="empty-state">
-            <svg width="52" height="52" viewBox="0 0 24 24" fill="none">
-                <rect x="3" y="4" width="18" height="16" rx="3" stroke="#94a3b8" stroke-width="1.8"/>
-                <circle cx="8.5" cy="9" r="1.5" fill="#94a3b8"/>
-                <path d="M4 17L9 12L13 16L16 13L20 17" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <div class="empty-title">No creations yet</div>
-            <div class="empty-sub">When you create something, it will show up here.</div>
+        <!-- Clean Full-Screen Video Modal (Zero browser controls tabs) -->
+    <div id="profileVideoModal" style="display: none; position: fixed; inset: 0; background: #000000; z-index: 99999; flex-direction: column; align-items: center; justify-content: center;">
+        <button type="button" id="closeModalBtn" style="position: absolute; top: 18px; left: 18px; background: rgba(255,255,255,0.16); color: #ffffff; border: none; border-radius: 999px; width: 38px; height: 38px; font-size: 20px; font-weight: 700; cursor: pointer; z-index: 10;">✕</button>
+        <div style="position: relative; width: 100%; max-width: 420px; height: 100%; background: #000; display: flex; align-items: center; justify-content: center;">
+            <video id="modalVideoPlayer" playsinline loop style="width: 100%; height: 100%; object-fit: cover; cursor: pointer;"></video>
+            <div style="position: absolute; left: 16px; right: 16px; bottom: 26px; z-index: 10;">
+                <p id="modalVideoCaption" style="color: #fff; font-size: 14px; margin: 0 0 12px; text-shadow: 0 1px 6px rgba(0,0,0,0.9);"></p>
+                <input type="range" id="modalVideoScrubber" min="0" max="100" value="0" step="0.1" style="width: 100%; height: 5px; accent-color: #ffffff; cursor: pointer;">
+            </div>
         </div>
-
-        <!-- Automatically displays user's uploaded videos once they post -->
-        <div id="creationsGrid" class="creations-grid"></div>
     </div>
 
     <script type="module">
         import { supabaseClient } from "./script.js";
+
+        function formatViews(num) {
+            const n = Number(num) || 0;
+            if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+            if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "K";
+            return String(n);
+        }
 
         async function loadCreatorPage() {
             const { data: { session } } = await supabaseClient.auth.getSession();
@@ -188,7 +192,7 @@
 
             const { data: userVideos } = await supabaseClient
                 .from("videos")
-                .select("id, video_url, caption")
+                .select("id, video_url, caption, views")
                 .eq("user_id", targetUserId)
                 .order("created_at", { ascending: false });
 
@@ -207,15 +211,110 @@
                 .eq("follower_id", targetUserId);
             document.getElementById("followingCount").textContent = followingTotal || 0;
 
+            const isOwner = loggedInUser && loggedInUser.id === targetUserId;
+            const grid = document.getElementById("creationsGrid");
+            const emptyState = document.getElementById("emptyState");
+
+            // Modal player setup
+            const modal = document.getElementById("profileVideoModal");
+            const modalPlayer = document.getElementById("modalVideoPlayer");
+            const modalCaption = document.getElementById("modalVideoCaption");
+            const modalScrubber = document.getElementById("modalVideoScrubber");
+            const closeModalBtn = document.getElementById("closeModalBtn");
+
+            closeModalBtn.addEventListener("click", () => {
+                modalPlayer.pause();
+                modalPlayer.removeAttribute("src");
+                modal.style.display = "none";
+            });
+
+            modalPlayer.addEventListener("click", () => {
+                if (modalPlayer.paused) modalPlayer.play();
+                else modalPlayer.pause();
+            });
+
+            modalPlayer.addEventListener("timeupdate", () => {
+                if (modalPlayer.duration) {
+                    modalScrubber.value = (modalPlayer.currentTime / modalPlayer.duration) * 100;
+                }
+            });
+
+            modalScrubber.addEventListener("input", () => {
+                if (modalPlayer.duration) {
+                    modalPlayer.currentTime = (modalScrubber.value / 100) * modalPlayer.duration;
+                }
+            });
+
             if (videosList.length > 0) {
-                document.getElementById("emptyState").style.display = "none";
-                const grid = document.getElementById("creationsGrid");
+                emptyState.style.display = "none";
                 grid.style.display = "grid";
-                grid.innerHTML = videosList.map(v => `
-                    <div class="creation-card">
-                        <video src="${v.video_url}" muted playsinline controls></video>
-                    </div>
-                `).join("");
+                grid.style.gridTemplateColumns = "repeat(3, 1fr)";
+                grid.style.gap = "2px";
+                grid.innerHTML = "";
+
+                videosList.forEach((v) => {
+                    const card = document.createElement("div");
+                    card.className = "creation-card";
+                    card.style.cssText = "position: relative; aspect-ratio: 9/16; background: #000; overflow: hidden; cursor: pointer;";
+
+                    card.innerHTML = `
+                        <video src="${v.video_url}#t=0.1" muted playsinline preload="metadata" style="width: 100%; height: 100%; object-fit: cover; pointer-events: none;"></video>
+
+                        <!-- Centered Circle Play Icon -->
+                        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.9); background: rgba(0,0,0,0.28); display: flex; align-items: center; justify-content: center;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="#ffffff" style="margin-left: 2px;">
+                                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Bottom-Left View Count (▷ 0) -->
+                        <div style="position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 5px; color: #ffffff; font-size: 13px; font-weight: 700; text-shadow: 0 1px 4px rgba(0,0,0,0.9); pointer-events: none;">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round">
+                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                            </svg>
+                            <span class="view-count-label">${formatViews(v.views)}</span>
+                        </div>
+
+                        ${isOwner ? `<button type="button" class="delete-creation-btn" title="Delete creation" style="position: absolute; top: 6px; right: 6px; background: rgba(220, 38, 38, 0.88); color: #fff; border: none; border-radius: 999px; width: 24px; height: 24px; font-size: 12px; font-weight: 700; cursor: pointer; z-index: 6; display: flex; align-items: center; justify-content: center;">✕</button>` : ""}
+                    `;
+
+                    // Tap card to play cleanly & increment view count
+                    card.addEventListener("click", async (e) => {
+                        if (e.target.closest(".delete-creation-btn")) return;
+                        modalCaption.textContent = v.caption || "";
+                        modalScrubber.value = 0;
+                        modalPlayer.src = v.video_url;
+                        modal.style.display = "flex";
+                        modalPlayer.play();
+
+                        const nextViews = (Number(v.views) || 0) + 1;
+                        v.views = nextViews;
+                        card.querySelector(".view-count-label").textContent = formatViews(nextViews);
+                        await supabaseClient.from("videos").update({ views: nextViews }).eq("id", v.id);
+                    });
+
+                    // Delete button for owner
+                    if (isOwner) {
+                        card.querySelector(".delete-creation-btn").addEventListener("click", async (e) => {
+                            e.stopPropagation();
+                            const storagePath = v.video_url.split("/storage/v1/object/public/videos/").item(1);
+                            if (storagePath) {
+                                await supabaseClient.storage.from("videos").remove([storagePath]);
+                            }
+                            await supabaseClient.from("videos").delete().eq("id", v.id);
+                            card.remove();
+                            const countEl = document.getElementById("creationCount");
+                            const nextCount = Math.max(0, Number(countEl.textContent || 1) - 1);
+                            countEl.textContent = nextCount;
+                            if (nextCount === 0) {
+                                grid.style.display = "none";
+                                emptyState.style.display = "block";
+                            }
+                        });
+                    }
+                });
             }
         }
 
