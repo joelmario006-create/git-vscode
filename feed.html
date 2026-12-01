@@ -132,17 +132,46 @@
         </div>
     </aside>
 
-    <!-- Vertical 3-Dots Popover Card Matching Mockup ("New upcoming updates >") -->
+    <!-- Vertical 3-Dots Popover Card ("New upcoming updates >") -->
     <aside id="moreDropdownPanel" style="display: none; position: fixed; top: 68px; left: calc(50% + 272px); width: 255px; background: rgba(30, 41, 59, 0.92); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 14px; padding: 14px 16px; flex-direction: column; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65); z-index: 99998; color: #ffffff; font-family: Arial, sans-serif;">
         <!-- Upward Notch Pointer Aligned Directly Under the 4th 3-Dots Icon -->
         <div style="position: absolute; top: -7px; left: 93px; transform: rotate(45deg); width: 13px; height: 13px; background: rgba(30, 41, 59, 0.92); border-left: 1px solid rgba(255, 255, 255, 0.22); border-top: 1px solid rgba(255, 255, 255, 0.22);"></div>
 
-        <button type="button" id="upcomingUpdatesBtn" style="width: 100%; background: transparent; border: none; color: #ffffff; padding: 4px 2px; display: flex; align-items: center; justify-content: space-between; font-size: 14.5px; font-weight: 500; cursor: pointer; text-align: left;">
+        <button type="button" id="upcomingUpdatesBtn" onclick="
+            document.getElementById('moreDropdownPanel').style.display = 'none';
+            document.getElementById('upcomingUpdatesSheet').style.display = 'flex';
+        " style="width: 100%; background: transparent; border: none; color: #ffffff; padding: 4px 2px; display: flex; align-items: center; justify-content: space-between; font-size: 14.5px; font-weight: 500; cursor: pointer; text-align: left;">
             <span>New upcoming updates</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
                 <path d="M9 18L15 12L9 6" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
         </button>
+    </aside>
+
+    <!-- Full-Height White Sheet Below White Line ("< New upcoming updates" + Scrollbar) -->
+    <aside id="upcomingUpdatesSheet" style="display: none; position: fixed; top: 62px; left: calc(50% + 210px); right: 0; bottom: 0; background: #ffffff; border-top-left-radius: 18px; border-top-right-radius: 18px; flex-direction: column; box-shadow: -6px 0 30px rgba(0, 0, 0, 0.45); z-index: 99999; color: #111827; font-family: Arial, sans-serif; overflow: hidden;">
+        <!-- Subtle Top Handle Bar -->
+        <div style="width: 100%; display: flex; justify-content: center; padding-top: 10px; flex-shrink: 0;">
+            <div style="width: 38px; height: 4px; border-radius: 999px; background: #d1d5db;"></div>
+        </div>
+
+        <!-- Sheet Header: "< New upcoming updates" -->
+        <div style="display: flex; align-items: center; gap: 12px; padding: 14px 18px 14px; flex-shrink: 0;">
+            <button type="button" id="closeUpcomingSheetBtn" onclick="
+                document.getElementById('upcomingUpdatesSheet').style.display = 'none';
+            " title="Back" style="background: transparent; border: none; color: #111827; cursor: pointer; padding: 4px; display: inline-flex; align-items: center; justify-content: center;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <path d="M15 18L9 12L15 6" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+            <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: #111827;">New upcoming updates</h2>
+        </div>
+
+        <!-- Scrollable Content Body (Ready for your upcoming roadmap notes) -->
+        <div id="upcomingUpdatesScrollBody" style="flex: 1; overflow-y: auto; padding: 8px 20px 32px; scrollbar-width: thin; scrollbar-color: #6b7280 #f3f4f6;">
+            <!-- Placeholder height so scrollbar is visible and ready; replace with your update cards anytime -->
+            <div style="min-height: 115%;"></div>
+        </div>
     </aside>
 
     <!-- Centered Black Video Container -->
