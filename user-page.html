@@ -324,7 +324,7 @@
                         if (!confirm("Delete this creation?")) return;
                         const { error: deleteError } = await supabaseClient.from("videos")
                         .delete().eq
-                        ("id", activeVideo.id);
+                        ("id", creation.id);
                         if (!deleteError) {
                             closeCreationModal();
                             loadCreatorPage();
