@@ -322,10 +322,9 @@
                     deleteBtn.style.display = "flex";
                     deleteBtn.onclick = async () => {
                         if (!confirm("Delete this creation?")) return;
-                        const { error: deleteError } = await supabaseClient
-                            .from("creations")
-                            .delete()
-                            .eq("id", creation.id);
+                        const { error: deleteError } = await supabaseClient.from("videos")
+                        .delete().eq
+                        ("id", activeVideo.id);
                         if (!deleteError) {
                             closeCreationModal();
                             loadCreatorPage();
