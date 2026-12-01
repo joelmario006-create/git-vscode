@@ -9,6 +9,8 @@
 </head>
 <body class="feed-body">
 
+    <!-- Dark-Navy Top-Right Bar with White Divider Line -->
+    <header style="position: fixed; top: 0; left: calc(50% + 210px); right: 0; height: 60px; background-color: #031547; border-bottom: 2px solid #ffffff; z-index: 99999;">
 
         <button id="topCreateBtn" onclick="window.location.href='post.html'" title="Create Post" style="position: absolute; left: 18px; bottom: 2px; width: 38px; height: 38px; background: transparent; border: none; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;">
             <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
@@ -18,7 +20,7 @@
         </button>
 
         <!-- Crisp White Profile Icon sitting flush on top of the white line -->
-        <button id="topProfileBtn" onclick="const profilePanel = document.getElementById('profileDropdownPanel'); profilePanel.style.display = profilePanel.style.display === 'block' ? 'none' : 'block';" title="Profile" style="position: absolute; left: 66px; bottom: 2px; width: 38px; height: 38px; background: transparent; border: none; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+        <button id="topProfileBtn" onclick="const p = document.getElementById('profileDropdownPanel'); p.style.display = p.style.display === 'block' ? 'none' : 'block';" title="Profile" style="position: absolute; left: 66px; bottom: 2px; width: 38px; height: 38px; background: transparent; border: none; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;">
             <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
                 <circle cx="12" cy="12" r="10" stroke="#ffffff" stroke-width="1.8"/>
                 <circle cx="12" cy="9" r="3" stroke="#ffffff" stroke-width="1.8"/>
