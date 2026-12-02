@@ -1,8 +1,26 @@
 import { supabaseClient } from "./script.js";
 
-async function enhanceSlide(slide, currentUser) {
-    if (slide.dataset.enhanced === "true") return;
-    slide.dataset.enhanced = "true";
+function setHeartNeon(likeSvg, isLiked) {
+    if (!likeSvg) return;
+    if (isLiked) {
+        likeSvg.setAttribute("fill", "#ffffff");
+        likeSvg.setAttribute("stroke", "#ffffff");
+        likeSvg.style.filter = "drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 14px rgba(255, 255, 255, 0.95))";
+    } else {
+        likeSvg.setAttribute("fill", "none");
+        likeSvg.setAttribute("stroke", "#9ca3af");
+        likeSvg.style.filter = "drop-shadow(0 2px 6px rgba(0,0,0,0.85))";
+    }
+}
+
+async function getCurrentUser() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    return session?.user || null;
+}
+
+function wireSlide(slide) {
+    if (slide.dataset.actionsWired === "true") return;
+    slide.dataset.actionsWired = "true";
 
     const card = slide.firstElementChild;
     const vidEl = slide.querySelector("video");
@@ -12,35 +30,15 @@ async function enhanceSlide(slide, currentUser) {
     const saveBtn = slide.querySelector(".feed-save-btn");
     const saveSvg = saveBtn?.querySelector("svg");
     const saveLabel = slide.querySelector(".save-label");
+    const reportBtn = slide.querySelector(".feed-report-btn");
+    const reportSvg = reportBtn?.querySelector("svg");
+    const reportLabel = slide.querySelector(".report-label");
+    const moreMenu = slide.querySelector(".feed-more-menu");
 
     const videoId = likeBtn?.dataset.videoId;
     if (!card || !vidEl || !videoId) return;
 
-    // 1. Add Horizontal 3-Dots (•••) + Report Menu directly under Save
-    const actionStack = saveBtn.parentElement;
-    const moreWrap = document.createElement("div");
-    moreWrap.style.cssText = "position: relative; display: flex; flex-direction: column; align-items: center;";
-    moreWrap.innerHTML = `
-        <button type="button" class="feed-more-dots-btn" title="More" style="background: transparent; border: none; color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 4px 2px;">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="#ffffff" style="filter: drop-shadow(0 2px 6px rgba(0,0,0,0.85));">
-                <circle cx="5" cy="12" r="2.1"/>
-                <circle cx="12" cy="12" r="2.1"/>
-                <circle cx="19" cy="12" r="2.1"/>
-            </svg>
-        </button>
-        <div class="feed-more-menu" style="display: none; position: absolute; right: 36px; bottom: 0; min-width: 130px; background: rgba(4, 16, 43, 0.96); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 12px; padding: 6px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.85); z-index: 25;">
-            <button type="button" class="feed-report-btn" style="width: 100%; background: transparent; border: none; color: #ffffff; padding: 8px 10px; border-radius: 8px; display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: left;">
-                <svg class="report-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
-                    <line x1="4" y1="22" x2="4" y2="15"></line>
-                </svg>
-                <span class="report-label">Report</span>
-            </button>
-        </div>
-    `;
-    actionStack.appendChild(moreWrap);
-
-    // 2. Add Bottom Double-Tap Bar (Pause/Play + ↺ 4s Rewind)
+    // Add bottom double-tap bar (Pause/Play + ↺ 4s Rewind)
     const bottomBar = document.createElement("div");
     bottomBar.style.cssText = "display: none; position: absolute; left: 14px; right: 14px; bottom: 10px; align-items: center; gap: 10px; z-index: 15;";
     bottomBar.innerHTML = `
@@ -53,11 +51,6 @@ async function enhanceSlide(slide, currentUser) {
     `;
     card.appendChild(bottomBar);
 
-    const moreDotsBtn = moreWrap.querySelector(".feed-more-dots-btn");
-    const moreMenu = moreWrap.querySelector(".feed-more-menu");
-    const reportBtn = moreWrap.querySelector(".feed-report-btn");
-    const reportIcon = moreWrap.querySelector(".report-icon");
-    const reportLabel = moreWrap.querySelector(".report-label");
     const playPauseBtn = bottomBar.querySelector(".dbl-play-pause-btn");
     const playIcon = bottomBar.querySelector(".dbl-play-icon");
     const rewindBtn = bottomBar.querySelector(".dbl-rewind-4s-btn");
@@ -72,7 +65,6 @@ async function enhanceSlide(slide, currentUser) {
         }
     }
 
-    vidEl.addEventListener("click", () => { moreMenu.style.display = "none"; });
     vidEl.addEventListener("dblclick", (e) => { e.stopPropagation(); showBottomBar(); });
     rewindBtn.addEventListener("click", (e) => { e.stopPropagation(); vidEl.currentTime = Math.max(0, vidEl.currentTime - 4); showBottomBar(); });
     playPauseBtn.addEventListener("click", (e) => {
@@ -81,79 +73,99 @@ async function enhanceSlide(slide, currentUser) {
         showBottomBar();
     });
 
-    moreDotsBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        moreMenu.style.display = (moreMenu.style.display === "block") ? "none" : "block";
-    });
+    let count = 0;
+    let isLiked = false;
+    let isSaved = false;
+    let isReported = false;
 
-    // 3. Load Live Like Counts + User States
-    const { count: initialLikes } = await supabaseClient
-        .from("likes")
-        .select("*", { count: "exact", head: true })
-        .eq("video_id", videoId);
-
-    let count = initialLikes || 0;
-    likeCountEl.textContent = count;
-    let isLiked = false, isSaved = false, isReported = false;
-
-    if (currentUser) {
-        const [likedRes, savedRes, reportedRes] = await Promise.all([
-            supabaseClient.from("likes").select("id").eq("user_id", currentUser.id).eq("video_id", videoId).maybeSingle(),
-            supabaseClient.from("saves").select("id").eq("user_id", currentUser.id).eq("video_id", videoId).maybeSingle(),
-            supabaseClient.from("reports").select("id").eq("user_id", currentUser.id).eq("video_id", videoId).maybeSingle()
-        ]);
-        if (likedRes.data) { isLiked = true; likeSvg.setAttribute("fill", "#ef4444"); likeSvg.setAttribute("stroke", "#ef4444"); }
-        if (savedRes.data) { isSaved = true; saveBtn.style.color = "#38bdf8"; saveSvg.setAttribute("stroke", "#38bdf8"); saveLabel.textContent = "Saved"; }
-        if (reportedRes.data) { isReported = true; reportBtn.style.color = "#f59e0b"; reportIcon.setAttribute("fill", "#f59e0b"); reportIcon.setAttribute("stroke", "#f59e0b"); reportLabel.textContent = "Reported"; }
-    }
-
+    // 1. Gray -> White Neon Like Button
     likeBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
-        if (!currentUser) { alert("Please sign in with Google first to like creations."); return; }
+        const user = await getCurrentUser();
+        if (!user) { alert("Please sign in with Google first to like creations."); return; }
+
         if (isLiked) {
-            isLiked = false; count = Math.max(0, count - 1);
-            likeSvg.setAttribute("fill", "none"); likeSvg.setAttribute("stroke", "#ffffff"); likeCountEl.textContent = count;
-            await supabaseClient.from("likes").delete().eq("user_id", currentUser.id).eq("video_id", videoId);
+            isLiked = false;
+            count = Math.max(0, count - 1);
+            setHeartNeon(likeSvg, false);
+            likeCountEl.textContent = count;
+            await supabaseClient.from("likes").delete().eq("user_id", user.id).eq("video_id", videoId);
         } else {
-            isLiked = true; count += 1;
-            likeSvg.setAttribute("fill", "#ef4444"); likeSvg.setAttribute("stroke", "#ef4444"); likeCountEl.textContent = count;
-            await supabaseClient.from("likes").insert({ user_id: currentUser.id, video_id: videoId });
+            isLiked = true;
+            count += 1;
+            setHeartNeon(likeSvg, true);
+            likeCountEl.textContent = count;
+            await supabaseClient.from("likes").insert({ user_id: user.id, video_id: videoId });
         }
     });
 
+    // 2. Save Button
     saveBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
-        if (!currentUser) { alert("Please sign in with Google first to save creations."); return; }
+        const user = await getCurrentUser();
+        if (!user) { alert("Please sign in with Google first to save creations."); return; }
+
         if (isSaved) {
-            isSaved = false; saveBtn.style.color = "#ffffff"; saveSvg.setAttribute("stroke", "#ffffff"); saveLabel.textContent = "Save";
-            await supabaseClient.from("saves").delete().eq("user_id", currentUser.id).eq("video_id", videoId);
+            isSaved = false;
+            saveBtn.style.color = "#ffffff";
+            saveSvg.setAttribute("stroke", "#ffffff");
+            saveLabel.textContent = "Save";
+            await supabaseClient.from("saves").delete().eq("user_id", user.id).eq("video_id", videoId);
         } else {
-            isSaved = true; saveBtn.style.color = "#38bdf8"; saveSvg.setAttribute("stroke", "#38bdf8"); saveLabel.textContent = "Saved";
-            await supabaseClient.from("saves").insert({ user_id: currentUser.id, video_id: videoId });
+            isSaved = true;
+            saveBtn.style.color = "#38bdf8";
+            saveSvg.setAttribute("stroke", "#38bdf8");
+            saveLabel.textContent = "Saved";
+            await supabaseClient.from("saves").insert({ user_id: user.id, video_id: videoId });
         }
     });
 
+    // 3. Report Button inside ••• menu
     reportBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
-        if (!currentUser) { alert("Please sign in with Google first to report content."); return; }
+        const user = await getCurrentUser();
+        if (!user) { alert("Please sign in with Google first to report content."); return; }
+
         if (!isReported) {
-            isReported = true; reportBtn.style.color = "#f59e0b"; reportIcon.setAttribute("fill", "#f59e0b"); reportIcon.setAttribute("stroke", "#f59e0b"); reportLabel.textContent = "Reported";
-            await supabaseClient.from("reports").insert({ user_id: currentUser.id, video_id: videoId, reason: "Community Guidelines violation" });
+            isReported = true;
+            reportBtn.style.color = "#f59e0b";
+            reportSvg.setAttribute("fill", "#f59e0b");
+            reportSvg.setAttribute("stroke", "#f59e0b");
+            reportLabel.textContent = "Reported";
+            await supabaseClient.from("reports").insert({
+                user_id: user.id,
+                video_id: videoId,
+                reason: "Community Guidelines violation"
+            });
         }
-        setTimeout(() => { moreMenu.style.display = "none"; }, 400);
+        setTimeout(() => { if (moreMenu) moreMenu.style.display = "none"; }, 400);
     });
+
+    // Load initial counts & user states from Supabase
+    (async () => {
+        const { count: initialLikes } = await supabaseClient
+            .from("likes")
+            .select("*", { count: "exact", head: true })
+            .eq("video_id", videoId);
+
+        count = initialLikes || 0;
+        likeCountEl.textContent = count;
+
+        const user = await getCurrentUser();
+        if (!user) return;
+
+        const [likedRes, savedRes, reportedRes] = await Promise.all([
+            supabaseClient.from("likes").select("id").eq("user_id", user.id).eq("video_id", videoId).maybeSingle(),
+            supabaseClient.from("saves").select("id").eq("user_id", user.id).eq("video_id", videoId).maybeSingle(),
+            supabaseClient.from("reports").select("id").eq("user_id", user.id).eq("video_id", videoId).maybeSingle()
+        ]);
+
+        if (likedRes.data) { isLiked = true; setHeartNeon(likeSvg, true); }
+        if (savedRes.data) { isSaved = true; saveBtn.style.color = "#38bdf8"; saveSvg.setAttribute("stroke", "#38bdf8"); saveLabel.textContent = "Saved"; }
+        if (reportedRes.data) { isReported = true; reportBtn.style.color = "#f59e0b"; reportSvg.setAttribute("fill", "#f59e0b"); reportSvg.setAttribute("stroke", "#f59e0b"); reportLabel.textContent = "Reported"; }
+    })();
 }
 
-document.addEventListener("DOMContentLoaded", async () => {
-    const container = document.querySelector(".scroll-container");
-    if (!container) return;
-
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    const currentUser = session?.user || null;
-
-    const observer = new MutationObserver(() => {
-        container.querySelectorAll(".video-slide").forEach((slide) => enhanceSlide(slide, currentUser));
-    });
-    observer.observe(container, { childList: true });
-    container.querySelectorAll(".video-slide").forEach((slide) => enhanceSlide(slide, currentUser));
-});
+setInterval(() => {
+    document.querySelectorAll(".video-slide").forEach(wireSlide);
+}, 300);

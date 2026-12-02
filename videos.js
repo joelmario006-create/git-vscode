@@ -99,7 +99,7 @@ export async function loadLiveFeed() {
                 <div style="position: absolute; left: 14px; bottom: 18px; right: 64px; color: #ffffff; font-family: Arial, sans-serif; z-index: 10;">
                     <a href="user-page.html?id=${video.user_id}" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #ffffff; font-weight: 700; font-size: 14px; margin-bottom: 6px;">
                         <span style="width: 34px; height: 34px; border-radius: 50%; background: ${color}; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.6);">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff">
+                            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="12" cy="8" r="4"/>
                                 <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
                             </svg>
