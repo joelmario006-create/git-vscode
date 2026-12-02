@@ -123,7 +123,7 @@ export async function loadLiveFeed() {
                             </svg>
                         </button>
 
-                        <!-- Mini Popover Menu for Report -->
+                        <!-- Mini Popover Menu for Report (Room for Block in January) -->
                         <div class="feed-more-menu" style="display: none; position: absolute; right: 36px; bottom: 0; min-width: 138px; background: rgba(4, 16, 43, 0.96); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 12px; padding: 6px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.85); z-index: 25;">
                             <button type="button" class="feed-report-btn" data-video-id="${video.id}" style="width: 100%; background: transparent; border: none; color: ${isReported ? "#f59e0b" : "#ffffff"}; padding: 8px 10px; border-radius: 8px; display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: left;">
                                 <svg class="report-icon" width="16" height="16" viewBox="0 0 24 24" fill="${isReported ? "#f59e0b" : "none"}" stroke="${isReported ? "#f59e0b" : "#ffffff"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -139,14 +139,3 @@ export async function loadLiveFeed() {
                 <!-- Creator Avatar + Username + Caption -->
                 <div style="position: absolute; left: 14px; bottom: 38px; right: 64px; color: #ffffff; font-family: Arial, sans-serif; z-index: 10;">
                     <a href="user-page.html?id=${video.user_id}" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #ffffff; font-weight: 700; font-size: 14px; margin-bottom: 6px;">
-                        <span style="width: 34px; height: 34px; border-radius: 50%; background: ${color}; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.6);">${displayName.charAt(0).toUpperCase()}</span>
-                        ${displayName}
-                    </a>
-                    <p style="margin: 0; font-size: 13px; line-height: 1.4; text-shadow: 0 1px 4px rgba(0,0,0,0.9);">${video.caption || ""}</p>
-                </div>
-            </div>
-        `;
-
-        container.appendChild(slide);
-    });
-}
