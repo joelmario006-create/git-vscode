@@ -5,14 +5,13 @@ function setHeartNeon(likeSvg, isLiked) {
     if (isLiked) {
         likeSvg.setAttribute("fill", "#ffffff");
         likeSvg.setAttribute("stroke", "#ffffff");
-        likeSvg.style.filter = "drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 14px rgba(255, 255, 255, 0.95))";
+        likeSvg.style.filter = "drop-shadow(0 2px 6px rgba(0,0,0,0.85))";
     } else {
         likeSvg.setAttribute("fill", "none");
         likeSvg.setAttribute("stroke", "#9ca3af");
         likeSvg.style.filter = "drop-shadow(0 2px 6px rgba(0,0,0,0.85))";
     }
 }
-
 async function getCurrentUser() {
     const { data: { session } } = await supabaseClient.auth.getSession();
     return session?.user || null;
