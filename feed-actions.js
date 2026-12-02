@@ -1,6 +1,7 @@
 import { supabaseClient } from "./script.js";
 
 function setHeartNeonState(likeSvg, isLiked) {
+    if (!likeSvg) return;
     if (isLiked) {
         likeSvg.setAttribute("fill", "#ffffff");
         likeSvg.setAttribute("stroke", "#ffffff");
@@ -12,7 +13,12 @@ function setHeartNeonState(likeSvg, isLiked) {
     }
 }
 
-async function enhanceSlide(slide, currentUser) {
+async function getCurrentUser() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    return session?.user || null;
+}
+
+function enhanceSlide(slide) {
     if (slide.dataset.enhanced === "true") return;
     slide.dataset.enhanced = "true";
 
@@ -28,16 +34,20 @@ async function enhanceSlide(slide, currentUser) {
     const videoId = likeBtn?.dataset.videoId;
     if (!card || !vidEl || !videoId) return;
 
-    // 1. Shift Like + Save stack down slightly & default heart to gray (#9ca3af)
+    // 1. Shift Like + Save stack down & set default gray heart (#9ca3af)
     const actionStack = saveBtn.parentElement;
     actionStack.style.bottom = "48px";
     actionStack.style.gap = "16px";
     setHeartNeonState(likeSvg, false);
 
-    // 2. Remove any duplicate top 3-dots if already in DOM, then add ONE clean horizontal 3-dots (•••) at bottom
+    // 2. Keep ONLY ONE clean horizontal 3-dots (•••) at the bottom of the stack
     actionStack.querySelectorAll(".feed-more-dots-wrap, .feed-more-dots-btn").forEach((el) => {
-        const wrapper = el.closest(".feed-more-dots-wrap") || el;
-        if (wrapper.parentElement === actionStack) wrapper.remove();
+        const wrapper = el.closest(".feed-more-dots-wrap") || el.parentElement;
+        if (wrapper && wrapper.parentElement === actionStack) {
+            wrapper.remove();
+        } else if (el.parentElement === actionStack) {
+            el.remove();
+        }
     });
 
     const moreWrap = document.createElement("div");
@@ -97,7 +107,11 @@ async function enhanceSlide(slide, currentUser) {
 
     vidEl.addEventListener("click", () => { moreMenu.style.display = "none"; });
     vidEl.addEventListener("dblclick", (e) => { e.stopPropagation(); showBottomBar(); });
-    rewindBtn.addEventListener("click", (e) => { e.stopPropagation(); vidEl.currentTime = Math.max(0, vidEl.currentTime - 4); showBottomBar(); });
+    rewindBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        vidEl.currentTime = Math.max(0, vidEl.currentTime - 4);
+        showBottomBar();
+    });
     playPauseBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         if (vidEl.paused) { vidEl.muted = false; vidEl.play(); } else { vidEl.pause(); }
@@ -109,65 +123,105 @@ async function enhanceSlide(slide, currentUser) {
         moreMenu.style.display = (moreMenu.style.display === "block") ? "none" : "block";
     });
 
-    // 4. Load Live Like Counts + User States
-    const { count: initialLikes } = await supabaseClient
-        .from("likes")
-        .select("*", { count: "exact", head: true })
-        .eq("video_id", videoId);
+    let count = 0;
+    let isLiked = false;
+    let isSaved = false;
+    let isReported = false;
 
-    let count = initialLikes || 0;
-    likeCountEl.textContent = count;
-    let isLiked = false, isSaved = false, isReported = false;
-
-    if (currentUser) {
-        const [likedRes, savedRes, reportedRes] = await Promise.all([
-            supabaseClient.from("likes").select("id").eq("user_id", currentUser.id).eq("video_id", videoId).maybeSingle(),
-            supabaseClient.from("saves").select("id").eq("user_id", currentUser.id).eq("video_id", videoId).maybeSingle(),
-            supabaseClient.from("reports").select("id").eq("user_id", currentUser.id).eq("video_id", videoId).maybeSingle()
-        ]);
-        if (likedRes.data) { isLiked = true; setHeartNeonState(likeSvg, true); }
-        if (savedRes.data) { isSaved = true; saveBtn.style.color = "#38bdf8"; saveSvg.setAttribute("stroke", "#38bdf8"); saveLabel.textContent = "Saved"; }
-        if (reportedRes.data) { isReported = true; reportBtn.style.color = "#f59e0b"; reportIcon.setAttribute("fill", "#f59e0b"); reportIcon.setAttribute("stroke", "#f59e0b"); reportLabel.textContent = "Reported"; }
-    }
-
+    // 4. Attach click handlers IMMEDIATELY (before async DB fetch)
     likeBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
-        if (!currentUser) { alert("Please sign in with Google first to like creations."); return; }
+        const user = await getCurrentUser();
+        if (!user) { alert("Please sign in with Google first to like creations."); return; }
+
         if (isLiked) {
-            isLiked = false; count = Math.max(0, count - 1);
+            isLiked = false;
+            count = Math.max(0, count - 1);
             setHeartNeonState(likeSvg, false);
             likeCountEl.textContent = count;
-            await supabaseClient.from("likes").delete().eq("user_id", currentUser.id).eq("video_id", videoId);
+            await supabaseClient.from("likes").delete().eq("user_id", user.id).eq("video_id", videoId);
         } else {
-            isLiked = true; count += 1;
+            isLiked = true;
+            count += 1;
             setHeartNeonState(likeSvg, true);
             likeCountEl.textContent = count;
-            await supabaseClient.from("likes").insert({ user_id: currentUser.id, video_id: videoId });
+            await supabaseClient.from("likes").insert({ user_id: user.id, video_id: videoId });
         }
     });
 
     saveBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
-        if (!currentUser) { alert("Please sign in with Google first to save creations."); return; }
+        const user = await getCurrentUser();
+        if (!user) { alert("Please sign in with Google first to save creations."); return; }
+
         if (isSaved) {
-            isSaved = false; saveBtn.style.color = "#ffffff"; saveSvg.setAttribute("stroke", "#ffffff"); saveLabel.textContent = "Save";
-            await supabaseClient.from("saves").delete().eq("user_id", currentUser.id).eq("video_id", videoId);
+            isSaved = false;
+            saveBtn.style.color = "#ffffff";
+            saveSvg.setAttribute("stroke", "#ffffff");
+            saveLabel.textContent = "Save";
+            await supabaseClient.from("saves").delete().eq("user_id", user.id).eq("video_id", videoId);
         } else {
-            isSaved = true; saveBtn.style.color = "#38bdf8"; saveSvg.setAttribute("stroke", "#38bdf8"); saveLabel.textContent = "Saved";
-            await supabaseClient.from("saves").insert({ user_id: currentUser.id, video_id: videoId });
+            isSaved = true;
+            saveBtn.style.color = "#38bdf8";
+            saveSvg.setAttribute("stroke", "#38bdf8");
+            saveLabel.textContent = "Saved";
+            await supabaseClient.from("saves").insert({ user_id: user.id, video_id: videoId });
         }
     });
 
     reportBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
-        if (!currentUser) { alert("Please sign in with Google first to report content."); return; }
+        const user = await getCurrentUser();
+        if (!user) { alert("Please sign in with Google first to report content."); return; }
+
         if (!isReported) {
-            isReported = true; reportBtn.style.color = "#f59e0b"; reportIcon.setAttribute("fill", "#f59e0b"); reportIcon.setAttribute("stroke", "#f59e0b"); reportLabel.textContent = "Reported";
-            await supabaseClient.from("reports").insert({ user_id: currentUser.id, video_id: videoId, reason: "Community Guidelines violation" });
+            isReported = true;
+            reportBtn.style.color = "#f59e0b";
+            reportIcon.setAttribute("fill", "#f59e0b");
+            reportIcon.setAttribute("stroke", "#f59e0b");
+            reportLabel.textContent = "Reported";
+            await supabaseClient.from("reports").insert({
+                user_id: user.id,
+                video_id: videoId,
+                reason: "Community Guidelines violation"
+            });
         }
         setTimeout(() => { moreMenu.style.display = "none"; }, 400);
     });
-}
 
-document.addEventListener("DOMContentLoaded", async () => {
-});
+    // 5. Load initial counts & user states in background
+    (async () => {
+        const { count: initialLikes } = await supabaseClient
+            .from("likes")
+            .select("*", { count: "exact", head: true })
+            .eq("video_id", videoId);
+
+        count = initialLikes || 0;
+        likeCountEl.textContent = count;
+
+        const user = await getCurrentUser();
+        if (!user) return;
+
+        const [likedRes, savedRes, reportedRes] = await Promise.all([
+            supabaseClient.from("likes").select("id").eq("user_id", user.id).eq("video_id", videoId).maybeSingle(),
+            supabaseClient.from("saves").select("id").eq("user_id", user.id).eq("video_id", videoId).maybeSingle(),
+            supabaseClient.from("reports").select("id").eq("user_id", user.id).eq("video_id", videoId).maybeSingle()
+        ]);
+
+        isLiked = Boolean(likedRes.data);
+        isSaved = Boolean(savedRes.data);
+        isReported = Boolean(reportedRes.data);
+
+        setHeartNeonState(likeSvg, isLiked);
+        saveBtn.style.color = isSaved ? "#38bdf8" : "#ffffff";
+        saveSvg.setAttribute("stroke", isSaved ? "#38bdf8" : "#ffffff");
+        saveLabel.textContent = isSaved ? "Saved" : "Save";
+
+        if (isReported) {
+            reportBtn.style.color = "#f59e0b";
+            reportIcon.setAttribute("fill", "#f59e0b");
+            reportIcon.setAttribute("stroke", "#f59e0b");
+            reportLabel.textContent = "Reported";
+        }
+    })();
+}
