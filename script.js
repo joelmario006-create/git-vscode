@@ -32,10 +32,13 @@ if (googleSignInBtn) {
             return;
         }
         sessionStorage.setItem("justSignedIn", "true");
-        const { error } = await client.auth.signInWithOAuth({
+       const { error } = await client.auth.signInWithOAuth({
             provider: "google",
             options: {
-                redirectTo: window.location.origin + "/git-vscode/feed.html"
+                redirectTo: window.location.href.split("#")[0].split("?")[0],
+                queryParams: {
+                    prompt: "select_account"
+                }
             }
         });
         if (error) alert("Sign-in error: " + error.message);
