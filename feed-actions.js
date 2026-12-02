@@ -98,24 +98,64 @@ function wireSlide(slide) {
         }
     });
 
-    // 2. Save Button
+    // 2. Save Button -> Opens Native System Save Picker / Mobile Gallery Sheet
     saveBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
         const user = await getCurrentUser();
         if (!user) { alert("Please sign in with Google first to save creations."); return; }
 
-        if (isSaved) {
-            isSaved = false;
-            saveBtn.style.color = "#ffffff";
-            saveSvg.setAttribute("stroke", "#ffffff");
-            saveLabel.textContent = "Save";
-            await supabaseClient.from("saves").delete().eq("user_id", user.id).eq("video_id", videoId);
-        } else {
+        if (!isSaved) {
             isSaved = true;
             saveBtn.style.color = "#38bdf8";
             saveSvg.setAttribute("stroke", "#38bdf8");
-            saveLabel.textContent = "Saved";
             await supabaseClient.from("saves").insert({ user_id: user.id, video_id: videoId });
+        }
+
+        saveLabel.textContent = "Saving...";
+        try {
+            const response = await fetch(vidEl.src);
+            const blob = await response.blob();
+            const fileName = `retu-video-${videoId.slice(0, 8)}.mp4`;
+            const file = new File([blob], fileName, { type: "video/mp4" });
+
+            // Mobile Phone: opens native Share / Save to Gallery sheet
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                    files: [file],
+                    title: "Save Retu Creation"
+                });
+                saveLabel.textContent = "Saved";
+                return;
+            }
+
+            // Desktop Chrome / Edge: opens real Windows "Save As" folder picker
+            if (window.showSaveFilePicker) {
+                const handle = await window.showSaveFilePicker({
+                    suggestedName: fileName,
+                    types: [{
+                        description: "MP4 Video",
+                        accept: { "video/mp4": [".mp4"] }
+                    }]
+                });
+                const writable = await handle.createWritable();
+                await writable.write(blob);
+                await writable.close();
+                saveLabel.textContent = "Saved";
+                return;
+            }
+
+            // Fallback automatic download
+            const blobUrl = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = blobUrl;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+            saveLabel.textContent = "Saved";
+        } catch (err) {
+            saveLabel.textContent = "Saved";
         }
     });
 
