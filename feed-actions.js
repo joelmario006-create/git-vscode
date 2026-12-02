@@ -1,17 +1,17 @@
 import { supabaseClient } from "./script.js";
 
-function setHeartNeon(likeSvg, isLiked) {
+function setHeartWhite(likeSvg, isLiked) {
     if (!likeSvg) return;
     if (isLiked) {
         likeSvg.setAttribute("fill", "#ffffff");
         likeSvg.setAttribute("stroke", "#ffffff");
-        likeSvg.style.filter = "drop-shadow(0 2px 6px rgba(0,0,0,0.85))";
     } else {
         likeSvg.setAttribute("fill", "none");
         likeSvg.setAttribute("stroke", "#9ca3af");
-        likeSvg.style.filter = "drop-shadow(0 2px 6px rgba(0,0,0,0.85))";
     }
+    likeSvg.style.filter = "drop-shadow(0 2px 6px rgba(0,0,0,0.85))";
 }
+
 async function getCurrentUser() {
     const { data: { session } } = await supabaseClient.auth.getSession();
     return session?.user || null;
@@ -33,11 +33,34 @@ function wireSlide(slide) {
     const reportSvg = reportBtn?.querySelector("svg");
     const reportLabel = slide.querySelector(".report-label");
     const moreMenu = slide.querySelector(".feed-more-menu");
+    const creatorLink = slide.querySelector('a[href^="user-page.html?id="]');
 
     const videoId = likeBtn?.dataset.videoId;
     if (!card || !vidEl || !videoId) return;
 
-    // Add bottom double-tap bar (Pause/Play + ↺ 4s Rewind)
+    const creatorId = creatorLink ? new URL(creatorLink.href).searchParams.get("id") : null;
+
+    // 1. Frosted Pill Follow Button beside @username (ONLY visible to other users, never on your own video)
+    let followBtn = null;
+    if (creatorLink && creatorId) {
+        const rowWrap = document.createElement("div");
+        rowWrap.style.cssText = "display: inline-flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: nowrap;";
+        creatorLink.style.marginBottom = "0";
+        creatorLink.parentNode.insertBefore(rowWrap, creatorLink);
+        rowWrap.appendChild(creatorLink);
+
+        followBtn = document.createElement("button");
+        followBtn.type = "button";
+        followBtn.className = "feed-follow-pill-btn";
+        followBtn.style.cssText = "display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.25); color: #ffffff; border-radius: 10px; padding: 4px 12px; font-size: 12px; font-weight: 700; cursor: pointer; line-height: 1.1; box-shadow: 0 2px 8px rgba(0,0,0,0.45);";
+        followBtn.innerHTML = `
+            <span class="follow-plus-badge" style="width: 12px; height: 12px; border-radius: 3px; background: #ffffff; color: #04102b; font-size: 10px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; line-height: 1;">+</span>
+            <span class="follow-pill-text">Follow</span>
+        `;
+        rowWrap.appendChild(followBtn);
+    }
+
+    // 2. Bottom Double-Tap Bar (Pause/Play + ↺ 4s Rewind)
     const bottomBar = document.createElement("div");
     bottomBar.style.cssText = "display: none; position: absolute; left: 14px; right: 14px; bottom: 10px; align-items: center; gap: 10px; z-index: 15;";
     bottomBar.innerHTML = `
@@ -76,8 +99,45 @@ function wireSlide(slide) {
     let isLiked = false;
     let isSaved = false;
     let isReported = false;
+    let isFollowing = false;
 
-    // 1. Gray -> White Neon Like Button
+    function renderFollowPill() {
+        if (!followBtn) return;
+        const badge = followBtn.querySelector(".follow-plus-badge");
+        const label = followBtn.querySelector(".follow-pill-text");
+        if (isFollowing) {
+            badge.style.display = "none";
+            label.textContent = "Following";
+            followBtn.style.background = "rgba(255, 255, 255, 0.08)";
+            followBtn.style.padding = "6px 12px";
+        } else {
+            badge.style.display = "inline-flex";
+            label.textContent = "Follow";
+            followBtn.style.background = "rgba(255, 255, 255, 0.16)";
+            followBtn.style.padding = "4px 12px";
+        }
+    }
+
+    if (followBtn) {
+        followBtn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            const user = await getCurrentUser();
+            if (!user) { alert("Please sign in with Google first to follow creators."); return; }
+            if (user.id === creatorId) return;
+
+            if (isFollowing) {
+                isFollowing = false;
+                renderFollowPill();
+                await supabaseClient.from("follows").delete().eq("follower_id", user.id).eq("following_id", creatorId);
+            } else {
+                isFollowing = true;
+                renderFollowPill();
+                await supabaseClient.from("follows").insert({ follower_id: user.id, following_id: creatorId });
+            }
+        });
+    }
+
+    // 3. Gray -> Solid White Like Button
     likeBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
         const user = await getCurrentUser();
@@ -86,19 +146,19 @@ function wireSlide(slide) {
         if (isLiked) {
             isLiked = false;
             count = Math.max(0, count - 1);
-            setHeartNeon(likeSvg, false);
+            setHeartWhite(likeSvg, false);
             likeCountEl.textContent = count;
             await supabaseClient.from("likes").delete().eq("user_id", user.id).eq("video_id", videoId);
         } else {
             isLiked = true;
             count += 1;
-            setHeartNeon(likeSvg, true);
+            setHeartWhite(likeSvg, true);
             likeCountEl.textContent = count;
             await supabaseClient.from("likes").insert({ user_id: user.id, video_id: videoId });
         }
     });
 
-    // 2. Save Button -> Opens Native System Save Picker / Mobile Gallery Sheet
+    // 4. Save + Share Native Sheet
     saveBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
         const user = await getCurrentUser();
@@ -118,24 +178,15 @@ function wireSlide(slide) {
             const fileName = `retu-video-${videoId.slice(0, 8)}.mp4`;
             const file = new File([blob], fileName, { type: "video/mp4" });
 
-            // Mobile Phone: opens native Share / Save to Gallery sheet
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                await navigator.share({
-                    files: [file],
-                    title: "Save Retu Creation"
-                });
+                await navigator.share({ files: [file], title: "Save Retu Creation" });
                 saveLabel.textContent = "Saved";
                 return;
             }
-
-            // Desktop Chrome / Edge: opens real Windows "Save As" folder picker
             if (window.showSaveFilePicker) {
                 const handle = await window.showSaveFilePicker({
                     suggestedName: fileName,
-                    types: [{
-                        description: "MP4 Video",
-                        accept: { "video/mp4": [".mp4"] }
-                    }]
+                    types: [{ description: "MP4 Video", accept: { "video/mp4": [".mp4"] } }]
                 });
                 const writable = await handle.createWritable();
                 await writable.write(blob);
@@ -143,8 +194,6 @@ function wireSlide(slide) {
                 saveLabel.textContent = "Saved";
                 return;
             }
-
-            // Fallback automatic download
             const blobUrl = URL.createObjectURL(blob);
             const link = document.createElement("a");
             link.href = blobUrl;
@@ -159,52 +208,10 @@ function wireSlide(slide) {
         }
     });
 
-    // 3. Report Button inside ••• menu
+    // 5. Report Button inside ••• menu
     reportBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
         const user = await getCurrentUser();
-        if (!user) { alert("Please sign in with Google first to report content."); return; }
-
-        if (!isReported) {
-            isReported = true;
-            reportBtn.style.color = "#f59e0b";
-            reportSvg.setAttribute("fill", "#f59e0b");
-            reportSvg.setAttribute("stroke", "#f59e0b");
-            reportLabel.textContent = "Reported";
-            await supabaseClient.from("reports").insert({
-                user_id: user.id,
-                video_id: videoId,
-                reason: "Community Guidelines violation"
-            });
-        }
-        setTimeout(() => { if (moreMenu) moreMenu.style.display = "none"; }, 400);
+        if (!user) { alert("Please sign in with Google first to report creations."); return; }
     });
-
-    // Load initial counts & user states from Supabase
-    (async () => {
-        const { count: initialLikes } = await supabaseClient
-            .from("likes")
-            .select("*", { count: "exact", head: true })
-            .eq("video_id", videoId);
-
-        count = initialLikes || 0;
-        likeCountEl.textContent = count;
-
-        const user = await getCurrentUser();
-        if (!user) return;
-
-        const [likedRes, savedRes, reportedRes] = await Promise.all([
-            supabaseClient.from("likes").select("id").eq("user_id", user.id).eq("video_id", videoId).maybeSingle(),
-            supabaseClient.from("saves").select("id").eq("user_id", user.id).eq("video_id", videoId).maybeSingle(),
-            supabaseClient.from("reports").select("id").eq("user_id", user.id).eq("video_id", videoId).maybeSingle()
-        ]);
-
-        if (likedRes.data) { isLiked = true; setHeartNeon(likeSvg, true); }
-        if (savedRes.data) { isSaved = true; saveBtn.style.color = "#38bdf8"; saveSvg.setAttribute("stroke", "#38bdf8"); saveLabel.textContent = "Saved"; }
-        if (reportedRes.data) { isReported = true; reportBtn.style.color = "#f59e0b"; reportSvg.setAttribute("fill", "#f59e0b"); reportSvg.setAttribute("stroke", "#f59e0b"); reportLabel.textContent = "Reported"; }
-    })();
 }
-
-setInterval(() => {
-    document.querySelectorAll(".video-slide").forEach(wireSlide);
-}, 300);
