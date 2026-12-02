@@ -55,6 +55,17 @@ export async function loadLiveFeed() {
             <div style="position: relative; width: 88%; height: 88%; background: #000000; border-radius: 18px; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,0.9);">
                 <video src="${video.video_url}" playsinline loop ${index === 0 ? "autoplay muted" : ""} style="width: 100%; height: 100%; object-fit: cover; background: #000000; cursor: pointer;"></video>
 
+                <!-- Double-Tap Center Overlay: 4-Sec Skip Back + Pause/Play Button -->
+                <div class="dbl-tap-controls" style="display: none; position: absolute; inset: 0; align-items: center; justify-content: center; gap: 22px; background: rgba(0, 0, 0, 0.28); z-index: 15; pointer-events: none;">
+                    <button type="button" class="dbl-rewind-4s-btn" title="Skip back 4 seconds" style="pointer-events: auto; width: 54px; height: 54px; border-radius: 50%; background: rgba(4, 16, 43, 0.85); border: 2px solid #ffffff; color: #ffffff; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.75);">
+                        ↺ 4s
+                    </button>
+
+                    <button type="button" class="dbl-play-pause-btn" title="Pause / Play" style="pointer-events: auto; width: 64px; height: 64px; border-radius: 50%; background: rgba(4, 16, 43, 0.88); border: 2px solid #ffffff; color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 18px rgba(0,0,0,0.8);">
+                        <span class="dbl-play-icon" style="font-size: 20px; font-weight: 900; line-height: 1;">❚❚</span>
+                    </button>
+                </div>
+
                 <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 200px; background: linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0)); pointer-events: none;"></div>
 
                 <div style="position: absolute; right: 12px; bottom: 84px; display: flex; flex-direction: column; align-items: center; gap: 18px; z-index: 10;">
@@ -112,22 +123,32 @@ export async function loadLiveFeed() {
         `;
 
         const vidEl = slide.querySelector("video");
+        const dblControls = slide.querySelector(".dbl-tap-controls");
+        const dblRewindBtn = slide.querySelector(".dbl-rewind-4s-btn");
+        const dblPlayPauseBtn = slide.querySelector(".dbl-play-pause-btn");
+        const dblPlayIcon = slide.querySelector(".dbl-play-icon");
         const moreDotsBtn = slide.querySelector(".feed-more-dots-btn");
         const moreMenu = slide.querySelector(".feed-more-menu");
 
+        let hideOverlayTimer = null;
+
+        function updatePlayIcon() {
+            dblPlayIcon.textContent = vidEl.paused ? "▶" : "❚❚";
+        }
+
+        function showDoubleTapOverlay() {
+            updatePlayIcon();
+            dblControls.style.display = "flex";
+            clearTimeout(hideOverlayTimer);
+        }
+
         vidEl.addEventListener("click", () => {
-            moreMenu.style.display = "none";
             if (vidEl.paused) {
                 vidEl.muted = false;
                 vidEl.play();
             } else {
                 vidEl.pause();
             }
-        });
-
-        moreDotsBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            moreMenu.style.display = (moreMenu.style.display === "block") ? "none" : "block";
         });
 
         container.appendChild(slide);
