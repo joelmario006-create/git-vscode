@@ -30,13 +30,14 @@ async function openFollowingScreen(targetUserId) {
     const { data: { session } } = await supabaseClient.auth.getSession();
     const currentUser = session?.user || null;
 
-    // Early Privacy Protection: block viewing another user's Following list
-    if (!currentUser || currentUser.id !== targetUserId) {
+    // Owner always sees their own Following list; visitors are blocked for Early Users Privacy
+    const isOwner = currentUser && (!targetUserId || currentUser.id === targetUserId);
+    if (!isOwner) {
         listEl.innerHTML = `
             <div style="margin: 70px auto 0; max-width: 360px; text-align: center; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px; padding: 24px 20px;">
                 <div style="font-size: 28px; margin-bottom: 10px;">🔒</div>
-               < style="margin: 0; font-size: 15px; font-weight: 700; line-height: 1.45; color: #ffffff;">
-    The platform blocked the following list due to Early Users Privacy.
+                <p style="margin: 0; font-size: 15px; font-weight: 700; line-height: 1.45; color: #ffffff;">
+                    The platform blocked the following list due to Early Users Privacy.
                 </p>
             </div>
         `;
@@ -45,11 +46,10 @@ async function openFollowingScreen(targetUserId) {
 
     listEl.innerHTML = `<p style="color: #9ca3af; font-size: 14px;">Loading...</p>`;
 
-    // 1. Get everyone targetUserId is following (owner view only)
     const { data: rows } = await supabaseClient
         .from("follows")
         .select("following_id")
-        .eq("follower_id", targetUserId);
+        .eq("follower_id", currentUser.id);
 
     const userIds = [...new Set((rows || []).map((r) => r.following_id).filter(Boolean))];
     if (userIds.length === 0) {
@@ -118,8 +118,7 @@ async function openFollowingScreen(targetUserId) {
 document.addEventListener("DOMContentLoaded", async () => {
     const params = new URLSearchParams(window.location.search);
     const { data: { session } } = await supabaseClient.auth.getSession();
-    const targetUserId = params.get("id") || session?.user?.id;
-    if (!targetUserId) return;
+    const targetUserId = params.get("id") || session?.user?.id || null;
 
     const followingEl = document.getElementById("followingCount");
     const box = followingEl?.parentElement || followingEl;
