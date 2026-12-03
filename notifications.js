@@ -1,6 +1,26 @@
 import { supabaseClient } from "./script.js";
 
-async function loadNotifications() {
+function updateBellBadge(unreadCount) {
+    const bellBtn = document.getElementById("topNotifBtn");
+    if (!bellBtn) return;
+
+    let badge = document.getElementById("notifUnreadBadge");
+    if (!badge) {
+        badge = document.createElement("span");
+        badge.id = "notifUnreadBadge";
+        badge.style.cssText = "position: absolute; top: -2px; right: -3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #ef4444; color: #ffffff; font-size: 10px; font-weight: 800; display: none; align-items: center; justify-content: center; border: 1.5px solid #04102b; line-height: 1; pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,0.6);";
+        bellBtn.appendChild(badge);
+    }
+
+    if (unreadCount <= 0) {
+        badge.style.display = "none";
+    } else {
+        badge.textContent = unreadCount > 9 ? "9+" : String(unreadCount);
+        badge.style.display = "inline-flex";
+    }
+}
+
+async function loadNotifications(markAsRead = false) {
     const likesList = document.getElementById("notifLikesList");
     const followersList = document.getElementById("notifFollowersList");
     if (!likesList || !followersList) return;
@@ -8,10 +28,13 @@ async function loadNotifications() {
     const { data: { session } } = await supabaseClient.auth.getSession();
     const currentUser = session?.user;
     if (!currentUser) {
+        updateBellBadge(0);
         likesList.innerHTML = `<p style="color:#9ca3af; font-size:12px; margin:4px 0;">Sign in to see likes.</p>`;
         followersList.innerHTML = `<p style="color:#9ca3af; font-size:12px; margin:4px 0;">Sign in to see followers.</p>`;
         return;
     }
+
+    const storageKey = `retu_notif_last_seen_${currentUser.id}`;
 
     // 1. Fetch likes on current user's videos
     const { data: myVideos } = await supabaseClient
@@ -28,7 +51,7 @@ async function loadNotifications() {
             .in("video_id", myVideoIds)
             .neq("user_id", currentUser.id)
             .order("created_at", { ascending: false })
-            .limit(20);
+            .limit(30);
         likesData = data || [];
     }
 
@@ -38,7 +61,24 @@ async function loadNotifications() {
         .select("follower_id, created_at")
         .eq("following_id", currentUser.id)
         .order("created_at", { ascending: false })
-        .limit(20);
+        .limit(30);
+
+    const allEvents = [
+        ...likesData.map((l) => l.created_at),
+        ...(followersData || []).map((f) => f.created_at)
+    ].filter(Boolean);
+
+    if (markAsRead) {
+        const latestTs = allEvents.length > 0
+            ? allEvents.sort().reverse()[0]
+            : new Date().toISOString();
+        localStorage.setItem(storageKey, latestTs);
+        updateBellBadge(0);
+    } else {
+        const lastSeen = localStorage.getItem(storageKey) || "1970-01-01T00:00:00.000Z";
+        const unreadCount = allEvents.filter((ts) => ts > lastSeen).length;
+        updateBellBadge(unreadCount);
+    }
 
     const actorIds = [
         ...new Set([
@@ -82,5 +122,12 @@ async function loadNotifications() {
         }).join("");
 }
 
-document.addEventListener("DOMContentLoaded", loadNotifications);
-document.getElementById("topNotifBtn")?.addEventListener("click", loadNotifications);
+document.addEventListener("DOMContentLoaded", () => loadNotifications(false));
+document.getElementById("topNotifBtn")?.addEventListener("click", () => loadNotifications(true));
+
+// Auto-poll every 6 seconds so new likes/follows pop up on the Bell badge live!
+setInterval(() => {
+    const panel = document.getElementById("notifDropdownPanel");
+    const isOpen = panel && getComputedStyle(panel).display !== "none";
+    loadNotifications(isOpen);
+}, 6000);
