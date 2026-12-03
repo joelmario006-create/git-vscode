@@ -35,9 +35,8 @@ async function openFollowingScreen(targetUserId) {
         listEl.innerHTML = `
             <div style="margin: 70px auto 0; max-width: 360px; text-align: center; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px; padding: 24px 20px;">
                 <div style="font-size: 28px; margin-bottom: 10px;">🔒</div>
-               <p style="margin: 0; font-size: 15px; font-weight: 700; line-height: 1.45; color: #ffffff;">
+               < style="margin: 0; font-size: 15px; font-weight: 700; line-height: 1.45; color: #ffffff;">
     The platform blocked the following list due to Early Users Privacy.
-</p>
                 </p>
             </div>
         `;
