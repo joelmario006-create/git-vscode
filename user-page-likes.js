@@ -2,10 +2,20 @@ import { supabaseClient } from "./script.js";
 
 function styleHeartElement(heartEl, isLiked) {
     if (!heartEl) return;
-    if (heartEl.tagName === "SVG" || heartEl.querySelector("svg")) {
-        const svg = heartEl.tagName === "SVG" ? heartEl : heartEl.querySelector("svg");
+    const svg = heartEl.tagName?.toLowerCase() === "svg"
+        ? heartEl
+        : heartEl.querySelector("svg");
+
+    if (svg) {
+        svg.style.display = "block";
+        svg.style.width = "26px";
+        svg.style.height = "26px";
         svg.setAttribute("fill", isLiked ? "#ffffff" : "none");
         svg.setAttribute("stroke", isLiked ? "#ffffff" : "#9ca3af");
+        svg.querySelectorAll("path").forEach((p) => {
+            p.setAttribute("fill", isLiked ? "#ffffff" : "none");
+            p.setAttribute("stroke", isLiked ? "#ffffff" : "#9ca3af");
+        });
     } else {
         heartEl.textContent = isLiked ? "♥" : "♡";
         heartEl.style.color = isLiked ? "#ffffff" : "#9ca3af";
