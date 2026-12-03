@@ -12,38 +12,42 @@ function styleHeart(svg, isLiked) {
 }
 
 async function syncUserPageModalLike() {
-    // Find the currently visible fullscreen <video> on user-page.html
+    // 1. Detect visible <video> inside position: fixed modal
     const videos = Array.from(document.querySelectorAll("video"));
-    const activeVid = videos.find((v) => v.offsetParent !== null && (v.currentSrc || v.src));
+    const activeVid = videos.find((v) => v.getBoundingClientRect().height > 0 && (v.currentSrc || v.src));
     if (!activeVid) return;
 
     const videoUrl = activeVid.currentSrc || activeVid.src;
 
-    // Walk up to the fullscreen overlay container holding both <video> and the heart icon
+    // 2. Find the heart SVG (skipping the '<' back arrow) inside the modal
     let container = activeVid.parentElement;
     let heartSvg = null;
     for (let i = 0; i < 6 && container && container !== document.body; i++) {
-        heartSvg = container.querySelector("svg");
+        const svgs = Array.from(container.querySelectorAll("svg"));
+        heartSvg = svgs.find((s) => s.innerHTML.includes("20.84") || s.innerHTML.includes("12 21.35"))
+            || svgs.find((s) => {
+                const nextText = (s.parentElement?.innerText || "").trim();
+                return /^\d+$/.test(nextText);
+            });
         if (heartSvg) break;
         container = container.parentElement;
     }
     if (!heartSvg) return;
 
-    const clickTarget = heartSvg.closest("button, div[role='button'], span") || heartSvg.parentElement;
+    const clickTarget = heartSvg.closest("button, div, span") || heartSvg.parentElement;
     if (!clickTarget) return;
 
-    // Avoid re-fetching if already synced to this exact video URL
     if (clickTarget.dataset.syncedUrl === videoUrl) return;
     clickTarget.dataset.syncedUrl = videoUrl;
 
-    const countEl = clickTarget.querySelector("span, div, p")
-        || clickTarget.nextElementSibling
-        || clickTarget.parentElement?.querySelector("span");
+    // Locate the numeric count text node/element ('0')
+    const countEl = Array.from(clickTarget.querySelectorAll("span, div, p")).find((el) => /^\d+$/.test(el.textContent.trim()))
+        || (clickTarget.nextElementSibling && /^\d+$/.test(clickTarget.nextElementSibling.textContent.trim()) ? clickTarget.nextElementSibling : null);
 
     styleHeart(heartSvg, false);
     clickTarget.style.cursor = "pointer";
 
-    // Match the exact video in Supabase by video_url
+    // 3. Match exact video row in Supabase by video_url
     const { data: videoRow } = await supabaseClient
         .from("videos")
         .select("id")
