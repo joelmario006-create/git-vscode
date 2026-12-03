@@ -1,5 +1,18 @@
 import { supabaseClient } from "./script.js";
 
+function formatNotifTime(isoString) {
+    if (!isoString) return "";
+    const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoString).getTime()) / 1000));
+    if (diffSec < 60) return "Just now";
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${diffMin}m ago`;
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return `${diffHr}h ago`;
+    const diffDay = Math.floor(diffHr / 24);
+    if (diffDay < 7) return `${diffDay}d ago`;
+    return new Date(isoString).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
 function updateBellBadge(unreadCount) {
     const bellBtn = document.getElementById("topNotifBtn");
     if (!bellBtn) return;
@@ -42,7 +55,7 @@ async function loadNotifications(markAsRead = false) {
 
     const storageKey = `retu_notif_last_seen_${currentUser.id}`;
 
-    // 1. Fetch most recent likes on current user's videos (up to 30 for badge count, display latest 5)
+    // 1. Fetch most recent likes on current user's videos
     const { data: myVideos } = await supabaseClient
         .from("videos")
         .select("id")
@@ -61,7 +74,7 @@ async function loadNotifications(markAsRead = false) {
         likesData = data || [];
     }
 
-    // 2. Fetch most recent followers of current user (up to 30 for badge count, display latest 5)
+    // 2. Fetch most recent followers of current user
     const { data: followersData } = await supabaseClient
         .from("follows")
         .select("follower_id, created_at")
@@ -109,10 +122,14 @@ async function loadNotifications(markAsRead = false) {
             const actor = profileMap.get(item.user_id) || {};
             const name = actor.username || actor.display_name || "Someone";
             const color = actor.profile_color || "#007AFF";
+            const timeLabel = formatNotifTime(item.created_at);
             return `
                 <a href="user-page.html?id=${item.user_id}" style="display: flex; align-items: center; gap: 8px; padding: 6px 4px; text-decoration: none; color: #ffffff; font-size: 12.5px;">
                     <span style="width: 24px; height: 24px; border-radius: 50%; background: ${color}; border: 1.5px solid #ffffff; flex-shrink: 0;"></span>
-                    <span><strong>${name}</strong> liked your creation</span>
+                    <div style="display: flex; flex-direction: column; min-width: 0; line-height: 1.25;">
+                        <span><strong>${name}</strong> liked your creation</span>
+                        ${timeLabel ? `<span style="font-size: 11px; color: #9ca3af;">${timeLabel}</span>` : ""}
+                    </div>
                 </a>
             `;
         }).join("");
@@ -123,10 +140,14 @@ async function loadNotifications(markAsRead = false) {
             const actor = profileMap.get(item.follower_id) || {};
             const name = actor.username || actor.display_name || "Someone";
             const color = actor.profile_color || "#007AFF";
+            const timeLabel = formatNotifTime(item.created_at);
             return `
                 <a href="user-page.html?id=${item.follower_id}" style="display: flex; align-items: center; gap: 8px; padding: 6px 4px; text-decoration: none; color: #ffffff; font-size: 12.5px;">
                     <span style="width: 24px; height: 24px; border-radius: 50%; background: ${color}; border: 1.5px solid #ffffff; flex-shrink: 0;"></span>
-                    <span><strong>${name}</strong> followed you</span>
+                    <div style="display: flex; flex-direction: column; min-width: 0; line-height: 1.25;">
+                        <span><strong>${name}</strong> followed you</span>
+                        ${timeLabel ? `<span style="font-size: 11px; color: #9ca3af;">${timeLabel}</span>` : ""}
+                    </div>
                 </a>
             `;
         }).join("");
