@@ -1,53 +1,51 @@
 import { supabaseClient } from "./script.js";
 
-function styleHeart(svg, isLiked) {
-    if (!svg) return;
-    if (isLiked) {
-        svg.setAttribute("fill", "#ffffff");
-        svg.setAttribute("stroke", "#ffffff");
+function styleHeartElement(heartEl, isLiked) {
+    if (!heartEl) return;
+    if (heartEl.tagName === "SVG" || heartEl.querySelector("svg")) {
+        const svg = heartEl.tagName === "SVG" ? heartEl : heartEl.querySelector("svg");
+        svg.setAttribute("fill", isLiked ? "#ffffff" : "none");
+        svg.setAttribute("stroke", isLiked ? "#ffffff" : "#9ca3af");
     } else {
-        svg.setAttribute("fill", "none");
-        svg.setAttribute("stroke", "#9ca3af");
+        heartEl.textContent = isLiked ? "♥" : "♡";
+        heartEl.style.color = isLiked ? "#ffffff" : "#9ca3af";
     }
 }
 
-async function syncUserPageModalLike() {
-    // 1. Detect visible <video> inside position: fixed modal
-    const videos = Array.from(document.querySelectorAll("video"));
-    const activeVid = videos.find((v) => v.getBoundingClientRect().height > 0 && (v.currentSrc || v.src));
-    if (!activeVid) return;
+async function syncProfileVideoModalLike() {
+    const modal = document.getElementById("profileVideoModal");
+    const vidEl = document.getElementById("modalVideoPlayer");
+    if (!modal || !vidEl || getComputedStyle(modal).display === "none") return;
 
-    const videoUrl = activeVid.currentSrc || activeVid.src;
+    const videoUrl = vidEl.currentSrc || vidEl.src;
+    if (!videoUrl) return;
 
-    // 2. Find the heart SVG (skipping the '<' back arrow) inside the modal
-    let container = activeVid.parentElement;
-    let heartSvg = null;
-    for (let i = 0; i < 6 && container && container !== document.body; i++) {
-        const svgs = Array.from(container.querySelectorAll("svg"));
-        heartSvg = svgs.find((s) => s.innerHTML.includes("20.84") || s.innerHTML.includes("12 21.35"))
-            || svgs.find((s) => {
-                const nextText = (s.parentElement?.innerText || "").trim();
-                return /^\d+$/.test(nextText);
-            });
-        if (heartSvg) break;
-        container = container.parentElement;
-    }
-    if (!heartSvg) return;
+    // Locate the heart button/container inside #profileVideoModal (holds '♡'/'♥' or an SVG + numeric count)
+    const candidates = Array.from(modal.querySelectorAll("button, div, span"));
+    const heartContainer = candidates.find((el) => {
+        if (el.id === "profileVideoModal") return false;
+        const txt = (el.innerText || "").trim();
+        const hasHeart = txt.includes("♡") || txt.includes("♥") || el.querySelector("svg");
+        const hasNumber = /\b\d+\b/.test(txt);
+        return hasHeart && hasNumber && el.children.length <= 3;
+    });
 
-    const clickTarget = heartSvg.closest("button, div, span") || heartSvg.parentElement;
-    if (!clickTarget) return;
+    if (!heartContainer) return;
+    if (heartContainer.dataset.syncedUrl === videoUrl) return;
+    heartContainer.dataset.syncedUrl = videoUrl;
 
-    if (clickTarget.dataset.syncedUrl === videoUrl) return;
-    clickTarget.dataset.syncedUrl = videoUrl;
+    heartContainer.style.cursor = "pointer";
 
-    // Locate the numeric count text node/element ('0')
-    const countEl = Array.from(clickTarget.querySelectorAll("span, div, p")).find((el) => /^\d+$/.test(el.textContent.trim()))
-        || (clickTarget.nextElementSibling && /^\d+$/.test(clickTarget.nextElementSibling.textContent.trim()) ? clickTarget.nextElementSibling : null);
+    // Find the heart icon element and the numeric count element inside heartContainer
+    const heartIconEl = heartContainer.querySelector("svg")
+        || Array.from(heartContainer.querySelectorAll("*")).find((el) => ["♡", "♥"].includes(el.textContent.trim()))
+        || heartContainer;
 
-    styleHeart(heartSvg, false);
-    clickTarget.style.cursor = "pointer";
+    const countEl = Array.from(heartContainer.querySelectorAll("*")).find((el) => /^\d+$/.test(el.textContent.trim()));
 
-    // 3. Match exact video row in Supabase by video_url
+    styleHeartElement(heartIconEl, false);
+
+    // Match exact video row in Supabase by video_url (so it shares 100% of likes with feed.html)
     const { data: videoRow } = await supabaseClient
         .from("videos")
         .select("id")
@@ -81,11 +79,11 @@ async function syncUserPageModalLike() {
 
         if (existing) {
             isLiked = true;
-            styleHeart(heartSvg, true);
+            styleHeartElement(heartIconEl, true);
         }
     }
 
-    clickTarget.onclick = async (e) => {
+    heartContainer.onclick = async (e) => {
         e.stopPropagation();
         if (!user) {
             alert("Please sign in with Google first to like creations.");
@@ -94,17 +92,17 @@ async function syncUserPageModalLike() {
         if (isLiked) {
             isLiked = false;
             count = Math.max(0, count - 1);
-            styleHeart(heartSvg, false);
+            styleHeartElement(heartIconEl, false);
             if (countEl) countEl.textContent = count;
             await supabaseClient.from("likes").delete().eq("user_id", user.id).eq("video_id", videoId);
         } else {
             isLiked = true;
             count += 1;
-            styleHeart(heartSvg, true);
+            styleHeartElement(heartIconEl, true);
             if (countEl) countEl.textContent = count;
             await supabaseClient.from("likes").insert({ user_id: user.id, video_id: videoId });
         }
     };
 }
 
-setInterval(syncUserPageModalLike, 300);
+setInterval(syncProfileVideoModalLike, 250);
