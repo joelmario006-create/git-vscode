@@ -25,6 +25,12 @@ async function loadNotifications(markAsRead = false) {
     const followersList = document.getElementById("notifFollowersList");
     if (!likesList || !followersList) return;
 
+    // Compact short-scroll container (~3 items visible, smooth scroll up to 5 recent items)
+    likesList.style.maxHeight = "112px";
+    likesList.style.overflowY = "auto";
+    followersList.style.maxHeight = "112px";
+    followersList.style.overflowY = "auto";
+
     const { data: { session } } = await supabaseClient.auth.getSession();
     const currentUser = session?.user;
     if (!currentUser) {
@@ -36,7 +42,7 @@ async function loadNotifications(markAsRead = false) {
 
     const storageKey = `retu_notif_last_seen_${currentUser.id}`;
 
-    // 1. Fetch likes on current user's videos
+    // 1. Fetch most recent likes on current user's videos (up to 30 for badge count, display latest 5)
     const { data: myVideos } = await supabaseClient
         .from("videos")
         .select("id")
@@ -55,7 +61,7 @@ async function loadNotifications(markAsRead = false) {
         likesData = data || [];
     }
 
-    // 2. Fetch followers of current user
+    // 2. Fetch most recent followers of current user (up to 30 for badge count, display latest 5)
     const { data: followersData } = await supabaseClient
         .from("follows")
         .select("follower_id, created_at")
@@ -80,10 +86,14 @@ async function loadNotifications(markAsRead = false) {
         updateBellBadge(unreadCount);
     }
 
+    // Keep strictly the 5 most recent likes and 5 most recent followers (6th drops off)
+    const recentLikes = likesData.slice(0, 5);
+    const recentFollowers = (followersData || []).slice(0, 5);
+
     const actorIds = [
         ...new Set([
-            ...likesData.map((l) => l.user_id),
-            ...(followersData || []).map((f) => f.follower_id)
+            ...recentLikes.map((l) => l.user_id),
+            ...recentFollowers.map((f) => f.follower_id)
         ])
     ];
 
@@ -93,9 +103,9 @@ async function loadNotifications(markAsRead = false) {
 
     const profileMap = new Map((profiles || []).map((p) => [p.id, p]));
 
-    likesList.innerHTML = likesData.length === 0
+    likesList.innerHTML = recentLikes.length === 0
         ? `<p style="color:#9ca3af; font-size:12px; margin:4px 0;">No likes yet.</p>`
-        : likesData.map((item) => {
+        : recentLikes.map((item) => {
             const actor = profileMap.get(item.user_id) || {};
             const name = actor.username || actor.display_name || "Someone";
             const color = actor.profile_color || "#007AFF";
@@ -107,9 +117,9 @@ async function loadNotifications(markAsRead = false) {
             `;
         }).join("");
 
-    followersList.innerHTML = (followersData || []).length === 0
+    followersList.innerHTML = recentFollowers.length === 0
         ? `<p style="color:#9ca3af; font-size:12px; margin:4px 0;">No followers yet.</p>`
-        : (followersData || []).map((item) => {
+        : recentFollowers.map((item) => {
             const actor = profileMap.get(item.follower_id) || {};
             const name = actor.username || actor.display_name || "Someone";
             const color = actor.profile_color || "#007AFF";
