@@ -12,27 +12,42 @@ function styleHeart(svg, isLiked) {
 }
 
 async function syncUserPageModalLike() {
-    const modal = document.querySelector("#videoPlayerModal, .video-modal, [id*='Modal']");
-    if (!modal || getComputedStyle(modal).display === "none") return;
+    // Find the currently visible fullscreen <video> on user-page.html
+    const videos = Array.from(document.querySelectorAll("video"));
+    const activeVid = videos.find((v) => v.offsetParent !== null && (v.currentSrc || v.src));
+    if (!activeVid) return;
 
-    const vidEl = modal.querySelector("video");
-    const likeBtn = modal.querySelector("button svg path[d*='20.84']")?.closest("button")
-        || modal.querySelector(".like-btn, .modal-like-btn");
-    if (!vidEl || !vidEl.src || !likeBtn) return;
+    const videoUrl = activeVid.currentSrc || activeVid.src;
 
-    // Re-sync whenever the opened video URL changes
-    if (likeBtn.dataset.syncedSrc === vidEl.src) return;
-    likeBtn.dataset.syncedSrc = vidEl.src;
+    // Walk up to the fullscreen overlay container holding both <video> and the heart icon
+    let container = activeVid.parentElement;
+    let heartSvg = null;
+    for (let i = 0; i < 6 && container && container !== document.body; i++) {
+        heartSvg = container.querySelector("svg");
+        if (heartSvg) break;
+        container = container.parentElement;
+    }
+    if (!heartSvg) return;
 
-    const svg = likeBtn.querySelector("svg");
-    const countEl = likeBtn.querySelector("span") || likeBtn.nextElementSibling;
-    styleHeart(svg, false);
+    const clickTarget = heartSvg.closest("button, div[role='button'], span") || heartSvg.parentElement;
+    if (!clickTarget) return;
 
-    // Look up the exact video row by video_url so it shares 100% of likes with feed.html
+    // Avoid re-fetching if already synced to this exact video URL
+    if (clickTarget.dataset.syncedUrl === videoUrl) return;
+    clickTarget.dataset.syncedUrl = videoUrl;
+
+    const countEl = clickTarget.querySelector("span, div, p")
+        || clickTarget.nextElementSibling
+        || clickTarget.parentElement?.querySelector("span");
+
+    styleHeart(heartSvg, false);
+    clickTarget.style.cursor = "pointer";
+
+    // Match the exact video in Supabase by video_url
     const { data: videoRow } = await supabaseClient
         .from("videos")
         .select("id")
-        .eq("video_url", vidEl.src)
+        .eq("video_url", videoUrl)
         .maybeSingle();
 
     if (!videoRow?.id) return;
@@ -62,11 +77,11 @@ async function syncUserPageModalLike() {
 
         if (existing) {
             isLiked = true;
-            styleHeart(svg, true);
+            styleHeart(heartSvg, true);
         }
     }
 
-    likeBtn.onclick = async (e) => {
+    clickTarget.onclick = async (e) => {
         e.stopPropagation();
         if (!user) {
             alert("Please sign in with Google first to like creations.");
@@ -75,13 +90,13 @@ async function syncUserPageModalLike() {
         if (isLiked) {
             isLiked = false;
             count = Math.max(0, count - 1);
-            styleHeart(svg, false);
+            styleHeart(heartSvg, false);
             if (countEl) countEl.textContent = count;
             await supabaseClient.from("likes").delete().eq("user_id", user.id).eq("video_id", videoId);
         } else {
             isLiked = true;
             count += 1;
-            styleHeart(svg, true);
+            styleHeart(heartSvg, true);
             if (countEl) countEl.textContent = count;
             await supabaseClient.from("likes").insert({ user_id: user.id, video_id: videoId });
         }
