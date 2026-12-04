@@ -6,22 +6,24 @@ function formatViews(n) {
     return String(n);
 }
 
-// 1. Track views on feed.html whenever a video plays for 1.5+ seconds
+// 1. Track strictly 1 view per play on feed.html when a video reaches 1.5+ seconds
 function trackFeedViews() {
     const slides = document.querySelectorAll(".video-slide");
     if (slides.length === 0) return;
 
     slides.forEach((slide) => {
-        if (slide.dataset.viewTracked === "true") return;
+        if (slide.dataset.viewListenerAttached === "true") return;
         const vid = slide.querySelector("video");
         const videoId = slide.querySelector(".feed-like-btn")?.dataset.videoId;
         if (!vid || !videoId) return;
+
+        // Lock immediately so setInterval NEVER attaches duplicate listeners
+        slide.dataset.viewListenerAttached = "true";
 
         let countedThisPlay = false;
         vid.addEventListener("timeupdate", async () => {
             if (countedThisPlay || vid.currentTime < 1.5) return;
             countedThisPlay = true;
-            slide.dataset.viewTracked = "true";
 
             const { data: { session } } = await supabaseClient.auth.getSession();
             await supabaseClient.from("video_views").insert({
@@ -34,12 +36,14 @@ function trackFeedViews() {
 
 // 2. Display live view counts on video cards on user-page.html
 async function renderUserPageGridViews() {
+    if (document.querySelector(".video-slide")) return;
+
     const cards = document.querySelectorAll(".video-card, .grid-video-card, [data-video-url]");
     const videoEls = cards.length > 0
         ? Array.from(cards)
         : Array.from(document.querySelectorAll("video")).map((v) => v.parentElement).filter(Boolean);
 
-    if (videoEls.length === 0 || document.querySelector(".video-slide")) return;
+    if (videoEls.length === 0) return;
 
     for (const card of videoEls) {
         if (card.dataset.viewsRendered === "true") continue;
