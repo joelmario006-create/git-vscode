@@ -15,19 +15,9 @@ function renderCleanHeart(heartContainer, countEl, isLiked) {
     if (!heartSpan) {
         heartSpan = document.createElement("span");
         heartSpan.className = "retu-heart-glyph";
-        heartSpan.style.fontSize = "26px";
-        heartSpan.style.lineHeight = "1";
-        heartSpan.style.display = "block";
-        heartSpan.style.margin = "0 auto 4px";
-        heartSpan.style.userSelect = "none";
+        heartSpan.style.cssText = "font-size: 26px; line-height: 1; display: block; text-align: center; margin-bottom: 2px; transform: none !important; rotate: 0deg !important; user-select: none;";
         targetParent.insertBefore(heartSpan, countEl);
     }
-
-    targetParent.style.display = "flex";
-    targetParent.style.flexDirection = "column";
-    targetParent.style.alignItems = "center";
-    targetParent.style.justifyContent = "center";
-    targetParent.style.gap = "2px";
 
     heartSpan.textContent = isLiked ? "♥" : "♡";
     heartSpan.style.color = isLiked ? "#ffffff" : "#9ca3af";
