@@ -1,43 +1,34 @@
 import { supabaseClient } from "./script.js";
 
-function updateModalHeartVisual(heartContainer, countEl, isLiked) {
+function renderCleanHeart(heartContainer, countEl, isLiked) {
     if (!heartContainer) return;
 
-    // Remove any existing broken SVG/icon inside heartContainer except countEl
-    Array.from(heartContainer.childNodes).forEach((node) => {
-        if (node === countEl) return;
-        if (node.nodeType === Node.TEXT_NODE && /[♡♥]/.test(node.textContent)) {
-            node.textContent = "";
-        } else if (node.nodeType === Node.ELEMENT_NODE && !node.classList?.contains("retu-clean-heart")) {
-            node.style.display = "none";
+    // Hide any old SVG/icon inside heartContainer except countEl and our clean heart
+    Array.from(heartContainer.children).forEach((child) => {
+        if (child !== countEl && !child.classList.contains("retu-heart-glyph")) {
+            child.style.display = "none";
         }
     });
 
-    let svg = heartContainer.querySelector(".retu-clean-heart");
-    if (!svg) {
-        svg = document.createElementNS("http://w3.org", "svg");
-        svg.setAttribute("class", "retu-clean-heart");
-        svg.setAttribute("viewBox", "0 0 24 24");
-        svg.setAttribute("width", "28");
-        svg.setAttribute("height", "28");
-        svg.setAttribute("stroke-width", "2.2");
-        svg.setAttribute("stroke-linecap", "round");
-        svg.setAttribute("stroke-linejoin", "round");
-        svg.setAttribute("style", "display: block; width: 28px; height: 28px; margin: 0 auto 2px; overflow: visible;");
-        const path = document.createElementNS("http://w3.org", "path");
-        path.setAttribute("d", "M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z");
-        svg.appendChild(path);
+    let heartSpan = heartContainer.querySelector(".retu-heart-glyph");
+    if (!heartSpan) {
+        heartSpan = document.createElement("span");
+        heartSpan.className = "retu-heart-glyph";
+        heartSpan.style.fontSize = "26px";
+        heartSpan.style.lineHeight = "1";
+        heartSpan.style.display = "block";
+        heartSpan.style.marginBottom = "2px";
+        heartSpan.style.userSelect = "none";
 
         if (countEl && countEl.parentNode === heartContainer) {
-            heartContainer.insertBefore(svg, countEl);
+            heartContainer.insertBefore(heartSpan, countEl);
         } else {
-            heartContainer.prepend(svg);
+            heartContainer.prepend(heartSpan);
         }
     }
 
-    const color = isLiked ? "#ffffff" : "#9ca3af";
-    svg.setAttribute("fill", isLiked ? "#ffffff" : "none");
-    svg.setAttribute("stroke", color);
+    heartSpan.textContent = isLiked ? "♥" : "♡";
+    heartSpan.style.color = isLiked ? "#ffffff" : "#9ca3af";
 }
 
 async function syncProfileVideoModalLike() {
@@ -64,7 +55,7 @@ async function syncProfileVideoModalLike() {
     heartContainer.style.cursor = "pointer";
     const countEl = Array.from(heartContainer.querySelectorAll("*")).find((el) => /^\d+$/.test(el.textContent.trim()));
 
-    updateModalHeartVisual(heartContainer, countEl, false);
+    renderCleanHeart(heartContainer, countEl, false);
 
     const { data: videoRow } = await supabaseClient
         .from("videos")
@@ -99,7 +90,7 @@ async function syncProfileVideoModalLike() {
 
         if (existing) {
             isLiked = true;
-            updateModalHeartVisual(heartContainer, countEl, true);
+            renderCleanHeart(heartContainer, countEl, true);
         }
     }
 
@@ -112,13 +103,13 @@ async function syncProfileVideoModalLike() {
         if (isLiked) {
             isLiked = false;
             count = Math.max(0, count - 1);
-            updateModalHeartVisual(heartContainer, countEl, false);
+            renderCleanHeart(heartContainer, countEl, false);
             if (countEl) countEl.textContent = count;
             await supabaseClient.from("likes").delete().eq("user_id", user.id).eq("video_id", videoId);
         } else {
             isLiked = true;
             count += 1;
-            updateModalHeartVisual(heartContainer, countEl, true);
+            renderCleanHeart(heartContainer, countEl, true);
             if (countEl) countEl.textContent = count;
             await supabaseClient.from("likes").insert({ user_id: user.id, video_id: videoId });
         }
