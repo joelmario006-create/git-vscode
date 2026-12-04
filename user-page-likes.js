@@ -1,16 +1,17 @@
 import { supabaseClient } from "./script.js";
 
-function renderCleanHeart(heartContainer, countEl, isLiked) {
-    if (!heartContainer) return;
 
-    // Hide any old SVG/icon inside heartContainer except countEl and our clean heart
-    Array.from(heartContainer.children).forEach((child) => {
-        if (child !== countEl && !child.classList.contains("retu-heart-glyph")) {
-            child.style.display = "none";
-        }
+function renderCleanHeart(heartContainer, countEl, isLiked) {
+    if (!countEl) return;
+
+    const targetParent = countEl.parentElement || heartContainer;
+    Array.from(targetParent.children).forEach((child) => {
+        if (child === countEl || child.classList.contains("retu-heart-glyph")) return;
+        if (child.id === "modalVideoPlayer" || child.querySelector("video, input")) return;
+        child.style.display = "none";
     });
 
-    let heartSpan = heartContainer.querySelector(".retu-heart-glyph");
+    let heartSpan = targetParent.querySelector(".retu-heart-glyph");
     if (!heartSpan) {
         heartSpan = document.createElement("span");
         heartSpan.className = "retu-heart-glyph";
@@ -19,12 +20,7 @@ function renderCleanHeart(heartContainer, countEl, isLiked) {
         heartSpan.style.display = "block";
         heartSpan.style.marginBottom = "2px";
         heartSpan.style.userSelect = "none";
-
-        if (countEl && countEl.parentNode === heartContainer) {
-            heartContainer.insertBefore(heartSpan, countEl);
-        } else {
-            heartContainer.prepend(heartSpan);
-        }
+        targetParent.insertBefore(heartSpan, countEl);
     }
 
     heartSpan.textContent = isLiked ? "♥" : "♡";
