@@ -18,10 +18,16 @@ function renderCleanHeart(heartContainer, countEl, isLiked) {
         heartSpan.style.fontSize = "26px";
         heartSpan.style.lineHeight = "1";
         heartSpan.style.display = "block";
-        heartSpan.style.marginBottom = "2px";
+        heartSpan.style.margin = "0 auto 4px";
         heartSpan.style.userSelect = "none";
         targetParent.insertBefore(heartSpan, countEl);
     }
+
+    targetParent.style.display = "flex";
+    targetParent.style.flexDirection = "column";
+    targetParent.style.alignItems = "center";
+    targetParent.style.justifyContent = "center";
+    targetParent.style.gap = "2px";
 
     heartSpan.textContent = isLiked ? "♥" : "♡";
     heartSpan.style.color = isLiked ? "#ffffff" : "#9ca3af";
