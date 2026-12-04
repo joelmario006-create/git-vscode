@@ -23,8 +23,7 @@ function updateModalHeartVisual(heartContainer, countEl, isLiked) {
         svg.setAttribute("stroke-width", "2.2");
         svg.setAttribute("stroke-linecap", "round");
         svg.setAttribute("stroke-linejoin", "round");
-        svg.style.cssText = "display: block; width: 28px; height: 28px; margin: 0 auto 2px; overflow: visible;";
-
+        svg.setAttribute("style", "display: block; width: 28px; height: 28px; margin: 0 auto 2px; overflow: visible;");
         const path = document.createElementNS("http://w3.org", "path");
         path.setAttribute("d", "M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z");
         svg.appendChild(path);
