@@ -1,6 +1,6 @@
 .modal-like-box {
   position: absolute;
-  right: -42px;
+  right: -30px;
   bottom: 14px;
   display: flex;
   flex-direction: column;
@@ -12,13 +12,17 @@
 }
 
 .modal-like-heart {
-  font-size: 26px;
-  line-height: 1;
-  color: #9ca3af;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.2;
+  transition: transform 0.12s ease;
 }
 
 .modal-like-heart.liked {
-  color: #ffffff;
+  fill: #ffffff;
+  stroke: #ffffff;
 }
 
 .modal-like-count {
