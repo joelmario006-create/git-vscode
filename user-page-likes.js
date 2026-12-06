@@ -22,8 +22,15 @@ function ensureHeartSVG(likeBox, countEl, isLiked) {
         likeBox.insertBefore(svg, countEl);
     }
 
-    svg.setAttribute("fill", isLiked ? "#ffffff" : "none");
+    const fillColor = isLiked ? "#ffffff" : "none";
+    svg.setAttribute("fill", fillColor);
+    svg.style.fill = fillColor;
     svg.setAttribute("stroke", "#ffffff");
+    const pathEl = svg.querySelector("path");
+    if (pathEl) {
+        pathEl.setAttribute("fill", fillColor);
+        pathEl.style.fill = fillColor;
+    }
 }
 
 function wireCloseModalArrow() {
