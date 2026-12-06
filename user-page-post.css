@@ -30,3 +30,35 @@
   font-weight: 600;
   line-height: 1;
 }
+
+.modal-like-group {
+  position: absolute !important;
+  right: -42px !important;
+  bottom: 14px !important;
+  top: auto !important;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 4px !important;
+  z-index: 20 !important;
+  cursor: pointer;
+}
+
+.modal-like-group svg {
+  position: static !important;
+  display: block !important;
+  margin: 0 !important;
+}
+
+#modalLikeCount,
+.modal-like-count {
+  position: static !important;
+  display: block !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+}
