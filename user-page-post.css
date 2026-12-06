@@ -24,6 +24,11 @@
   padding: 0;
 }
 
+#profileVideoModal svg[viewBox="0 0 24 24"] {
+  margin-top: 85px !important;
+  margin-bottom: 4px !important;
+}
+
 .like-count {
   color: #ffffff;
   font-size: 13px;
