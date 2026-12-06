@@ -1,6 +1,6 @@
 .modal-like-box {
   position: absolute;
-  right: -30px;
+  right: -28px;
   bottom: 14px;
   display: flex;
   flex-direction: column;
@@ -8,21 +8,13 @@
   gap: 4px;
   cursor: pointer;
   user-select: none;
-  z-index: 20;
+  z-index: 9999;
 }
 
-.modal-like-heart {
+.retu-modal-heart-svg {
   width: 26px;
   height: 26px;
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 2.2;
-  transition: transform 0.12s ease;
-}
-
-.modal-like-heart.liked {
-  fill: #ffffff;
-  stroke: #ffffff;
+  display: block;
 }
 
 .modal-like-count {
