@@ -1,12 +1,19 @@
 import { supabaseClient } from "./script.js";
 
-function ensureHeartSVG(likeBox, countEl, isLiked) {
-    if (!likeBox || !countEl) return;
+let currentVideoId = null;
+let currentUser = null;
+let isLiked = false;
+let likeCount = 0;
+let isBusy = false;
 
-    let svg = likeBox.querySelector(".retu-modal-heart-svg");
+function updateHeartVisual() {
+    const likeBox = document.getElementById("modalLikeBox");
+    const countEl = document.getElementById("modalLikeCount");
+    if (!likeBox) return;
+
+    let svg = likeBox.querySelector("svg");
     if (!svg) {
         svg = document.createElementNS("http://w3.org", "svg");
-        svg.setAttribute("class", "retu-modal-heart-svg");
         svg.setAttribute("width", "26");
         svg.setAttribute("height", "26");
         svg.setAttribute("viewBox", "0 0 24 24");
@@ -19,61 +26,33 @@ function ensureHeartSVG(likeBox, countEl, isLiked) {
         path.setAttribute("d", "M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z");
         svg.appendChild(path);
 
-        likeBox.insertBefore(svg, countEl);
+        if (countEl) {
+            likeBox.insertBefore(svg, countEl);
+        } else {
+            likeBox.appendChild(svg);
+        }
     }
 
-    const fillColor = isLiked ? "#ffffff" : "none";
-    svg.setAttribute("fill", fillColor);
-    svg.style.fill = fillColor;
-    svg.setAttribute("stroke", "#ffffff");
-    const pathEl = svg.querySelector("path");
-    if (pathEl) {
-        pathEl.setAttribute("fill", fillColor);
-        pathEl.style.fill = fillColor;
+    const fill = isLiked ? "#ffffff" : "none";
+    svg.setAttribute("fill", fill);
+    svg.style.fill = fill;
+    const path = svg.querySelector("path");
+    if (path) {
+        path.setAttribute("fill", fill);
+        path.style.fill = fill;
     }
-}
 
-function wireCloseModalArrow() {
-    const modal = document.getElementById("profileVideoModal");
-    const vidEl = document.getElementById("modalVideoPlayer");
-    if (!modal) return;
-
-    const backBtn = document.getElementById("closeProfileModalBtn") || modal.querySelector("button");
-    if (backBtn && !backBtn.dataset.wiredClose) {
-        backBtn.dataset.wiredClose = "true";
-        backBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            if (vidEl) {
-                vidEl.pause();
-                vidEl.removeAttribute("src");
-                vidEl.load();
-            }
-            modal.style.display = "none";
-            const likeBox = document.getElementById("modalLikeBox");
-            if (likeBox) delete likeBox.dataset.syncedUrl;
-        });
+    if (countEl) {
+        countEl.textContent = String(likeCount);
     }
 }
 
-async function syncProfileVideoModalLike() {
-    wireCloseModalArrow();
-
-    const modal = document.getElementById("profileVideoModal");
+async function loadLikesForCurrentVideo() {
     const vidEl = document.getElementById("modalVideoPlayer");
-    const likeBox = document.getElementById("modalLikeBox");
-    const countEl = document.getElementById("modalLikeCount");
-
-    if (!modal || !vidEl || !likeBox || getComputedStyle(modal).display === "none") return;
-
-    ensureHeartSVG(likeBox, countEl, likeBox.dataset.isLiked === "true");
+    if (!vidEl) return;
 
     const videoUrl = vidEl.currentSrc || vidEl.src;
-    if (!videoUrl || likeBox.dataset.syncedUrl === videoUrl) return;
-    likeBox.dataset.syncedUrl = videoUrl;
-    likeBox.dataset.isLiked = "false";
-
-    ensureHeartSVG(likeBox, countEl, false);
-    if (countEl) countEl.textContent = "0";
+    if (!videoUrl) return;
 
     const { data: videoRow } = await supabaseClient
         .from("videos")
@@ -82,59 +61,77 @@ async function syncProfileVideoModalLike() {
         .maybeSingle();
 
     if (!videoRow?.id) return;
-    const videoId = videoRow.id;
+    currentVideoId = videoRow.id;
 
     const { data: { session } } = await supabaseClient.auth.getSession();
-    const user = session?.user || null;
+    currentUser = session?.user || null;
 
-    let count = 0;
-    let isLiked = false;
-
-    const { count: initialCount } = await supabaseClient
+    const { count } = await supabaseClient
         .from("likes")
         .select("*", { count: "exact", head: true })
-        .eq("video_id", videoId);
+        .eq("video_id", currentVideoId);
 
-    count = initialCount || 0;
-    if (countEl) countEl.textContent = count;
+    likeCount = count || 0;
+    isLiked = false;
 
-    if (user) {
+    if (currentUser) {
         const { data: existing } = await supabaseClient
             .from("likes")
             .select("id")
-            .eq("user_id", user.id)
-            .eq("video_id", videoId)
+            .eq("user_id", currentUser.id)
+            .eq("video_id", currentVideoId)
             .maybeSingle();
 
-        if (existing) {
-            isLiked = true;
-            likeBox.dataset.isLiked = "true";
-            ensureHeartSVG(likeBox, countEl, true);
-        }
+        isLiked = Boolean(existing);
     }
 
-    likeBox.onclick = async (e) => {
-        e.stopPropagation();
-        if (!user) {
-            alert("Please sign in with Google first to like creations.");
-            return;
-        }
-        if (isLiked) {
-            isLiked = false;
-            likeBox.dataset.isLiked = "false";
-            count = Math.max(0, count - 1);
-            ensureHeartSVG(likeBox, countEl, false);
-            if (countEl) countEl.textContent = count;
-            await supabaseClient.from("likes").delete().eq("user_id", user.id).eq("video_id", videoId);
-        } else {
-            isLiked = true;
-            likeBox.dataset.isLiked = "true";
-            count += 1;
-            ensureHeartSVG(likeBox, countEl, true);
-            if (countEl) countEl.textContent = count;
-            await supabaseClient.from("likes").insert({ user_id: user.id, video_id: videoId });
-        }
-    };
+    updateHeartVisual();
 }
 
-setInterval(syncProfileVideoModalLike, 250);
+document.addEventListener("click", async (e) => {
+    // 1. If user clicked a video card to open modal, load its likes once
+    if (e.target.closest(".creation-card, [data-video-url]") && !e.target.closest("#profileVideoModal")) {
+        setTimeout(loadLikesForCurrentVideo, 150);
+        return;
+    }
+
+    // 2. If user clicked the heart/like box inside the modal
+    const likeBox = e.target.closest("#modalLikeBox");
+    if (!likeBox) return;
+
+    e.stopPropagation();
+    if (isBusy) return;
+
+    if (!currentUser) {
+        alert("Please sign in with Google first to like creations.");
+        return;
+    }
+
+    if (!currentVideoId) {
+        await loadLikesForCurrentVideo();
+        if (!currentVideoId) return;
+    }
+
+    isBusy = true;
+    try {
+        if (isLiked) {
+            isLiked = false;
+            likeCount = Math.max(0, likeCount - 1);
+            updateHeartVisual();
+            await supabaseClient
+                .from("likes")
+                .delete()
+                .eq("user_id", currentUser.id)
+                .eq("video_id", currentVideoId);
+        } else {
+            isLiked = true;
+            likeCount += 1;
+            updateHeartVisual();
+            await supabaseClient
+                .from("likes")
+                .insert({ user_id: currentUser.id, video_id: currentVideoId });
+        }
+    } finally {
+        isBusy = false;
+    }
+});
