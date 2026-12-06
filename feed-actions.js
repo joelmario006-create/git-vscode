@@ -37,7 +37,32 @@ function wireSlide(slide) {
     const videoId = likeBtn?.dataset.videoId;
     if (!card || !vidEl || !videoId) return;
 
-    
+    // Add bottom double-tap bar (Pause/Play + ↺ 4s Rewind)
+    const bottomBar = document.createElement("div");
+    bottomBar.style.cssText = "display: none; position: absolute; left: 14px; right: 14px; bottom: 10px; align-items: center; gap: 10px; z-index: 15;";
+    bottomBar.innerHTML = `
+        <button type="button" class="dbl-play-pause-btn" title="Pause / Play" style="background: rgba(4, 16, 43, 0.88); border: 1.5px solid rgba(255, 255, 255, 0.85); color: #ffffff; border-radius: 999px; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">
+            <span class="dbl-play-icon" style="font-size: 12px; font-weight: 900; line-height: 1;">❚❚</span>
+        </button>
+        <button type="button" class="dbl-rewind-4s-btn" title="Skip back 4 seconds" style="background: rgba(4, 16, 43, 0.88); border: 1.5px solid rgba(255, 255, 255, 0.85); color: #ffffff; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">
+            ↺ 4s
+        </button>
+    `;
+    card.appendChild(bottomBar);
+
+    const playPauseBtn = bottomBar.querySelector(".dbl-play-pause-btn");
+    const playIcon = bottomBar.querySelector(".dbl-play-icon");
+    const rewindBtn = bottomBar.querySelector(".dbl-rewind-4s-btn");
+
+    let hideTimer = null;
+    function showBottomBar() {
+        playIcon.textContent = vidEl.paused ? "▶" : "❚❚";
+        bottomBar.style.display = "flex";
+        clearTimeout(hideTimer);
+        if (!vidEl.paused) {
+            hideTimer = setTimeout(() => { bottomBar.style.display = "none"; }, 2500);
+        }
+    }
 
     vidEl.addEventListener("dblclick", (e) => { e.stopPropagation(); showBottomBar(); });
     rewindBtn.addEventListener("click", (e) => { e.stopPropagation(); vidEl.currentTime = Math.max(0, vidEl.currentTime - 4); showBottomBar(); });
