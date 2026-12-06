@@ -1,0 +1,32 @@
+.creator-post-stage {
+  position: relative;
+  display: inline-block;
+}
+
+.like-group {
+  position: absolute;
+  right: -42px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  z-index: 10;
+}
+
+.like-btn {
+  background: none;
+  border: none;
+  color: #ffffff;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+
+.like-count {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
