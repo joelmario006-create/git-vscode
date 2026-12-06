@@ -5,11 +5,9 @@ function renderCleanHeart(heartContainer, countEl, isLiked) {
     if (!countEl) return;
 
     const targetParent = countEl.parentElement || heartContainer;
-    Array.from(targetParent.children).forEach((child) => {
-        if (child === countEl || child.classList.contains("retu-heart-glyph")) return;
-        if (child.id === "modalVideoPlayer" || child.querySelector("video, input")) return;
-        child.style.display = "none";
-    });
+    targetParent.style.justifyContent = "flex-end";
+    targetParent.style.gap = "4px";
+    targetParent.style.height = "auto";
 
     let heartSpan = targetParent.querySelector(".retu-heart-glyph");
     if (!heartSpan) {
