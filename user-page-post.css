@@ -1,13 +1,29 @@
-div:has(> #modalLikeCount) {
-  justify-content: flex-end !important;
-  gap: 4px !important;
-  height: auto !important;
-  top: auto !important;
-  bottom: 14px !important;
+.modal-like-box {
+  position: absolute;
+  right: -42px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+  z-index: 20;
 }
 
-div:has(> #modalLikeCount) button {
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
-  height: auto !important;
+.modal-like-heart {
+  font-size: 26px;
+  line-height: 1;
+  color: #9ca3af;
+}
+
+.modal-like-heart.liked {
+  color: #ffffff;
+}
+
+.modal-like-count {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  color: #ffffff;
 }
