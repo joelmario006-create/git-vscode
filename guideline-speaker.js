@@ -1,4 +1,4 @@
-const GUIDELINE_TEXT = "Please follow our strict Community Guidelines. Do not post any sexual, copyrighted, or abusive content on this platform. We are aiming for original and positive content.";
+const ALEX_AUDIO_SRC = "./alex-guidelines.mp3";
 
 function initGuidelineSpeaker() {
     const speakerBtn = Array.from(document.querySelectorAll("button, div, span")).find((el) => {
@@ -10,52 +10,37 @@ function initGuidelineSpeaker() {
     speakerBtn.dataset.speakerWired = "true";
     speakerBtn.style.cursor = "pointer";
 
-    let isSpeaking = false;
+    const alexAudio = new Audio(ALEX_AUDIO_SRC);
+    alexAudio.preload = "auto";
 
     speakerBtn.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
 
-        if (!("speechSynthesis" in window)) {
-            alert(GUIDELINE_TEXT);
-            return;
-        }
-
-        // If already speaking, tap again to stop cleanly
-        if (isSpeaking || window.speechSynthesis.speaking) {
-            window.speechSynthesis.cancel();
-            isSpeaking = false;
+        // Tap again while Alex is talking to pause & reset cleanly
+        if (!alexAudio.paused) {
+            alexAudio.pause();
+            alexAudio.currentTime = 0;
             speakerBtn.style.opacity = "1";
             return;
         }
 
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(GUIDELINE_TEXT);
-        utterance.lang = "en-US";
-        utterance.rate = 0.96;
-        utterance.pitch = 1.0;
-
-        utterance.onstart = () => {
-            isSpeaking = true;
-            speakerBtn.style.opacity = "0.7";
-        };
-
-        utterance.onend = () => {
-            isSpeaking = false;
-            speakerBtn.style.opacity = "1";
-        };
-
-        utterance.onerror = () => {
-            isSpeaking = false;
-            speakerBtn.style.opacity = "1";
-        };
-
-        window.speechSynthesis.speak(utterance);
+        alexAudio.currentTime = 0;
+        alexAudio.play()
+            .then(() => {
+                speakerBtn.style.opacity = "0.7";
+            })
+            .catch(() => {
+                alert("Please follow our strict Community Guidelines. Do not post any sexual, copyrighted, or abusive content on this platform. We are aiming for original and positive content.");
+            });
     });
 
-    // Stop voice cleanly if user leaves post.html
+    alexAudio.addEventListener("ended", () => {
+        speakerBtn.style.opacity = "1";
+    });
+
     window.addEventListener("beforeunload", () => {
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        alexAudio.pause();
     });
 }
 
