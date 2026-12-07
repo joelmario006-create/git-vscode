@@ -24,7 +24,7 @@ async function initProfileRestrictions() {
     const usernameInput = document.querySelector("#username, #usernameInput, input[name='username'], input[placeholder*='username' i]");
     const nameInput = document.querySelector("#displayName, #nameInput, #fullName, input[name='name'], input[name='display_name'], input[placeholder*='name' i]:not([placeholder*='username' i])");
 
-    // 1. Enforce strict character limits (< 20 username, < 15 name)
+    // 1. Strict character limits (< 20 username, < 15 name)
     if (usernameInput) {
         usernameInput.maxLength = 19;
         usernameInput.addEventListener("input", () => {
@@ -45,85 +45,95 @@ async function initProfileRestrictions() {
 
     const origUsername = (profile?.username || "").trim();
     const origName = (profile?.display_name || "").trim();
-    const origColor = (profile?.profile_color || "").trim().toLowerCase();
+    const origColor = (profile?.profile_color || "").trim().toUpperCase();
 
     const usernameMinsLeft = origUsername ? getRemainingMinutes(profile?.username_updated_at) : 0;
     const nameMinsLeft = origName ? getRemainingMinutes(profile?.name_updated_at) : 0;
     const colorMinsLeft = origColor ? getRemainingMinutes(profile?.color_updated_at) : 0;
 
-    // Visually lock inputs if still inside their 5-minute test cooldown
     if (usernameInput && usernameMinsLeft > 0) {
         usernameInput.readOnly = true;
         usernameInput.style.opacity = "0.65";
-        usernameInput.title = `Username locked for ${usernameMinsLeft} more minute(s)`;
     }
     if (nameInput && nameMinsLeft > 0) {
         nameInput.readOnly = true;
         nameInput.style.opacity = "0.65";
-        nameInput.title = `Name locked for ${nameMinsLeft} more minute(s)`;
     }
 
-    document.addEventListener("click", async (e) => {
-        const saveBtn = e.target.closest("button[type='submit'], #saveProfileBtn, .save-profile-btn, button");
-        if (!saveBtn) return;
-        const btnText = (saveBtn.textContent || "").toLowerCase();
-        if (!btnText.includes("save") && !btnText.includes("update") && saveBtn.type !== "submit") return;
+    // Track clicked .color-dot & block clicking a different colour during cooldown
+    let pickedColor = origColor;
+    document.querySelectorAll(".color-dot").forEach((dot) => {
+        dot.addEventListener("click", (e) => {
+            const dotColor = (dot.dataset.color || "").trim().toUpperCase();
+            if (origColor && dotColor && dotColor !== origColor && colorMinsLeft > 0) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                alert(`You already chose your profile colour. You can change it again in ${colorMinsLeft} minute(s).`);
+                return;
+            }
+            pickedColor = dotColor;
+        }, true);
+    });
 
-        const newUsername = (usernameInput?.value || "").trim();
-        const newName = (nameInput?.value || "").trim();
+    // Intercept #saveProfileBtn in capture phase
+    const saveBtn = document.getElementById("saveProfileBtn");
+    if (saveBtn) {
+        saveBtn.addEventListener("click", async (e) => {
+            const newUsername = (usernameInput?.value || "").trim();
+            const newName = (nameInput?.value || "").trim();
 
-        // Check length rules
-        if (newUsername.length >= 20) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            alert("Username must be below 20 letters (maximum 19 characters).");
-            return;
-        }
-        if (newName.length >= 15) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            alert("Name must be below 15 letters (maximum 14 characters).");
-            return;
-        }
+            if (newUsername.length >= 20) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                alert("Username must be below 20 letters (maximum 19 characters).");
+                return;
+            }
+            if (newName.length >= 15) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                alert("Name must be below 15 letters (maximum 14 characters).");
+                return;
+            }
 
-        // Check 5-minute test locks
-        if (origUsername && newUsername && newUsername !== origUsername && usernameMinsLeft > 0) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            alert(`You already chose your username. You can change it again in ${usernameMinsLeft} minute(s).`);
-            if (usernameInput) usernameInput.value = origUsername;
-            return;
-        }
+            if (origUsername && newUsername && newUsername !== origUsername && usernameMinsLeft > 0) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                alert(`You already chose your username. You can change it again in ${usernameMinsLeft} minute(s).`);
+                if (usernameInput) usernameInput.value = origUsername;
+                return;
+            }
 
-        if (origName && newName && newName !== origName && nameMinsLeft > 0) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            alert(`You already chose your name. You can change it again in ${nameMinsLeft} minute(s).`);
-            if (nameInput) nameInput.value = origName;
-            return;
-        }
+            if (origName && newName && newName !== origName && nameMinsLeft > 0) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                alert(`You already chose your name. You can change it again in ${nameMinsLeft} minute(s).`);
+                if (nameInput) nameInput.value = origName;
+                return;
+            }
 
-        const selectedSwatch = document.querySelector(".color-option.selected, .color-option.active, [data-color].selected, [data-color].active");
-        const newColor = (selectedSwatch?.dataset?.color || selectedSwatch?.style?.backgroundColor || "").trim().toLowerCase();
+            if (origColor && pickedColor && pickedColor !== origColor && colorMinsLeft > 0) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                alert(`You already chose your profile colour. You can change it again in ${colorMinsLeft} minute(s).`);
+                return;
+            }
 
-        if (origColor && newColor && newColor !== origColor && colorMinsLeft > 0) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            alert(`You already chose your profile colour. You can change it again in ${colorMinsLeft} minute(s).`);
-            return;
-        }
+            // Record timestamps so the 5-minute lock starts immediately on save
+            const updates = {};
+            const nowIso = new Date().toISOString();
+            if (newUsername && newUsername !== origUsername) updates.username_updated_at = nowIso;
+            if (newName && newName !== origName) updates.name_updated_at = nowIso;
+            if (pickedColor && pickedColor !== origColor) updates.color_updated_at = nowIso;
 
-        // Save new timestamps so the 5-minute lock starts immediately on first change
-        const updates = {};
-        const nowIso = new Date().toISOString();
-        if (newUsername && newUsername !== origUsername) updates.username_updated_at = nowIso;
-        if (newName && newName !== origName) updates.name_updated_at = nowIso;
-        if (newColor && newColor !== origColor) updates.color_updated_at = nowIso;
-
-        if (Object.keys(updates).length > 0) {
-            await supabaseClient.from("profiles").update(updates).eq("id", user.id);
-        }
-    }, true);
+            if (Object.keys(updates).length > 0) {
+                await supabaseClient.from("profiles").update(updates).eq("id", user.id);
+            }
+        }, true);
+    }
 }
 
-document.addEventListener("DOMContentLoaded", initProfileRestrictions);
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initProfileRestrictions);
+} else {
+    initProfileRestrictions();
+}
