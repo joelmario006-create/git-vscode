@@ -1,0 +1,130 @@
+import { supabaseClient } from "./script.js";
+
+const MAX_BYTES = 20 * 1024 * 1024; // 20 MB strict limit
+const MAX_POSTS_PER_DAY = 5;
+const BANNED_WATERMARK_KEYWORDS = [
+    "tiktok", "snaptik", "ssstik", "tikmate", "musically",
+    "instagram", "instasave", "reels", "igdownloader",
+    "facebook", "fbdown", "fdownloader",
+    "youtube", "ytshorts", "y2mate", "savefrom",
+    "likee", "kwai", "snapchat", "watermark"
+];
+
+function hasWatermarkFilename(fileName) {
+    const lower = (fileName || "").toLowerCase();
+    return BANNED_WATERMARK_KEYWORDS.find((kw) => lower.includes(kw)) || null;
+}
+
+function initPostRestrictions() {
+    const fileInput = document.querySelector('input[type="file"]');
+    const publishBtn = Array.from(document.querySelectorAll("button")).find((b) =>
+        (b.textContent || "").toLowerCase().includes("add creation") ||
+        (b.textContent || "").toLowerCase().includes("post") ||
+        (b.textContent || "").toLowerCase().includes("publish")
+    ) || document.querySelector("#publishBtn, #postBtn, button[type='submit']");
+
+    // 1 & 3a. Enforce 20 MB limit & block social watermark filenames immediately on file selection
+    if (fileInput) {
+        fileInput.addEventListener("change", () => {
+            const file = fileInput.files?.[0];
+            if (!file) return;
+
+            if (file.size > MAX_BYTES) {
+                const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+                alert(`Video is too large (${sizeMb} MB). Maximum allowed size on Retu is 20 MB.`);
+                fileInput.value = "";
+                return;
+            }
+
+            const matchedWatermark = hasWatermarkFilename(file.name);
+            if (matchedWatermark) {
+                alert(`Videos downloaded from other social media platforms (${matchedWatermark}) or carrying watermarks are not allowed on Retu. Please upload your own original video.`);
+                fileInput.value = "";
+            }
+        }, true);
+    }
+
+    // 3b. Inject required Original Creator / No-Watermark pledge checkbox right above "Add Creation"
+    let pledgeBox = document.getElementById("retuOriginalPledge");
+    if (!pledgeBox && publishBtn && publishBtn.parentElement) {
+        const label = document.createElement("label");
+        label.style.cssText = [
+            "display: flex",
+            "align-items: flex-start",
+            "gap: 8px",
+            "margin: 10px 0 12px",
+            "padding: 10px 12px",
+            "background: rgba(15, 23, 42, 0.06)",
+            "border: 1px solid rgba(15, 23, 42, 0.16)",
+            "border-radius: 12px",
+            "color: #0f172a",
+            "font-size: 12px",
+            "line-height: 1.35",
+            "cursor: pointer",
+            "text-align: left"
+        ].join(";");
+
+        label.innerHTML = `
+            <input type="checkbox" id="retuOriginalPledge" style="margin-top: 2px; accent-color: #007AFF; cursor: pointer;">
+            <span>I confirm this video was made by me and contains <strong>no TikTok, Instagram, Facebook, or social media watermarks</strong>.</span>
+        `;
+        publishBtn.parentElement.insertBefore(label, publishBtn);
+        pledgeBox = label.querySelector("#retuOriginalPledge");
+    }
+
+    // Intercept "Add Creation" click in capture phase to validate all 3 rules before upload
+    document.addEventListener("click", async (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        const txt = (btn.textContent || "").toLowerCase();
+        if (!txt.includes("add creation") && !txt.includes("post") && !txt.includes("publish") && btn.type !== "submit") return;
+
+        const file = fileInput?.files?.[0];
+        if (file) {
+            if (file.size > MAX_BYTES) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                alert("Maximum video size is 20 MB.");
+                return;
+            }
+            const wm = hasWatermarkFilename(file.name);
+            if (wm) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                alert("Videos with social media watermarks or reposted from other apps are not allowed.");
+                return;
+            }
+        }
+
+        if (pledgeBox && !pledgeBox.checked) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            alert("Please check the box confirming this video was made by you and contains no social media watermarks.");
+            return;
+        }
+
+        // 2. Enforce max 5 videos per day (rolling 24-hour window)
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        const user = session?.user;
+        if (!user) return;
+
+        const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+        const { count } = await supabaseClient
+            .from("videos")
+            .select("*", { count: "exact", head: true })
+            .eq("user_id", user.id)
+            .gte("created_at", twentyFourHoursAgo);
+
+        if ((count || 0) >= MAX_POSTS_PER_DAY) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            alert("Daily limit reached: you can only post up to 5 videos per day on Retu. Please try again tomorrow!");
+        }
+    }, true);
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initPostRestrictions);
+} else {
+    initPostRestrictions();
+}
