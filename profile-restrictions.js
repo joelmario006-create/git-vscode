@@ -1,13 +1,12 @@
 import { supabaseClient } from "./script.js";
 
-// TEST MODE: 5 minutes (change to 30 * 24 * 60 * 60 * 1000 after testing!)
-const COOLDOWN_MS = 5 * 60 * 1000;
+const COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
 
-function getRemainingMinutes(lastUpdatedIso) {
+function getRemainingDays(lastUpdatedIso) {
     if (!lastUpdatedIso) return 0;
     const elapsed = Date.now() - new Date(lastUpdatedIso).getTime();
     if (elapsed >= COOLDOWN_MS) return 0;
-    return Math.ceil((COOLDOWN_MS - elapsed) / (60 * 1000));
+    return Math.ceil((COOLDOWN_MS - elapsed) / (24 * 60 * 60 * 1000));
 }
 
 async function initProfileRestrictions() {
@@ -24,7 +23,7 @@ async function initProfileRestrictions() {
     const usernameInput = document.querySelector("#username, #usernameInput, input[name='username'], input[placeholder*='username' i]");
     const nameInput = document.querySelector("#displayName, #nameInput, #fullName, input[name='name'], input[name='display_name'], input[placeholder*='name' i]:not([placeholder*='username' i])");
 
-    // 1. Strict character limits (< 20 username, < 15 name)
+    // 1 & 2. Strict character limits (< 20 username, < 15 name)
     if (usernameInput) {
         usernameInput.maxLength = 19;
         usernameInput.addEventListener("input", () => {
@@ -47,28 +46,30 @@ async function initProfileRestrictions() {
     const origName = (profile?.display_name || "").trim();
     const origColor = (profile?.profile_color || "").trim().toUpperCase();
 
-    const usernameMinsLeft = origUsername ? getRemainingMinutes(profile?.username_updated_at) : 0;
-    const nameMinsLeft = origName ? getRemainingMinutes(profile?.name_updated_at) : 0;
-    const colorMinsLeft = origColor ? getRemainingMinutes(profile?.color_updated_at) : 0;
+    const usernameDaysLeft = origUsername ? getRemainingDays(profile?.username_updated_at) : 0;
+    const nameDaysLeft = origName ? getRemainingDays(profile?.name_updated_at) : 0;
+    const colorDaysLeft = origColor ? getRemainingDays(profile?.color_updated_at) : 0;
 
-    if (usernameInput && usernameMinsLeft > 0) {
+    if (usernameInput && usernameDaysLeft > 0) {
         usernameInput.readOnly = true;
         usernameInput.style.opacity = "0.65";
+        usernameInput.title = `Username locked for ${usernameDaysLeft} more day(s)`;
     }
-    if (nameInput && nameMinsLeft > 0) {
+    if (nameInput && nameDaysLeft > 0) {
         nameInput.readOnly = true;
         nameInput.style.opacity = "0.65";
+        nameInput.title = `Name locked for ${nameDaysLeft} more day(s)`;
     }
 
-    // Track clicked .color-dot & block clicking a different colour during cooldown
+    // Track clicked .color-dot & block clicking a different colour during 30-day cooldown
     let pickedColor = origColor;
     document.querySelectorAll(".color-dot").forEach((dot) => {
         dot.addEventListener("click", (e) => {
             const dotColor = (dot.dataset.color || "").trim().toUpperCase();
-            if (origColor && dotColor && dotColor !== origColor && colorMinsLeft > 0) {
+            if (origColor && dotColor && dotColor !== origColor && colorDaysLeft > 0) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
-                alert(`You already chose your profile colour. You can change it again in ${colorMinsLeft} minute(s).`);
+                alert(`You already chose your profile colour. You can change it again in ${colorDaysLeft} day(s).`);
                 return;
             }
             pickedColor = dotColor;
@@ -95,30 +96,29 @@ async function initProfileRestrictions() {
                 return;
             }
 
-            if (origUsername && newUsername && newUsername !== origUsername && usernameMinsLeft > 0) {
+            if (origUsername && newUsername && newUsername !== origUsername && usernameDaysLeft > 0) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
-                alert(`You already chose your username. You can change it again in ${usernameMinsLeft} minute(s).`);
+                alert(`You already chose your username. You can change it again in ${usernameDaysLeft} day(s).`);
                 if (usernameInput) usernameInput.value = origUsername;
                 return;
             }
 
-            if (origName && newName && newName !== origName && nameMinsLeft > 0) {
+            if (origName && newName && newName !== origName && nameDaysLeft > 0) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
-                alert(`You already chose your name. You can change it again in ${nameMinsLeft} minute(s).`);
+                alert(`You already chose your name. You can change it again in ${nameDaysLeft} day(s).`);
                 if (nameInput) nameInput.value = origName;
                 return;
             }
 
-            if (origColor && pickedColor && pickedColor !== origColor && colorMinsLeft > 0) {
+            if (origColor && pickedColor && pickedColor !== origColor && colorDaysLeft > 0) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
-                alert(`You already chose your profile colour. You can change it again in ${colorMinsLeft} minute(s).`);
+                alert(`You already chose your profile colour. You can change it again in ${colorDaysLeft} day(s).`);
                 return;
             }
 
-            // Record timestamps so the 5-minute lock starts immediately on save
             const updates = {};
             const nowIso = new Date().toISOString();
             if (newUsername && newUsername !== origUsername) updates.username_updated_at = nowIso;
