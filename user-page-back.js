@@ -4,22 +4,25 @@ function hideStrayBottomBackArrow() {
         if (el.closest("#profileVideoModal")) return;
         const rect = el.getBoundingClientRect();
         const hasChevron = el.querySelector("svg path[d*='15 19']") || (el.textContent || "").trim() === "<";
-        // Target the stray floating back arrow near the bottom-left of the screen
         if (hasChevron && rect.top > window.innerHeight * 0.4 && rect.left < 100) {
             el.style.display = "none";
         }
     });
 }
 
-// 2. Close modal cleanly AND restore vertical page scrolling immediately
+// 2. Close modal ONLY when clicking the top-left (<) back arrow (never the trash can!)
 document.addEventListener("click", (e) => {
     const modal = document.getElementById("profileVideoModal");
     if (!modal || getComputedStyle(modal).display === "none") return;
 
-    const clickedBack = e.target.closest("#closeProfileModalBtn") ||
-        (e.target.closest("#profileVideoModal button") && !e.target.closest("#modalLikeBox"));
+    const btn = e.target.closest("#profileVideoModal button");
+    if (!btn || btn.closest("#modalLikeBox")) return;
 
-    if (!clickedBack) return;
+    const rect = btn.getBoundingClientRect();
+    const isTopBackArrow = btn.id === "closeProfileModalBtn" ||
+        (rect.top < 130 && rect.left < window.innerWidth * 0.5 && Boolean(btn.querySelector("svg path[d*='15 19']")));
+
+    if (!isTopBackArrow) return;
 
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -33,7 +36,6 @@ document.addEventListener("click", (e) => {
 
     modal.style.display = "none";
 
-    // Unlock scrolling on both html and body so user-page.html scrolls freely again
     document.documentElement.style.overflow = "";
     document.documentElement.style.overflowY = "auto";
     document.body.style.overflow = "";
