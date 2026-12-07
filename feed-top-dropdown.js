@@ -1,5 +1,21 @@
-function initAboveVideoDropdown() {
+import { supabaseClient } from "./script.js";
+
+async function startGoogleSignIn() {
+    const redirectTo = window.location.origin + "/feed.html";
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo }
+    });
+    if (error) {
+        alert("Could not start Google Sign-In: " + error.message);
+    }
+}
+
+async function initAboveVideoDropdown() {
     if (document.getElementById("retuTopDropdownWrap")) return;
+
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    const currentUser = session?.user || null;
 
     const wrap = document.createElement("div");
     wrap.id = "retuTopDropdownWrap";
@@ -12,17 +28,16 @@ function initAboveVideoDropdown() {
         "display: flex",
         "flex-direction: column",
         "align-items: center",
-        "width: min(92vw, 420px)",
+        "width: min(94vw, 440px)",
         "pointer-events: none"
     ].join(";");
 
-    // Compact toggle handle sitting right above the video
     const toggleBtn = document.createElement("button");
     toggleBtn.type = "button";
     toggleBtn.ariaLabel = "Toggle feed menu";
     toggleBtn.style.cssText = [
         "pointer-events: auto",
-        "background: rgba(11, 25, 56, 0.88)",
+        "background: rgba(11, 25, 56, 0.9)",
         "backdrop-filter: blur(8px)",
         "border: 1px solid rgba(255, 255, 255, 0.18)",
         "color: #ffffff",
@@ -31,9 +46,6 @@ function initAboveVideoDropdown() {
         "display: flex",
         "align-items: center",
         "justify-content: center",
-        "gap: 6px",
-        "font-size: 12px",
-        "font-weight: 700",
         "cursor: pointer",
         "box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55)"
     ].join(";");
@@ -44,7 +56,6 @@ function initAboveVideoDropdown() {
         </svg>
     `;
 
-    // Dropdown tray holding all features right above the video
     const tray = document.createElement("div");
     tray.id = "retuTopDropdownTray";
     tray.style.cssText = [
@@ -55,21 +66,20 @@ function initAboveVideoDropdown() {
         "backdrop-filter: blur(12px)",
         "border: 1px solid rgba(255, 255, 255, 0.18)",
         "border-radius: 16px",
-        "padding: 10px 12px",
+        "padding: 10px 10px",
         "display: none",
         "align-items: center",
-        "justify-content: space-around",
-        "gap: 8px",
-        "box-shadow: 0 12px 28px rgba(0, 0, 0, 0.8)"
+        "justify-content: space-between",
+        "gap: 6px",
+        "box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85)"
     ].join(";");
 
-    const itemStyle = [
+    const btnStyle = [
         "background: rgba(255, 255, 255, 0.08)",
         "border: 1px solid rgba(255, 255, 255, 0.12)",
         "color: #ffffff",
-        "text-decoration: none",
         "border-radius: 12px",
-        "padding: 8px 12px",
+        "padding: 8px 6px",
         "display: flex",
         "flex-direction: column",
         "align-items: center",
@@ -77,40 +87,44 @@ function initAboveVideoDropdown() {
         "font-size: 11px",
         "font-weight: 700",
         "cursor: pointer",
-        "flex: 1"
+        "flex: 1",
+        "min-width: 0"
     ].join(";");
 
     tray.innerHTML = `
-        <a href="post.html" style="${itemStyle}">
+        <button type="button" id="retuDropPostBtn" style="${btnStyle}">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="3" width="18" height="18" rx="4"></rect>
                 <line x1="12" y1="8" x2="12" y2="16"></line>
                 <line x1="8" y1="12" x2="16" y2="12"></line>
             </svg>
             <span>Post</span>
-        </a>
-        <a href="profile.html" style="${itemStyle}">
+        </button>
+
+        <button type="button" id="retuDropProfileBtn" style="${btnStyle}">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="8" r="4"></circle>
                 <path d="M4 20c1.8-4 14.2-4 16 0"></path>
             </svg>
             <span>Profile</span>
-        </a>
-        <a href="notifications.html" style="${itemStyle}">
+        </button>
+
+        <button type="button" id="retuDropNotifBtn" style="${btnStyle}">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
                 <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
             </svg>
-            <span>Alerts</span>
-        </a>
-        <a href="index.html" style="${itemStyle}">
+            <span>Notifications</span>
+        </button>
+
+        <button type="button" id="retuDropAuthBtn" style="${btnStyle}">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
                 <polyline points="10 17 15 12 10 7"></polyline>
                 <line x1="15" y1="12" x2="3" y2="12"></line>
             </svg>
-            <span>Sign In</span>
-        </a>
+            <span id="retuDropAuthLabel">${currentUser ? "Sign Out" : "Sign In"}</span>
+        </button>
     `;
 
     let isOpen = false;
@@ -123,12 +137,60 @@ function initAboveVideoDropdown() {
         if (chevron) chevron.style.transform = isOpen ? "rotate(180deg)" : "rotate(0deg)";
     });
 
-    // Auto-close dropdown cleanly when user taps anywhere else on the video
     document.addEventListener("click", (e) => {
         if (isOpen && !wrap.contains(e.target)) {
             isOpen = false;
             tray.style.display = "none";
             if (chevron) chevron.style.transform = "rotate(0deg)";
+        }
+    });
+
+    // 1. Post button — require sign-in first before opening post.html
+    tray.querySelector("#retuDropPostBtn").addEventListener("click", async () => {
+        const { data: { session: s } } = await supabaseClient.auth.getSession();
+        if (!s?.user) {
+            alert("Please sign in with Google first before posting a creation.");
+            startGoogleSignIn();
+            return;
+        }
+        window.location.href = "post.html";
+    });
+
+    // 2. Profile button — require sign-in first before opening profile.html
+    tray.querySelector("#retuDropProfileBtn").addEventListener("click", async () => {
+        const { data: { session: s } } = await supabaseClient.auth.getSession();
+        if (!s?.user) {
+            alert("Please sign in with Google first to open your profile.");
+            startGoogleSignIn();
+            return;
+        }
+        window.location.href = "profile.html";
+    });
+
+    // 3. Notifications button — require sign-in first & open existing trigger or notifications.html
+    tray.querySelector("#retuDropNotifBtn").addEventListener("click", async () => {
+        const { data: { session: s } } = await supabaseClient.auth.getSession();
+        if (!s?.user) {
+            alert("Please sign in with Google first to view your notifications.");
+            startGoogleSignIn();
+            return;
+        }
+        const existingBell = document.querySelector("#notifBtn, #notificationsBtn, [data-open-notifications]");
+        if (existingBell) {
+            existingBell.click();
+        } else {
+            window.location.href = "notifications.html";
+        }
+    });
+
+    // 4. Sign In / Sign Out button — triggers Google OAuth directly (never sends you to welcome card)
+    tray.querySelector("#retuDropAuthBtn").addEventListener("click", async () => {
+        const { data: { session: s } } = await supabaseClient.auth.getSession();
+        if (s?.user) {
+            await supabaseClient.auth.signOut();
+            window.location.reload();
+        } else {
+            startGoogleSignIn();
         }
     });
 
