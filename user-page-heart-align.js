@@ -4,7 +4,6 @@ function alignModalLikeButtonOnMobile() {
     const modal = document.getElementById("profileVideoModal");
     if (!modal || getComputedStyle(modal).display === "none") return;
 
-    // Find the like button / heart container sitting near the right edge of the modal
     modal.querySelectorAll("button, div").forEach((el) => {
         const rect = el.getBoundingClientRect();
         if (
@@ -12,12 +11,14 @@ function alignModalLikeButtonOnMobile() {
             rect.width < 80 &&
             rect.height > 24 &&
             rect.height < 110 &&
-            rect.right > window.innerWidth - 10 &&
+            rect.right > window.innerWidth - 35 &&
             el.querySelector("svg")
         ) {
             el.style.position = "fixed";
-            el.style.right = "14px";
+            el.style.right = "16px";
             el.style.left = "auto";
+            el.style.top = "auto";
+            el.style.bottom = "145px";
             el.style.zIndex = "10005";
         }
     });
