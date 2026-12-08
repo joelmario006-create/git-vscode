@@ -1,3 +1,5 @@
+let lastDotsToggleTime = 0;
+
 function showReportConfirmNote(onConfirm) {
     const existing = document.getElementById("retuReportConfirmOverlay");
     if (existing) existing.remove();
@@ -62,15 +64,25 @@ function showReportConfirmNote(onConfirm) {
     });
 }
 
-document.addEventListener("pointerup", (e) => {
-    const stack = e.target.closest(".mobile-action-stack");
-    if (!stack) return;
+function handleReportEvents(e) {
+    const dotsBtn = e.target.closest(".mobile-action-stack .feed-more-dots-btn");
+    const reportBtn = e.target.closest(".mobile-action-stack .feed-report-btn");
+
+    // Swallow the trailing synthetic click event fired by Android right after pointerup
+    if (e.type === "click" && (dotsBtn || reportBtn || Date.now() - lastDotsToggleTime < 300)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+    }
+
+    if (e.type !== "pointerup") return;
 
     // 1. Toggle Three Horizontal Dots (•••)
-    const dotsBtn = e.target.closest(".feed-more-dots-btn");
     if (dotsBtn) {
         e.preventDefault();
         e.stopImmediatePropagation();
+        lastDotsToggleTime = Date.now();
+
         const menu = dotsBtn.parentElement?.querySelector(".feed-more-menu");
         if (menu) {
             const isOpen = menu.style.display === "block";
@@ -81,10 +93,10 @@ document.addEventListener("pointerup", (e) => {
     }
 
     // 2. Report Button inside ••• menu -> opens confirmation note
-    const reportBtn = e.target.closest(".feed-report-btn");
     if (reportBtn) {
         e.preventDefault();
         e.stopImmediatePropagation();
+        lastDotsToggleTime = Date.now();
 
         const menu = reportBtn.closest(".feed-more-menu");
         if (menu) menu.style.display = "none";
@@ -95,4 +107,7 @@ document.addEventListener("pointerup", (e) => {
             reportBtn.disabled = true;
         });
     }
-}, true);
+}
+
+document.addEventListener("pointerup", handleReportEvents, true);
+document.addEventListener("click", handleReportEvents, true);
