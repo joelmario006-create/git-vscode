@@ -98,12 +98,18 @@ function showReportConfirmNote(onConfirm) {
 }
 
 async function sendReportToSupabase(reportBtn) {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    const user = session?.user;
+    if (!user) {
+        showToastMessage("Please sign in first to send a report.", true);
+        return;
+    }
+
     const slide = reportBtn.closest(".video-slide");
     const vidEl = slide?.querySelector("video");
     const videoUrl = reportBtn.dataset.videoUrl || vidEl?.getAttribute("src") || vidEl?.currentSrc;
     let videoId = reportBtn.dataset.videoId;
 
-    // Look up video_id from Supabase using video_url if missing on the mobile button
     if (!videoId && videoUrl) {
         const { data: v } = await supabaseClient
             .from("videos")
@@ -116,12 +122,11 @@ async function sendReportToSupabase(reportBtn) {
         }
     }
 
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    const userId = session?.user?.id || null;
-
-    const payload = { reason: "User reported video" };
+    const payload = {
+        user_id: user.id,
+        reason: "User reported video"
+    };
     if (videoId) payload.video_id = videoId;
-    if (userId) payload.reporter_id = userId;
 
     const { error } = await supabaseClient.from("reports").insert(payload);
 
