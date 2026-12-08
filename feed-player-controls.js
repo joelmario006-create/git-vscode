@@ -5,25 +5,61 @@ function formatTime(sec) {
     return `${m}:${s < 10 ? "0" : ""}${s}`;
 }
 
+// Strict single-audio guard: ensures ONLY the single video centered on screen can ever play audio
+function enforceSingleActiveVideoAudio() {
+    const slides = Array.from(document.querySelectorAll(".video-slide"));
+    if (slides.length === 0) return;
+
+    const midY = window.innerHeight * 0.5;
+    let activeSlide = null;
+    let bestDistance = Infinity;
+
+    slides.forEach((slide) => {
+        const rect = slide.getBoundingClientRect();
+        const slideMid = rect.top + rect.height * 0.5;
+        const dist = Math.abs(slideMid - midY);
+        if (dist < bestDistance) {
+            bestDistance = dist;
+            activeSlide = slide;
+        }
+    });
+
+    slides.forEach((slide) => {
+        const vid = slide.querySelector("video");
+        if (!vid) return;
+
+        if (slide !== activeSlide) {
+            // Immediately mute & pause any slide not centered on screen
+            vid.muted = true;
+            vid.volume = 0;
+            if (!vid.paused) vid.pause();
+        } else {
+            // Active centered slide: keep audio level normal if unmuted
+            if (!vid.muted) vid.volume = 1.0;
+        }
+    });
+}
+
 function attachControlsToSlide(slide) {
     const card = slide.firstElementChild;
     const vid = slide.querySelector("video");
     if (!card || !vid || card.querySelector(".retu-feed-pill-wrap")) return;
 
-    // 1. Prevent tapping the video frame from pausing playback (only the Pause icon pauses)
+    // 1. Prevent accidental pause on the active video unless user explicitly tapped Pause
     if (!vid.dataset.pauseLocked) {
         vid.dataset.pauseLocked = "true";
         vid.addEventListener("pause", () => {
             if (vid.dataset.userPaused !== "true") {
                 const rect = slide.getBoundingClientRect();
-                if (rect.top < window.innerHeight * 0.7 && rect.bottom > window.innerHeight * 0.3) {
+                const slideMid = rect.top + rect.height * 0.5;
+                if (Math.abs(slideMid - window.innerHeight * 0.5) < window.innerHeight * 0.25) {
                     vid.play().catch(() => {});
                 }
             }
         });
     }
 
-    // 2. Tap-to-reveal [« 4s | Pause/Play | 4s »] pill directly above the username
+    // 2. Tap-to-reveal [« 4s | Pause/Play | 4s »] pill directly above username (hidden by default)
     const pillWrap = document.createElement("div");
     pillWrap.className = "retu-feed-pill-wrap";
     pillWrap.style.cssText = [
@@ -35,7 +71,7 @@ function attachControlsToSlide(slide) {
         "gap: 10px",
         "opacity: 0",
         "pointer-events: none",
-        "transition: opacity 0.22s ease",
+        "transition: opacity 0.2s ease",
         "z-index: 9995",
         "touch-action: manipulation"
     ].join(";");
@@ -62,7 +98,7 @@ function attachControlsToSlide(slide) {
         <span class="retu-time-readout" style="font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.9); text-shadow: 0 1px 4px rgba(0,0,0,0.95);">0:00</span>
     `;
 
-    // 3. Slim red scrubber placed cleanly BELOW the caption words at the very bottom
+    // 3. Tiny slim scrubber below the caption words (also hidden by default until tap or pause)
     const scrubberWrap = document.createElement("div");
     scrubberWrap.className = "retu-feed-scrubber-wrap";
     scrubberWrap.style.cssText = [
@@ -72,16 +108,17 @@ function attachControlsToSlide(slide) {
         "bottom: 10px",
         "display: flex",
         "align-items: center",
+        "opacity: 0",
+        "pointer-events: none",
+        "transition: opacity 0.2s ease",
         "z-index: 9995",
-        "pointer-events: auto",
         "touch-action: pan-x"
     ].join(";");
 
     scrubberWrap.innerHTML = `
-        <input type="range" class="retu-feed-scrubber" min="0" max="100" step="0.1" value="0" style="width: 100%; height: 4px; accent-color: #ef4444; background: rgba(255, 255, 255, 0.28); border-radius: 999px; cursor: pointer; touch-action: pan-x;" />
+        <input type="range" class="retu-feed-scrubber" min="0" max="100" step="0.1" value="0" style="width: 100%; height: 2.5px; accent-color: #ef4444; background: rgba(255, 255, 255, 0.28); border-radius: 999px; cursor: pointer; touch-action: pan-x;" />
     `;
 
-    // Stop control taps from bubbling to video handlers
     ["touchstart", "touchend", "pointerdown", "pointerup", "click"].forEach((evt) => {
         pillWrap.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
         scrubberWrap.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
@@ -98,36 +135,45 @@ function attachControlsToSlide(slide) {
     let hideTimer = null;
     let isScrubbing = false;
 
-    function revealPillTemporarily() {
-        pillWrap.style.opacity = "1";
-        pillWrap.style.pointerEvents = "auto";
+    function setControlsVisible(visible) {
+        const val = visible ? "1" : "0";
+        const pe = visible ? "auto" : "none";
+        pillWrap.style.opacity = val;
+        pillWrap.style.pointerEvents = pe;
+        scrubberWrap.style.opacity = val;
+        scrubberWrap.style.pointerEvents = pe;
+    }
+
+    function revealControlsForTwoSeconds() {
+        setControlsVisible(true);
         clearTimeout(hideTimer);
-        // Keep visible while paused, or auto-hide after 3 seconds while playing
-        if (!vid.paused) {
+        // If video is playing, auto-hide both pill and tiny scrubber after 2 seconds
+        if (!vid.paused && !isScrubbing) {
             hideTimer = setTimeout(() => {
-                pillWrap.style.opacity = "0";
-                pillWrap.style.pointerEvents = "none";
-            }, 3000);
+                if (!vid.paused && !isScrubbing) {
+                    setControlsVisible(false);
+                }
+            }, 2000);
         }
     }
 
-    // Reveal the [« 4s | Pause | 4s »] pill when the user taps once on the video slide
+    // Show pill + tiny scrubber for 2 seconds when user taps once on the video
     card.addEventListener("pointerup", (e) => {
         if (e.target.closest("button, a, input, .mobile-action-stack, .retu-feed-pill-wrap, .retu-feed-scrubber-wrap")) return;
-        revealPillTemporarily();
+        revealControlsForTwoSeconds();
     });
 
     function syncPlayPauseIcon() {
         if (vid.paused) {
             pauseIcon.style.display = "none";
             playIcon.style.display = "block";
+            // Freeze both pill and tiny scrubber visible while paused
             clearTimeout(hideTimer);
-            pillWrap.style.opacity = "1";
-            pillWrap.style.pointerEvents = "auto";
+            setControlsVisible(true);
         } else {
             pauseIcon.style.display = "block";
             playIcon.style.display = "none";
-            revealPillTemporarily();
+            revealControlsForTwoSeconds();
         }
     }
 
@@ -135,7 +181,7 @@ function attachControlsToSlide(slide) {
         e.preventDefault();
         e.stopPropagation();
         vid.currentTime = Math.max(0, (vid.currentTime || 0) - 4);
-        revealPillTemporarily();
+        revealControlsForTwoSeconds();
     });
 
     fwdBtn.addEventListener("click", (e) => {
@@ -143,7 +189,7 @@ function attachControlsToSlide(slide) {
         e.stopPropagation();
         const dur = Number.isFinite(vid.duration) ? vid.duration : (vid.currentTime + 4);
         vid.currentTime = Math.min(dur, (vid.currentTime || 0) + 4);
-        revealPillTemporarily();
+        revealControlsForTwoSeconds();
     });
 
     toggleBtn.addEventListener("click", (e) => {
@@ -159,8 +205,14 @@ function attachControlsToSlide(slide) {
         syncPlayPauseIcon();
     });
 
-    scrubber.addEventListener("pointerdown", () => { isScrubbing = true; });
-    scrubber.addEventListener("touchstart", () => { isScrubbing = true; }, { passive: true });
+    scrubber.addEventListener("pointerdown", () => {
+        isScrubbing = true;
+        clearTimeout(hideTimer);
+    });
+    scrubber.addEventListener("touchstart", () => {
+        isScrubbing = true;
+        clearTimeout(hideTimer);
+    }, { passive: true });
 
     scrubber.addEventListener("input", () => {
         if (Number.isFinite(vid.duration) && vid.duration > 0) {
@@ -170,7 +222,10 @@ function attachControlsToSlide(slide) {
         }
     });
 
-    const endScrub = () => { isScrubbing = false; };
+    const endScrub = () => {
+        isScrubbing = false;
+        revealControlsForTwoSeconds();
+    };
     scrubber.addEventListener("pointerup", endScrub);
     scrubber.addEventListener("touchend", endScrub, { passive: true });
     scrubber.addEventListener("change", endScrub);
@@ -191,4 +246,5 @@ function attachControlsToSlide(slide) {
 
 setInterval(() => {
     document.querySelectorAll(".video-slide").forEach(attachControlsToSlide);
-}, 400);
+    enforceSingleActiveVideoAudio();
+}, 500);
