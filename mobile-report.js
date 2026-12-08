@@ -1,4 +1,34 @@
+import { supabaseClient } from "./script.js";
+
 let lastDotsToggleTime = 0;
+
+function showToastMessage(text, isError = false) {
+    const existing = document.getElementById("retuReportToast");
+    if (existing) existing.remove();
+
+    const toast = document.createElement("div");
+    toast.id = "retuReportToast";
+    toast.textContent = text;
+    toast.style.cssText = [
+        "position: fixed",
+        "top: 56px",
+        "left: 50%",
+        "transform: translateX(-50%)",
+        `background: ${isError ? "#dc2626" : "#0b1938"}`,
+        "border: 1px solid rgba(255, 255, 255, 0.25)",
+        "color: #ffffff",
+        "padding: 9px 16px",
+        "border-radius: 999px",
+        "font-family: Arial, sans-serif",
+        "font-size: 13px",
+        "font-weight: 700",
+        "box-shadow: 0 10px 25px rgba(0, 0, 0, 0.85)",
+        "z-index: 10001"
+    ].join(";");
+
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2600);
+}
 
 function showReportConfirmNote(onConfirm) {
     const existing = document.getElementById("retuReportConfirmOverlay");
@@ -53,10 +83,13 @@ function showReportConfirmNote(onConfirm) {
         overlay.remove();
     });
 
-    card.querySelector("#retuReportYesBtn").addEventListener("click", (e) => {
+    card.querySelector("#retuReportYesBtn").addEventListener("click", async (e) => {
         e.stopPropagation();
+        const yesBtn = e.currentTarget;
+        yesBtn.disabled = true;
+        yesBtn.textContent = "Sending...";
+        await onConfirm();
         overlay.remove();
-        onConfirm();
     });
 
     overlay.addEventListener("click", (e) => {
@@ -64,11 +97,50 @@ function showReportConfirmNote(onConfirm) {
     });
 }
 
+async function sendReportToSupabase(reportBtn) {
+    const slide = reportBtn.closest(".video-slide");
+    const vidEl = slide?.querySelector("video");
+    const videoUrl = reportBtn.dataset.videoUrl || vidEl?.getAttribute("src") || vidEl?.currentSrc;
+    let videoId = reportBtn.dataset.videoId;
+
+    // Look up video_id from Supabase using video_url if missing on the mobile button
+    if (!videoId && videoUrl) {
+        const { data: v } = await supabaseClient
+            .from("videos")
+            .select("id")
+            .eq("video_url", videoUrl)
+            .maybeSingle();
+        if (v?.id) {
+            videoId = v.id;
+            reportBtn.dataset.videoId = videoId;
+        }
+    }
+
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    const userId = session?.user?.id || null;
+
+    const payload = { reason: "User reported video" };
+    if (videoId) payload.video_id = videoId;
+    if (userId) payload.reporter_id = userId;
+
+    const { error } = await supabaseClient.from("reports").insert(payload);
+
+    if (error) {
+        console.error("Report insert error:", error.message);
+        showToastMessage("Could not send report: " + error.message, true);
+        return;
+    }
+
+    const label = reportBtn.querySelector(".report-label");
+    if (label) label.textContent = "Report sent";
+    reportBtn.disabled = true;
+    showToastMessage("Report sent");
+}
+
 function handleReportEvents(e) {
     const dotsBtn = e.target.closest(".mobile-action-stack .feed-more-dots-btn");
     const reportBtn = e.target.closest(".mobile-action-stack .feed-report-btn");
 
-    // Swallow the trailing synthetic click event fired by Android right after pointerup
     if (e.type === "click" && (dotsBtn || reportBtn || Date.now() - lastDotsToggleTime < 300)) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -92,7 +164,7 @@ function handleReportEvents(e) {
         return;
     }
 
-    // 2. Report Button inside ••• menu -> opens confirmation note
+    // 2. Report Button -> opens confirmation note -> sends to Supabase -> shows "Report sent"
     if (reportBtn) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -101,10 +173,8 @@ function handleReportEvents(e) {
         const menu = reportBtn.closest(".feed-more-menu");
         if (menu) menu.style.display = "none";
 
-        showReportConfirmNote(() => {
-            const label = reportBtn.querySelector(".report-label");
-            if (label) label.textContent = "Reported";
-            reportBtn.disabled = true;
+        showReportConfirmNote(async () => {
+            await sendReportToSupabase(reportBtn);
         });
     }
 }
