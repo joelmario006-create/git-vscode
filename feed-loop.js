@@ -1,6 +1,9 @@
 let isLoopingBatch = false;
 
 function resetClonedSlideState(clone) {
+    // Remove any cloned control wrappers so feed-player-controls.js wires fresh working listeners
+    clone.querySelectorAll(".retu-feed-pill-wrap, .retu-feed-scrubber-wrap").forEach((el) => el.remove());
+
     // Reset per-slide sync flags so mobile-tap-fix.js syncs real likes cleanly
     delete clone.dataset.actionsSynced;
     const likeBtn = clone.querySelector(".feed-like-btn");
@@ -9,7 +12,7 @@ function resetClonedSlideState(clone) {
         delete likeBtn.dataset.busy;
     }
 
-    // Reset report button state in case the original slide was reported
+    // Reset report button state
     const reportBtn = clone.querySelector(".feed-report-btn");
     if (reportBtn) {
         reportBtn.disabled = false;
@@ -22,12 +25,15 @@ function resetClonedSlideState(clone) {
         menu.style.display = "none";
     });
 
-    // Reset video element so scroll observer plays it cleanly when scrolled into view
+    // Reset video element cleanly
     const vid = clone.querySelector("video");
     if (vid) {
         delete vid.dataset.phoneWired;
         delete vid.dataset.ipadWired;
         delete vid.dataset.mobileWired;
+        delete vid.dataset.pauseLocked;
+        delete vid.dataset.userPaused;
+        vid.muted = true;
         vid.pause();
         vid.currentTime = 0;
     }
@@ -41,7 +47,6 @@ function appendNextLoopBatch() {
     const allSlides = Array.from(container.querySelectorAll(".video-slide"));
     if (allSlides.length === 0) return;
 
-    // Lock in the original number of unique videos on first loop
     const originalCount = Number(container.dataset.originalSlideCount) || allSlides.length;
     if (!container.dataset.originalSlideCount) {
         container.dataset.originalSlideCount = String(originalCount);
@@ -50,7 +55,6 @@ function appendNextLoopBatch() {
     const baseSlides = allSlides.slice(0, originalCount);
     isLoopingBatch = true;
 
-    // Shuffle a copy of the base slides so repeated loops feel fresh
     const shuffled = [...baseSlides].sort(() => Math.random() - 0.5);
 
     shuffled.forEach((slide) => {
@@ -59,7 +63,7 @@ function appendNextLoopBatch() {
         container.appendChild(clone);
     });
 
-    // Keep at most 35 slides in the DOM so mobile phones & iPads never lag
+    // Keep max 35 slides in DOM so phones & iPads never lag
     const updatedSlides = Array.from(container.querySelectorAll(".video-slide"));
     if (updatedSlides.length > 35) {
         const excess = updatedSlides.length - 35;
@@ -70,7 +74,7 @@ function appendNextLoopBatch() {
 
     setTimeout(() => {
         isLoopingBatch = false;
-    }, 350);
+    }, 300);
 }
 
 function wireInfiniteFeedLoop() {
@@ -78,13 +82,16 @@ function wireInfiniteFeedLoop() {
     if (!container || container.dataset.infiniteLoopWired === "true") return;
     container.dataset.infiniteLoopWired = "true";
 
+    // Pre-append one batch immediately once initial slides render so user never hits the bottom wall
+    setTimeout(appendNextLoopBatch, 1100);
+
     container.addEventListener("scroll", () => {
         const distanceToBottom = container.scrollHeight - (container.scrollTop + container.clientHeight);
-        // Append next shuffled batch when within 1.5 screen heights of the bottom
-        if (distanceToBottom < window.innerHeight * 1.5) {
+        // Append next batch early (within 2.5 screen heights of bottom) so scroll never hits an end
+        if (distanceToBottom < window.innerHeight * 2.5) {
             appendNextLoopBatch();
         }
     }, { passive: true });
 }
 
-setInterval(wireInfiniteFeedLoop, 400);
+setInterval(wireInfiniteFeedLoop, 300);
