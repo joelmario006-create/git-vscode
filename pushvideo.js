@@ -1,62 +1,98 @@
 import { supabaseClient } from "./script.js";
 
-const TOP_WINNERS_COUNT = 3; // Only push the top 3 main videos to the front
+const QUALIFY_MIN_LIKES = 4;     // Must earn at least 4 likes...
+const TEST_VIEW_LIMIT = 50;      // ...and reach at least 50 views first
 
-async function rankAndPushMainVideos() {
+const QUALIFIER_ACCOUNT_IDS = new Set([
+    "b6c5cca0-5e64-410b-8a5b-2b6d9e0022aa",
+    "e845526b-24d9-46ad-9c90-27dc417c21f6",
+    "2433a631-c18a-4e54-ac17-d03c5cd86410",
+    "1051b1d8-d22f-4fc1-b285-0143b93439b5"
+]);
+
+function classifyVideo(views, likes, hasQualifierLike) {
+    // 1. STRICT 50-VIEW GATE: Anything under 50 views stays in Testing
+    if (views < TEST_VIEW_LIMIT) {
+        return "TESTING";
+    }
+
+    // 2. AT 50+ VIEWS -> QUALIFIED FOR MAIN PUSH:
+    if (likes >= QUALIFY_MIN_LIKES || hasQualifierLike) {
+        return "QUALIFIED";
+    }
+
+    // 3. AT 50+ VIEWS WITH < 4 LIKES (and no qualifier like) -> FLAGGED AS REMAINING
+    return "FLAGGED_REMAINING";
+}
+
+async function runQualificationPush() {
     const container = document.querySelector(".scroll-container");
-    if (!container || container.dataset.mainPushApplied === "true") return;
+    if (!container || container.dataset.qualifyPushApplied === "true") return;
 
     const slides = Array.from(container.querySelectorAll(".video-slide"));
     if (slides.length < 2) return;
 
-    container.dataset.mainPushApplied = "true";
+    container.dataset.qualifyPushApplied = "true";
 
-    // 1. Fetch videos + all likes to score real performance
     const [{ data: videos }, { data: likes }] = await Promise.all([
         supabaseClient.from("videos").select("id, video_url, views, created_at"),
-        supabaseClient.from("likes").select("video_id")
+        supabaseClient.from("likes").select("video_id, user_id")
     ]);
 
     if (!videos || videos.length === 0) return;
 
-    // Count likes per video_id
     const likeCounts = new Map();
+    const qualifierLikedVideos = new Set();
+
     (likes || []).forEach((row) => {
         likeCounts.set(row.video_id, (likeCounts.get(row.video_id) || 0) + 1);
+        if (QUALIFIER_ACCOUNT_IDS.has(row.user_id)) {
+            qualifierLikedVideos.add(row.video_id);
+        }
     });
 
-    // 2. Score every video: (Likes * 5) + (Views * 1) + Freshness Bonus
-    const now = Date.now();
-    const urlToScore = new Map();
+    const urlToTier = new Map();
+    const urlToRatio = new Map();
 
     videos.forEach((v) => {
-        const likesNum = likeCounts.get(v.id) || 0;
         const viewsNum = Number(v.views) || 0;
-        const ageHours = v.created_at ? (now - new Date(v.created_at).getTime()) / (1000 * 60 * 60) : 999;
+        const likesNum = likeCounts.get(v.id) || 0;
+        const hasQualifierLike = qualifierLikedVideos.has(v.id);
 
-        // New uploads (< 12h) get a fair test boost (+15); fades after 12h if engagement stays low
-        const freshnessBonus = ageHours <= 12 ? 15 : (ageHours <= 24 ? 6 : 0);
-        const totalScore = (likesNum * 5) + viewsNum + freshnessBonus;
+        const tier = classifyVideo(viewsNum, likesNum, hasQualifierLike);
+        const ratio = viewsNum > 0 ? likesNum / viewsNum : likesNum;
 
-        urlToScore.set(v.video_url, totalScore);
+        urlToTier.set(v.video_url, tier);
+        urlToRatio.set(v.video_url, ratio);
     });
 
-    // 3. Sort slides from highest score to lowest score
-    const scoredSlides = slides.map((slide) => {
+    const qualifiedSlides = [];
+    const testingSlides = [];
+    const flaggedRemainingSlides = [];
+
+    slides.forEach((slide) => {
         const vid = slide.querySelector("video");
         const url = vid?.getAttribute("src") || vid?.currentSrc || "";
-        return { slide, score: urlToScore.get(url) ?? 0 };
+        const tier = urlToTier.get(url) || "TESTING";
+
+        slide.dataset.pushTier = tier;
+
+        if (tier === "QUALIFIED") {
+            qualifiedSlides.push({ slide, ratio: urlToRatio.get(url) || 0 });
+        } else if (tier === "FLAGGED_REMAINING") {
+            flaggedRemainingSlides.push(slide);
+        } else {
+            testingSlides.push(slide);
+        }
     });
 
-    scoredSlides.sort((a, b) => b.score - a.score);
+    qualifiedSlides.sort((a, b) => b.ratio - a.ratio);
 
-    // 4. Separate the Top Main Winners from the rest of the posts
-    const mainWinners = scoredSlides.slice(0, TOP_WINNERS_COUNT).map((item) => item.slide);
-    const remainingPosts = scoredSlides.slice(TOP_WINNERS_COUNT).map((item) => item.slide);
-
-    // Shuffle the Top 3 winners slightly so visitors don't see the exact same order every refresh
-    const shuffledWinners = [...mainWinners].sort(() => Math.random() - 0.5);
-    const finalOrder = [...shuffledWinners, ...remainingPosts];
+    const finalOrder = [
+        ...qualifiedSlides.map((q) => q.slide),
+        ...testingSlides,
+        ...flaggedRemainingSlides
+    ];
 
     finalOrder.forEach((slide) => container.appendChild(slide));
     container.scrollTop = 0;
@@ -67,4 +103,4 @@ async function rankAndPushMainVideos() {
     }
 }
 
-setTimeout(rankAndPushMainVideos, 700);
+setTimeout(runQualificationPush, 700);
