@@ -8,13 +8,12 @@ function formatTime(sec) {
 function attachControlsToSlide(slide) {
     const card = slide.firstElementChild;
     const vid = slide.querySelector("video");
-    if (!card || !vid || card.querySelector(".retu-feed-controls-wrap")) return;
+    if (!card || !vid || card.querySelector(".retu-feed-pill-wrap")) return;
 
-    // 1. Prevent tapping the video frame itself from pausing playback
+    // 1. Prevent tapping the video frame from pausing playback (only the Pause icon pauses)
     if (!vid.dataset.pauseLocked) {
         vid.dataset.pauseLocked = "true";
         vid.addEventListener("pause", () => {
-            // If the user didn't explicitly tap the Pause icon AND the slide is visible, resume immediately
             if (vid.dataset.userPaused !== "true") {
                 const rect = slide.getBoundingClientRect();
                 if (rect.top < window.innerHeight * 0.7 && rect.bottom > window.innerHeight * 0.3) {
@@ -24,89 +23,129 @@ function attachControlsToSlide(slide) {
         });
     }
 
-    // 2. Build slim scrubber + [-4s | Pause/Play | +4s] bar directly above the username row
-    const wrap = document.createElement("div");
-    wrap.className = "retu-feed-controls-wrap";
-    wrap.style.cssText = [
+    // 2. Tap-to-reveal [« 4s | Pause/Play | 4s »] pill directly above the username
+    const pillWrap = document.createElement("div");
+    pillWrap.className = "retu-feed-pill-wrap";
+    pillWrap.style.cssText = [
         "position: absolute",
         "left: 14px",
-        "right: 68px",
-        "bottom: 108px",
+        "bottom: 106px",
         "display: flex",
-        "flex-direction: column",
-        "gap: 6px",
+        "align-items: center",
+        "gap: 10px",
+        "opacity: 0",
+        "pointer-events: none",
+        "transition: opacity 0.22s ease",
         "z-index: 9995",
-        "pointer-events: auto",
         "touch-action: manipulation"
     ].join(";");
 
-    wrap.innerHTML = `
-        <div style="display: flex; align-items: center; gap: 10px;">
-            <button type="button" class="retu-skip-back-btn" title="Back 4s" style="background: rgba(4, 16, 43, 0.78); border: 1px solid rgba(255, 255, 255, 0.22); color: #ffffff; border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 3px; cursor: pointer; touch-action: manipulation;">
-                <span>«</span><span>4s</span>
-            </button>
+    pillWrap.innerHTML = `
+        <button type="button" class="retu-skip-back-btn" title="Back 4s" style="background: rgba(4, 16, 43, 0.82); border: 1px solid rgba(255, 255, 255, 0.24); color: #ffffff; border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 3px; cursor: pointer; touch-action: manipulation;">
+            <span>«</span><span>4s</span>
+        </button>
 
-            <button type="button" class="retu-play-pause-btn" title="Pause / Play" style="width: 30px; height: 30px; border-radius: 50%; background: rgba(4, 16, 43, 0.85); border: 1px solid rgba(255, 255, 255, 0.28); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation;">
-                <svg class="retu-pause-icon" width="13" height="13" viewBox="0 0 24 24" fill="#ffffff" style="pointer-events: none;">
-                    <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-                    <rect x="14" y="4" width="4" height="16" rx="1"></rect>
-                </svg>
-                <svg class="retu-play-icon" width="13" height="13" viewBox="0 0 24 24" fill="#ffffff" style="display: none; pointer-events: none;">
-                    <polygon points="6,4 20,12 6,20"></polygon>
-                </svg>
-            </button>
+        <button type="button" class="retu-play-pause-btn" title="Pause / Play" style="width: 30px; height: 30px; border-radius: 50%; background: rgba(4, 16, 43, 0.88); border: 1px solid rgba(255, 255, 255, 0.3); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation;">
+            <svg class="retu-pause-icon" width="13" height="13" viewBox="0 0 24 24" fill="#ffffff" style="pointer-events: none;">
+                <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+            <svg class="retu-play-icon" width="13" height="13" viewBox="0 0 24 24" fill="#ffffff" style="display: none; pointer-events: none;">
+                <polygon points="6,4 20,12 6,20"></polygon>
+            </svg>
+        </button>
 
-            <button type="button" class="retu-skip-fwd-btn" title="Forward 4s" style="background: rgba(4, 16, 43, 0.78); border: 1px solid rgba(255, 255, 255, 0.22); color: #ffffff; border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 3px; cursor: pointer; touch-action: manipulation;">
-                <span>4s</span><span>»</span>
-            </button>
+        <button type="button" class="retu-skip-fwd-btn" title="Forward 4s" style="background: rgba(4, 16, 43, 0.82); border: 1px solid rgba(255, 255, 255, 0.24); color: #ffffff; border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 3px; cursor: pointer; touch-action: manipulation;">
+            <span>4s</span><span>»</span>
+        </button>
 
-            <span class="retu-time-readout" style="font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.85); text-shadow: 0 1px 4px rgba(0,0,0,0.9); margin-left: 2px;">0:00</span>
-        </div>
-
-        <input type="range" class="retu-feed-scrubber" min="0" max="100" step="0.1" value="0" style="width: 100%; height: 4px; accent-color: #ef4444; background: rgba(255, 255, 255, 0.3); border-radius: 999px; cursor: pointer; touch-action: pan-x;" />
+        <span class="retu-time-readout" style="font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.9); text-shadow: 0 1px 4px rgba(0,0,0,0.95);">0:00</span>
     `;
 
-    // Block touch/pointer events on controls from triggering video tap-to-unmute
+    // 3. Slim red scrubber placed cleanly BELOW the caption words at the very bottom
+    const scrubberWrap = document.createElement("div");
+    scrubberWrap.className = "retu-feed-scrubber-wrap";
+    scrubberWrap.style.cssText = [
+        "position: absolute",
+        "left: 14px",
+        "right: 14px",
+        "bottom: 10px",
+        "display: flex",
+        "align-items: center",
+        "z-index: 9995",
+        "pointer-events: auto",
+        "touch-action: pan-x"
+    ].join(";");
+
+    scrubberWrap.innerHTML = `
+        <input type="range" class="retu-feed-scrubber" min="0" max="100" step="0.1" value="0" style="width: 100%; height: 4px; accent-color: #ef4444; background: rgba(255, 255, 255, 0.28); border-radius: 999px; cursor: pointer; touch-action: pan-x;" />
+    `;
+
+    // Stop control taps from bubbling to video handlers
     ["touchstart", "touchend", "pointerdown", "pointerup", "click"].forEach((evt) => {
-        wrap.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
+        pillWrap.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
+        scrubberWrap.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
     });
 
-    const backBtn = wrap.querySelector(".retu-skip-back-btn");
-    const toggleBtn = wrap.querySelector(".retu-play-pause-btn");
-    const pauseIcon = wrap.querySelector(".retu-pause-icon");
-    const playIcon = wrap.querySelector(".retu-play-icon");
-    const fwdBtn = wrap.querySelector(".retu-skip-fwd-btn");
-    const timeEl = wrap.querySelector(".retu-time-readout");
-    const scrubber = wrap.querySelector(".retu-feed-scrubber");
+    const backBtn = pillWrap.querySelector(".retu-skip-back-btn");
+    const toggleBtn = pillWrap.querySelector(".retu-play-pause-btn");
+    const pauseIcon = pillWrap.querySelector(".retu-pause-icon");
+    const playIcon = pillWrap.querySelector(".retu-play-icon");
+    const fwdBtn = pillWrap.querySelector(".retu-skip-fwd-btn");
+    const timeEl = pillWrap.querySelector(".retu-time-readout");
+    const scrubber = scrubberWrap.querySelector(".retu-feed-scrubber");
 
+    let hideTimer = null;
     let isScrubbing = false;
+
+    function revealPillTemporarily() {
+        pillWrap.style.opacity = "1";
+        pillWrap.style.pointerEvents = "auto";
+        clearTimeout(hideTimer);
+        // Keep visible while paused, or auto-hide after 3 seconds while playing
+        if (!vid.paused) {
+            hideTimer = setTimeout(() => {
+                pillWrap.style.opacity = "0";
+                pillWrap.style.pointerEvents = "none";
+            }, 3000);
+        }
+    }
+
+    // Reveal the [« 4s | Pause | 4s »] pill when the user taps once on the video slide
+    card.addEventListener("pointerup", (e) => {
+        if (e.target.closest("button, a, input, .mobile-action-stack, .retu-feed-pill-wrap, .retu-feed-scrubber-wrap")) return;
+        revealPillTemporarily();
+    });
 
     function syncPlayPauseIcon() {
         if (vid.paused) {
             pauseIcon.style.display = "none";
             playIcon.style.display = "block";
+            clearTimeout(hideTimer);
+            pillWrap.style.opacity = "1";
+            pillWrap.style.pointerEvents = "auto";
         } else {
             pauseIcon.style.display = "block";
             playIcon.style.display = "none";
+            revealPillTemporarily();
         }
     }
 
-    // Skip back 4 seconds
     backBtn.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
         vid.currentTime = Math.max(0, (vid.currentTime || 0) - 4);
+        revealPillTemporarily();
     });
 
-    // Skip forward 4 seconds
     fwdBtn.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
         const dur = Number.isFinite(vid.duration) ? vid.duration : (vid.currentTime + 4);
         vid.currentTime = Math.min(dur, (vid.currentTime || 0) + 4);
+        revealPillTemporarily();
     });
 
-    // Toggle Pause / Play ONLY when tapping this center icon
     toggleBtn.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -120,7 +159,6 @@ function attachControlsToSlide(slide) {
         syncPlayPauseIcon();
     });
 
-    // Scrubber drag / seek
     scrubber.addEventListener("pointerdown", () => { isScrubbing = true; });
     scrubber.addEventListener("touchstart", () => { isScrubbing = true; }, { passive: true });
 
@@ -137,7 +175,6 @@ function attachControlsToSlide(slide) {
     scrubber.addEventListener("touchend", endScrub, { passive: true });
     scrubber.addEventListener("change", endScrub);
 
-    // Live progress updates as video plays
     vid.addEventListener("timeupdate", () => {
         if (!isScrubbing && Number.isFinite(vid.duration) && vid.duration > 0) {
             scrubber.value = String((vid.currentTime / vid.duration) * 100);
@@ -148,7 +185,8 @@ function attachControlsToSlide(slide) {
     vid.addEventListener("play", syncPlayPauseIcon);
     vid.addEventListener("pause", syncPlayPauseIcon);
 
-    card.appendChild(wrap);
+    card.appendChild(pillWrap);
+    card.appendChild(scrubberWrap);
 }
 
 setInterval(() => {
