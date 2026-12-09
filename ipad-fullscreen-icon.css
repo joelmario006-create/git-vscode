@@ -1,0 +1,42 @@
+/* Hide the Enter Full Screen icon by default on PC and phones */
+.ipad-fs-btn {
+    display: none;
+}
+
+/* Position Enter Full Screen icon on iPad cleanly ABOVE the Heart button */
+@media (min-width: 740px) and (max-width: 1366px) and (pointer: coarse) {
+    .ipad-fs-btn {
+        position: fixed !important;
+        right: 80px !important;
+        bottom: 245px !important;
+        width: 38px !important;
+        height: 38px !important;
+        background: rgba(255, 255, 255, 0.22) !important;
+        backdrop-filter: blur(6px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.35) !important;
+        border-radius: 10px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-decoration: none !important;
+        z-index: 10005 !important;
+    }
+}
+
+/* Position Exit Full Screen icon inside ipad-fullscreen.html cleanly ABOVE the Heart button */
+.exit-fullscreen-btn {
+    position: fixed !important;
+    right: 16px !important;
+    bottom: 245px !important;
+    width: 38px !important;
+    height: 38px !important;
+    background: rgba(255, 255, 255, 0.22) !important;
+    backdrop-filter: blur(6px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    border-radius: 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-decoration: none !important;
+    z-index: 10005 !important;
+}
