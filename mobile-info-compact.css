@@ -1,5 +1,12 @@
-/* Strictly target phones (< 700px) — scales ONLY profile circle, username & caption */
+/* Strictly target phones (< 700px) — scales & lifts ONLY creator info (never the background overlay) */
 @media (max-width: 699px) {
+    /* Lift ONLY the container that holds the creator's profile link & caption */
+    .video-slide div:has(> a[href*="user-page"]),
+    .video-slide div:has(> div > a[href*="user-page"]) {
+        bottom: 34px !important;
+        padding-bottom: 6px !important;
+    }
+
     /* Smaller profile colour circle */
     .video-slide a[href*="user-page"] > div,
     .video-slide a[href*="user-page"] > span:first-child,
