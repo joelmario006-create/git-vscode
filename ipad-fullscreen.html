@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Retu - Full Screen</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100dvh;
+            background: #000000;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        .scroll-container {
+            width: 100vw;
+            height: 100dvh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .scroll-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .video-slide {
+            position: relative;
+            width: 100vw;
+            height: 100dvh;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            background: #000000;
+        }
+
+        .video-slide > div:first-child {
+            position: relative;
+            width: 100vw;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        .video-slide video {
+            width: 100vw;
+            height: 100dvh;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Exit Full Screen button placed right above Heart & Save on the mid-right edge */
+        .exit-fullscreen-btn {
+            position: fixed;
+            right: 16px;
+            bottom: 185px;
+            width: 38px;
+            height: 38px;
+            background: rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10005;
+            text-decoration: none;
+        }
+
+        /* Hide ••• menu inside Full Screen so ONLY Like and Save remain */
+        .feed-more-dots-btn {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <a href="feed.html" class="exit-fullscreen-btn" title="Exit Full Screen">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3v3a2 2 0 0 1-2 2H3"></path>
+            <path d="M21 8h-3a2 2 0 0 1-2-2V3"></path>
+            <path d="M3 16h3a2 2 0 0 1 2 2v3"></path>
+            <path d="M16 21v-3a2 2 0 0 1 2-2h3"></path>
+        </svg>
+    </a>
+
+    <div class="scroll-container" id="fullScreenFeedContainer"></div>
+
+    <script type="module">
+        import { supabaseClient } from "./script.js";
+
+        async function loadFullScreenVideos() {
+            const container = document.getElementById("fullScreenFeedContainer");
+            const { data: videos } = await supabaseClient
+                .from("videos")
+                .select("id, video_url")
+                .order("created_at", { ascending: false });
+
+            if (!videos || videos.length === 0) return;
+
+            container.innerHTML = videos.map((v) => `
+                <div class="video-slide">
+                    <div>
+                        <video src="${v.video_url}" playsinline loop preload="metadata"></video>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        loadFullScreenVideos();
+    </script>
+
+    <!-- Reuse your existing Like, Save, Loop, and Player Controls cleanly -->
+    <script type="module" src="mobile-feed-actions.js"></script>
+    <script type="module" src="mobile-tap-fix.js"></script>
+    <script type="module" src="mobile-save.js"></script>
+    <script type="module" src="feed-loop.js"></script>
+    <script type="module" src="feed-player-controls.js"></script>
+</body>
+</html>

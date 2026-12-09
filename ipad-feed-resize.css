@@ -117,3 +117,26 @@
         margin: 0 !important;
     }
 }
+
+.ipad-fs-btn {
+    display: none;
+}
+
+@media (min-width: 740px) and (max-width: 1366px) and (pointer: coarse) {
+    .ipad-fs-btn {
+        position: fixed;
+        right: 80px;
+        bottom: 185px;
+        width: 38px;
+        height: 38px;
+        background: rgba(255, 255, 255, 0.22);
+        backdrop-filter: blur(6px);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        z-index: 10005;
+    }
+}
