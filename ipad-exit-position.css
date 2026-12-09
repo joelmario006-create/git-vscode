@@ -1,0 +1,19 @@
+/* Standalone positioning for the Exit Full Screen icon inside ipad-fullscreen.html */
+a.exit-fullscreen-btn {
+    position: fixed !important;
+    right: 0.22in !important;
+    bottom: 3.6in !important;
+    top: auto !important;
+    transform: none !important;
+    width: 0.44in !important;
+    height: 0.44in !important;
+    background: rgba(255, 255, 255, 0.22) !important;
+    backdrop-filter: blur(6px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    border-radius: 0.11in !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-decoration: none !important;
+    z-index: 99999 !important;
+}
