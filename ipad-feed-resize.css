@@ -23,7 +23,7 @@
         margin: 0 !important;
     }
 
-    /* Stretch the video card flush from left: 0 to the slim right navy rail, clear of Safari's top/bottom bars */
+    /* Stretch the video card flush from left: 0 to the slim 64px right navy rail */
     .video-slide > div:first-child,
     .video-card {
         position: relative !important;
@@ -46,32 +46,31 @@
         border-radius: 0 18px 18px 0 !important;
     }
 
-    /* Lift the username, Follow button, and caption/bio up so Safari's bottom edge never clips them */
-    .video-slide .video-info,
-    .video-slide .creator-info,
-    .video-slide [class*="bottom"],
-    .video-slide > div:first-child > div:not(.mobile-action-stack):not(.retu-feed-pill-wrap):not(.retu-feed-scrubber-wrap) {
-        bottom: 54px !important;
-        max-width: calc(100% - 82px) !important;
-        z-index: 20 !important;
-    }
-
-    /* Keep Heart, Save, and ••• tucked neatly inside the bottom-right corner of the video */
+    /* Keep Heart, Save, and ••• tucked inside the bottom-right corner of the video */
     .mobile-action-stack {
         right: 16px !important;
-        bottom: 62px !important;
+        bottom: 34px !important;
         z-index: 30 !important;
     }
 
-    /* Stack the 4 top-right navigation icons ([+ | Profile | Bell | ⋮]) vertically at the bottom-right navy rail */
+    /* Hide the phone/mini-tablet top dropdown arrow pill completely on iPad */
+    #retuTopDropdownWrap,
+    #retuTopDropToggle,
+    .retu-top-dropdown-wrap {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+    }
+
+    /* Stack the 4 main navigation icons ([+ | Profile | Bell | ⋮]) vertically at the bottom-right navy rail */
     header,
     nav,
     .top-bar,
-    .header-actions,
-    #retuTopDropdownWrap {
+    .header-actions {
         position: fixed !important;
         right: 10px !important;
-        bottom: 54px !important;
+        bottom: 30px !important;
         top: auto !important;
         left: auto !important;
         width: 44px !important;
@@ -87,7 +86,6 @@
         z-index: 10000 !important;
     }
 
-    /* Ensure inner button group inside header/nav also stacks vertically */
     header > div,
     nav > div,
     .header-actions > div {
