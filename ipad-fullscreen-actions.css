@@ -1,40 +1,40 @@
-/* Standalone larger sizing & positioning for Like and Save inside ipad-fullscreen.html */
-.mobile-action-stack {
-    position: fixed !important;
-    right: 0.22in !important;
-    bottom: 0.8in !important;
-    top: auto !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    gap: 0.28in !important;
-    z-index: 99998 !important;
-}
+/* Strictly iPad-only (740px+ width) — Android phones stay 100% untouched */
+@media (min-width: 740px) and (max-width: 1366px) and (pointer: coarse) {
+    .mobile-action-stack {
+        position: absolute !important;
+        right: 0.22in !important;
+        bottom: 0.8in !important;
+        top: auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 0.28in !important;
+        z-index: 30 !important;
+    }
 
-.mobile-action-stack .feed-like-btn,
-.mobile-action-stack .feed-save-btn {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 0.06in !important;
-    padding: 0.04in !important;
-    margin: 0 !important;
-}
+    .mobile-action-stack .feed-like-btn,
+    .mobile-action-stack .feed-save-btn {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0.06in !important;
+        padding: 0.04in !important;
+        margin: 0 !important;
+    }
 
-/* Larger, bold SVG icons (0.48in) for easy thumb tapping on iPad */
-.mobile-action-stack .feed-like-btn svg,
-.mobile-action-stack .feed-save-btn svg {
-    width: 0.48in !important;
-    height: 0.48in !important;
-    min-width: 0.48in !important;
-    min-height: 0.48in !important;
-}
+    .mobile-action-stack .feed-like-btn svg,
+    .mobile-action-stack .feed-save-btn svg {
+        width: 0.42in !important;
+        height: 0.42in !important;
+        min-width: 0.42in !important;
+        min-height: 0.42in !important;
+    }
 
-/* Larger count & Save label text */
-.mobile-action-stack .like-count,
-.mobile-action-stack .save-label {
-    font-size: 0.17in !important;
-    font-weight: 800 !important;
-    line-height: 1.15 !important;
+    .mobile-action-stack .like-count,
+    .mobile-action-stack .save-label {
+        font-size: 0.15in !important;
+        font-weight: 800 !important;
+        line-height: 1.15 !important;
+    }
 }
