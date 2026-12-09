@@ -1,55 +1,28 @@
-/* Compact, slim icon-only top dropdown panel (matches your clean mockup) */
-#retuTopDropdownWrap,
-.retu-top-dropdown-wrap {
-    width: auto !important;
-    max-width: fit-content !important;
-    padding: 6px 14px !important;
-    border-radius: 999px !important;
-    gap: 18px !important;
-}
-
-/* Make the dropdown panel container sleek and compact around the 4 icons */
+/* Starts 100% hidden on load — users ONLY see the small tab button */
+#retuTopDropdownWrap > div:last-child,
 #retuTopDropdownPanel,
-#retuTopDropdownMenu,
-.retu-top-dropdown-panel,
-#retuTopDropdownWrap > div:last-child {
+.retu-top-dropdown-panel {
+    display: none !important;
     width: auto !important;
-    min-width: unset !important;
     max-width: fit-content !important;
     padding: 7px 16px !important;
     border-radius: 999px !important;
-    display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 20px !important;
 }
 
-/* Hide verbose text labels ("Post", "Profile", "Notifications", "Sign out") so ONLY the 4 clean icons show */
-#retuTopDropdownWrap button span,
-#retuTopDropdownWrap a span,
-#retuTopDropdownPanel button span,
-#retuTopDropdownPanel a span {
-    display: none !important;
-}
-
-/* Compact uniform button sizing for all 4 icons */
-#retuTopDropdownWrap button,
-#retuTopDropdownWrap a,
-#retuTopDropdownPanel button,
-#retuTopDropdownPanel a {
-    width: 34px !important;
-    height: 34px !important;
-    min-width: 34px !important;
-    padding: 0 !important;
+/* Drops down ONLY when user clicks the tab */
+#retuTopDropdownWrap.is-open > div:last-child,
+#retuTopDropdownPanel.is-open,
+.retu-top-dropdown-panel.is-open {
     display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    font-size: 0 !important;
 }
 
-#retuTopDropdownWrap svg,
-#retuTopDropdownPanel svg {
-    width: 19px !important;
-    height: 19px !important;
+/* Rotates arrow up when open so user knows clicking it drops it back up */
+#retuTopDropdownWrap.is-open button:first-child svg,
+#retuTopDropToggle.is-open svg {
+    transform: rotate(180deg);
+    transition: transform 0.2s ease;
 }
