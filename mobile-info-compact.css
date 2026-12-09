@@ -1,20 +1,14 @@
-/* Strictly target phones (< 700px) so iPad & PC layouts stay untouched */
+/* Strictly target phones (< 700px) — scales ONLY profile circle, username & caption */
 @media (max-width: 699px) {
-    /* Lift bottom info block slightly clear of the Android bottom navigation bar */
-    .video-slide > div:first-child > div:not(.mobile-action-stack):not(.retu-feed-pill-wrap):not(.retu-feed-scrubber-wrap) {
-        bottom: 42px !important;
-        max-width: calc(100vw - 84px) !important;
-    }
-
     /* Smaller profile colour circle */
     .video-slide a[href*="user-page"] > div,
     .video-slide a[href*="user-page"] > span:first-child,
     .video-slide [class*="avatar"],
     .video-slide [class*="profile-circle"] {
-        width: 30px !important;
-        height: 30px !important;
-        min-width: 30px !important;
-        min-height: 30px !important;
+        width: 28px !important;
+        height: 28px !important;
+        min-width: 28px !important;
+        min-height: 28px !important;
     }
 
     /* Smaller creator username */
@@ -33,8 +27,8 @@
     .video-slide p,
     .video-slide [class*="caption"],
     .video-slide [class*="desc"] {
-        font-size: 11.5px !important;
-        line-height: 1.3 !important;
-        margin-top: 3px !important;
+        font-size: 11px !important;
+        line-height: 1.28 !important;
+        max-width: calc(100vw - 84px) !important;
     }
 }
