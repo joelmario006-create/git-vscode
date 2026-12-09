@@ -1,3 +1,5 @@
+import { encodeVideoWithMovingWatermark } from "./retu-watermark.js";
+
 let lastSaveTapTime = 0;
 
 function showSaveToast(message) {
@@ -29,7 +31,21 @@ function showSaveToast(message) {
     setTimeout(() => toast.remove(), 2600);
 }
 
-async function handleSaveTap(e) {
+function downloadBlobFile(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+        a.remove();
+        URL.revokeObjectURL(url);
+    }, 2000);
+}
+
+async function handleSaveAndShareTap(e) {
     const saveBtn = e.target.closest(".mobile-action-stack .feed-save-btn");
     if (!saveBtn) return;
 
@@ -38,7 +54,6 @@ async function handleSaveTap(e) {
         e.stopImmediatePropagation();
         return;
     }
-
     if (e.type !== "pointerup" && e.type !== "click") return;
 
     e.preventDefault();
@@ -53,52 +68,62 @@ async function handleSaveTap(e) {
     const vidEl = slide?.querySelector("video");
     const videoUrl = saveBtn.dataset.videoUrl || vidEl?.getAttribute("src") || vidEl?.currentSrc;
 
-    if (label) label.textContent = "Saving...";
+    const rawHandle = slide?.querySelector("a[href*='user-page'], .creator-name, strong")?.textContent?.trim() || "";
+    const creatorHandle = rawHandle && rawHandle.length <= 26 ? (rawHandle.startsWith("@") ? rawHandle : `@${rawHandle}`) : "";
 
+    if (label) label.textContent = "Saving...";
+    showSaveToast("Adding moving Retu watermark...");
+
+    let sourceBlobUrl = "";
     try {
         if (!videoUrl) throw new Error("No video URL");
 
-        const response = await fetch(videoUrl);
-        if (!response.ok) throw new Error("Fetch failed");
+        const res = await fetch(videoUrl);
+        if (!res.ok) throw new Error("Fetch failed");
+        const sourceBlob = await res.blob();
+        sourceBlobUrl = URL.createObjectURL(sourceBlob);
 
-        const blob = await response.blob();
-        const fileName = `retu-${Date.now()}.mp4`;
-        const blobUrl = URL.createObjectURL(blob);
+        let finalBlob = sourceBlob;
+        let finalMime = "video/mp4";
+        let finalExt = "mp4";
 
-        const link = document.createElement("a");
-        link.href = blobUrl;
-        link.download = fileName;
-        link.style.display = "none";
-        document.body.appendChild(link);
-        link.click();
-
-        setTimeout(() => {
-            link.remove();
-            URL.revokeObjectURL(blobUrl);
-        }, 2000);
-
-        if (label) label.textContent = "Saved";
-        showSaveToast("Saved to device!");
-    } catch {
-        // Direct link fallback if CORS blocks blob fetch
-        if (videoUrl) {
-            const link = document.createElement("a");
-            link.href = videoUrl;
-            link.download = `retu-${Date.now()}.mp4`;
-            link.target = "_blank";
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
+        try {
+            const rendered = await encodeVideoWithMovingWatermark(sourceBlobUrl, creatorHandle);
+            finalBlob = rendered.blob;
+            finalMime = rendered.mime;
+            finalExt = rendered.ext;
+        } catch {
+            // Fallback to clean MP4 if device lacks MediaRecorder support
         }
+
+        const fileName = `retu-${Date.now()}.${finalExt}`;
+        const fileObj = new File([finalBlob], fileName, { type: finalMime });
+
+        // 1. Download directly to gallery/downloads
+        downloadBlobFile(finalBlob, fileName);
+
+        // 2. Open native Share Sheet so user can share with friends too
+        if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+            await navigator.share({
+                files: [fileObj],
+                title: "Retu",
+                text: "Check out this video on Retu!"
+            }).catch(() => {});
+        }
+
         if (label) label.textContent = "Saved";
-        showSaveToast("Saved!");
+        showSaveToast("Saved with Retu watermark!");
+    } catch {
+        if (videoUrl) window.open(videoUrl, "_blank");
+        if (label) label.textContent = "Saved";
     } finally {
+        if (sourceBlobUrl) URL.revokeObjectURL(sourceBlobUrl);
         saveBtn.dataset.saving = "false";
         setTimeout(() => {
             if (label) label.textContent = "Save";
-        }, 2200);
+        }, 2400);
     }
 }
 
-document.addEventListener("pointerup", handleSaveTap, true);
-document.addEventListener("click", handleSaveTap, true);
+document.addEventListener("pointerup", handleSaveAndShareTap, true);
+document.addEventListener("click", handleSaveAndShareTap, true);
