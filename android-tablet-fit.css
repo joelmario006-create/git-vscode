@@ -1,40 +1,37 @@
-/* Target Android portrait tablets across all DPI/zoom widths (600px–1024px) */
-@media (min-width: 600px) and (max-width: 1024px) and (orientation: portrait) and (pointer: coarse) {
-    html,
-    body,
-    .scroll-container {
-        width: 100vw !important;
-        max-width: 100vw !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        overflow-x: hidden !important;
-    }
+/* Target ALL Android touch devices (all tablet widths & Desktop-site zoom modes) while leaving iPad/iOS untouched */
+@supports not (-webkit-touch-callout: none) {
+    @media (pointer: coarse) {
+        /* Hide the top-right (+) button/link anywhere on the page */
+        header,
+        nav,
+        .top-bar,
+        .header-actions,
+        a[href*="post.html"],
+        a[href*="post"],
+        [class*="post-btn"],
+        [id*="postBtn"],
+        [id*="createBtn"],
+        [title*="Post" i]:not(#retuDropPostBtn),
+        [aria-label*="Post" i]:not(#retuDropPostBtn) {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
 
-    /* Hide any old top bar, rail, or standalone top-right (+) post button */
-    header,
-    nav,
-    .top-bar,
-    .header-actions,
-    body > a[href*="post"],
-    body > button:not(#retuTopDropToggle):not([id^="retu"]) {
-        display: none !important;
-        visibility: hidden !important;
-        opacity: 0 !important;
-        pointer-events: none !important;
-    }
-
-    /* Stretch the short feed video edge-to-edge full screen so nothing peeks behind it */
-    .video-slide,
-    .video-slide > div:first-child,
-    .video-card,
-    .video-slide video {
-        width: 100vw !important;
-        max-width: 100vw !important;
-        min-width: 100vw !important;
-        height: 100dvh !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        border-radius: 0 !important;
-        object-fit: cover !important;
+        /* Ensure the short feed video stretches 100% edge-to-edge on Android tablets too */
+        .video-slide,
+        .video-slide > div:first-child,
+        .video-card,
+        .video-slide video {
+            width: 100vw !important;
+            max-width: 100vw !important;
+            min-width: 100vw !important;
+            height: 100dvh !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border-radius: 0 !important;
+            object-fit: cover !important;
+        }
     }
 }
