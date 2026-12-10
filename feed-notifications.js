@@ -127,8 +127,8 @@ async function handleNotifTap(e) {
 
     const tray = document.getElementById("retuTopDropdownTray");
     if (tray) {
-        tray.style.borderRadius = isOpening ? "20px" : "999px";
-        tray.style.width = isOpening ? "min(88vw, 320px)" : "auto";
+        tray.style.setProperty("border-radius", isOpening ? "12px" : "999px", "important");
+        tray.style.setProperty("width", isOpening ? "260px" : "auto", "important");
     }
 
     if (isOpening) {
