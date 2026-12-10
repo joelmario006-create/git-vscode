@@ -48,15 +48,16 @@ function renderUnreadBadges(unreadCount) {
     const toggleBtn = document.getElementById("retuTopDropToggle");
     const bellBtn = document.getElementById("retuDropNotifBtn");
 
-    // 1. Small red dot on the top arrow dropdown tab
+    // 1. Glowing red dot on the top arrow dropdown tab (uses <b> so CSS button span { display:none } never hides it)
     if (toggleBtn) {
         toggleBtn.style.position = "relative";
+        toggleBtn.style.overflow = "visible";
         let tabDot = document.getElementById("retuTabUnreadDot");
         if (unreadCount > 0) {
             if (!tabDot) {
-                tabDot = document.createElement("span");
+                tabDot = document.createElement("b");
                 tabDot.id = "retuTabUnreadDot";
-                tabDot.style.cssText = "position:absolute;top:2px;right:6px;width:8px;height:8px;border-radius:50%;background:#ef4444;border:1.5px solid #0b1938;pointer-events:none;";
+                tabDot.style.cssText = "position:absolute;top:-2px;right:2px;width:9px;height:9px;border-radius:50%;background:#ef4444;border:1.5px solid #0b1938;box-shadow:0 0 8px #ef4444;pointer-events:none;z-index:20;";
                 toggleBtn.appendChild(tabDot);
             }
         } else if (tabDot) {
@@ -64,15 +65,16 @@ function renderUnreadBadges(unreadCount) {
         }
     }
 
-    // 2. Red circle with number directly on the Notifications Bell icon
+    // 2. Red circle with number directly on the Notifications Bell icon (uses <b> so it stays 100% visible)
     if (bellBtn) {
         bellBtn.style.position = "relative";
+        bellBtn.style.overflow = "visible";
         let bellBadge = document.getElementById("retuBellUnreadBadge");
         if (unreadCount > 0) {
             if (!bellBadge) {
-                bellBadge = document.createElement("span");
+                bellBadge = document.createElement("b");
                 bellBadge.id = "retuBellUnreadBadge";
-                bellBadge.style.cssText = "position:absolute;top:-2px;right:-2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#ef4444;color:#ffffff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;border:1.5px solid #04102b;pointer-events:none;line-height:1;";
+                bellBadge.style.cssText = "position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#ef4444;color:#ffffff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;border:1.5px solid #04102b;pointer-events:none;line-height:1;z-index:20;";
                 bellBtn.appendChild(bellBadge);
             }
             bellBadge.textContent = unreadCount > 9 ? "9+" : String(unreadCount);
@@ -195,6 +197,12 @@ async function handleNotifTap(e) {
 document.addEventListener("pointerup", handleNotifTap, true);
 document.addEventListener("click", handleNotifTap, true);
 
-// Check for new likes & follows on load and every 25 seconds
-setTimeout(checkUnreadNotifications, 1200);
-setInterval(checkUnreadNotifications, 25000);
+// Check immediately on load, every 5 seconds, and instantly via Supabase Realtime
+setTimeout(checkUnreadNotifications, 800);
+setInterval(checkUnreadNotifications, 5000);
+
+supabaseClient
+    .channel("retu-live-notif-badges")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "likes" }, () => checkUnreadNotifications())
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "follows" }, () => checkUnreadNotifications())
+    .subscribe();
