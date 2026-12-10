@@ -1,0 +1,38 @@
+/* Strictly target Android portrait tablets (700px–950px) so phone & iPad stay untouched */
+@media (min-width: 700px) and (max-width: 950px) and (orientation: portrait) {
+    html,
+    body,
+    .scroll-container {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow-x: hidden !important;
+    }
+
+    /* Hide the old top-right header bar (+) icon completely */
+    header,
+    nav,
+    .top-bar,
+    .header-actions {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+    }
+
+    /* Stretch the short feed video edge-to-edge full screen */
+    .video-slide,
+    .video-slide > div:first-child,
+    .video-card,
+    .video-slide video {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        min-width: 100vw !important;
+        height: 100dvh !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+        object-fit: cover !important;
+    }
+}
