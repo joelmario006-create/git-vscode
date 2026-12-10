@@ -5,7 +5,8 @@ function hideMiddleActionButton() {
             el.classList.contains("feed-save-btn") ||
             ((text === "Save" || text === "Saved" || text === "Share") && el.querySelector("svg"))
         ) {
-            el.style.setProperty("display", "none", "important");
+            el.style.setProperty("visibility", "hidden", "important");
+            el.style.setProperty("pointer-events", "none", "important");
         }
     });
 }
