@@ -1,0 +1,38 @@
+/* Strictly target iPad / iPadOS touch devices */
+@supports (-webkit-touch-callout: none) {
+    @media (min-width: 740px) and (max-width: 1366px) {
+        /* 1. Hide old bottom-right / header (+) post icon so top dropdown tab is used */
+        header,
+        nav,
+        .top-bar,
+        .header-actions,
+        a[href*="post.html"],
+        a[href*="post"],
+        [class*="post-btn"],
+        [id*="postBtn"],
+        [id*="createBtn"],
+        [title*="Post" i]:not(#retuDropPostBtn),
+        [aria-label*="Post" i]:not(#retuDropPostBtn) {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        /* 2. Lift the Full Screen icon cleanly ABOVE the Heart (3) so nothing overlaps */
+        a.ipad-fs-btn,
+        .ipad-fs-btn {
+            position: fixed !important;
+            right: 84px !important;
+            bottom: 295px !important;
+            top: auto !important;
+            z-index: 10008 !important;
+        }
+
+        /* 3. Hide Save button cleanly while keeping Heart (3) in its exact position */
+        .feed-save-btn {
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+    }
+}
