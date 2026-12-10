@@ -30,12 +30,12 @@
         overflow: hidden !important;
     }
 
-    /* Pulls video completely up & stretches vertically edge-to-edge */
+   /* Pulls video completely up right to the bottom edge of the v tab */
     .video-slide video {
         width: 100vw !important;
         max-width: 100vw !important;
-        height: calc(100dvh + 16px) !important;
-        margin-top: -16px !important;
+        height: calc(100dvh + 26px) !important;
+        margin-top: -26px !important;
         object-fit: cover !important;
         border-radius: 0 !important;
     }
