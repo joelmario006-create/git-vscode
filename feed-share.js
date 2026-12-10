@@ -40,34 +40,37 @@ function showShareToast(msg) {
 }
 
 function convertSaveButtonsToShare() {
-    document.querySelectorAll(".feed-save-btn, button").forEach((btn) => {
-        if (btn.dataset.retuShareReady === "true") return;
+    const candidates = document.querySelectorAll(".feed-save-btn, .mobile-action-stack > div, .mobile-action-stack > button, button");
 
-        const text = (btn.textContent || "").trim();
-        const isSaveBtn = btn.classList.contains("feed-save-btn") || text === "Save" || text === "Saved";
-        if (!isSaveBtn) return;
+    candidates.forEach((el) => {
+        if (el.dataset.retuShareReady === "true") return;
 
-        btn.dataset.retuShareReady = "true";
-        btn.title = "Share";
-        btn.setAttribute("aria-label", "Share video");
+        const text = (el.textContent || "").trim();
+        const isSaveContainer =
+            el.classList.contains("feed-save-btn") ||
+            ((text === "Save" || text === "Saved") && el.querySelector("svg"));
 
-        // Replace icon & "Save" label with crisp Share icon & "Share" label
-        const labelSpan = btn.querySelector(".save-label, span");
-        const svgEl = btn.querySelector("svg");
+        if (!isSaveContainer) return;
 
-        if (svgEl && labelSpan) {
-            svgEl.outerHTML = SHARE_ICON_SVG;
-            labelSpan.textContent = "Share";
-        } else {
-            btn.innerHTML = `${SHARE_ICON_SVG}<span class="save-label" style="font-size:11px;font-weight:700;color:#ffffff;text-shadow:0 1px 4px rgba(0,0,0,0.9);">Share</span>`;
-        }
+        // Clone node to wipe out all old Save download event listeners completely
+        const cleanShareEl = el.cloneNode(false);
+        cleanShareEl.dataset.retuShareReady = "true";
+        cleanShareEl.title = "Share";
+        cleanShareEl.setAttribute("aria-label", "Share video");
+        cleanShareEl.style.cursor = "pointer";
+        cleanShareEl.style.display = "flex";
+        cleanShareEl.style.flexDirection = "column";
+        cleanShareEl.style.alignItems = "center";
+        cleanShareEl.style.gap = "4px";
+        cleanShareEl.innerHTML = `${SHARE_ICON_SVG}<span class="save-label" style="font-size:11px;font-weight:700;color:#ffffff;text-shadow:0 1px 4px rgba(0,0,0,0.9);pointer-events:none;">Share</span>`;
 
-        // Intercept click/tap in capture phase so old Save download logic never fires
-        const handleShareTap = async (e) => {
+        el.replaceWith(cleanShareEl);
+
+        cleanShareEl.addEventListener("click", async (e) => {
             e.preventDefault();
-            e.stopImmediatePropagation();
+            e.stopPropagation();
 
-            const slide = btn.closest(".video-slide");
+            const slide = cleanShareEl.closest(".video-slide");
             const vid = slide?.querySelector("video");
             const videoId = vid?.dataset.videoId || "";
             const creator = slide?.querySelector("a[href*='user-page']")?.textContent?.trim() || "Retu Creator";
@@ -85,23 +88,18 @@ function convertSaveButtonsToShare() {
                     });
                     return;
                 } catch {
-                    // User cancelled share sheet — do nothing
                     return;
                 }
             }
 
-            // Desktop / fallback: copy clean link to clipboard
             try {
                 await navigator.clipboard.writeText(finalUrl);
-                showShareToast("Link copied to share!");
+                showShareToast("Link copied to send to friends!");
             } catch {
                 showShareToast("Copy link: " + finalUrl);
             }
-        };
-
-        btn.addEventListener("pointerup", handleShareTap, true);
-        btn.addEventListener("click", handleShareTap, true);
+        });
     });
 }
 
-setInterval(convertSaveButtonsToShare, 300);
+setInterval(convertSaveButtonsToShare, 250);
