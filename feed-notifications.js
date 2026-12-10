@@ -13,12 +13,9 @@ function timeAgo(iso) {
     return `${Math.floor(hr / 24)}d ago`;
 }
 
-async function loadNotificationsPipeline(userId, listEl) {
-    listEl.innerHTML = `<div style="color:#94a3b8;font-size:11px;padding:8px;text-align:center;">Loading activity...</div>`;
+async function fetchRecentActivity(userId) {
     const events = [];
-
     try {
-        // 1. Recent likes on user's videos
         const { data: vids } = await supabaseClient.from("videos").select("id").eq("user_id", userId);
         const vidIds = (vids || []).map((v) => v.id);
         if (vidIds.length > 0) {
@@ -28,24 +25,78 @@ async function loadNotificationsPipeline(userId, listEl) {
                 .in("video_id", vidIds)
                 .neq("user_id", userId)
                 .order("created_at", { ascending: false })
-                .limit(10);
+                .limit(15);
             (likes || []).forEach((l) => events.push({ actorId: l.user_id, action: "liked your video", at: l.created_at }));
         }
 
-        // 2. Recent followers
         const { data: follows } = await supabaseClient
             .from("follows")
             .select("follower_id, created_at")
             .eq("following_id", userId)
             .order("created_at", { ascending: false })
-            .limit(10);
+            .limit(15);
         (follows || []).forEach((f) => events.push({ actorId: f.follower_id, action: "followed you", at: f.created_at }));
     } catch (err) {
         console.error("Notifications fetch error:", err);
     }
 
     events.sort((a, b) => new Date(b.at || 0) - new Date(a.at || 0));
-    const recent = events.slice(0, 12);
+    return events.slice(0, 15);
+}
+
+function renderUnreadBadges(unreadCount) {
+    const toggleBtn = document.getElementById("retuTopDropToggle");
+    const bellBtn = document.getElementById("retuDropNotifBtn");
+
+    // 1. Small red dot on the top arrow dropdown tab
+    if (toggleBtn) {
+        toggleBtn.style.position = "relative";
+        let tabDot = document.getElementById("retuTabUnreadDot");
+        if (unreadCount > 0) {
+            if (!tabDot) {
+                tabDot = document.createElement("span");
+                tabDot.id = "retuTabUnreadDot";
+                tabDot.style.cssText = "position:absolute;top:2px;right:6px;width:8px;height:8px;border-radius:50%;background:#ef4444;border:1.5px solid #0b1938;pointer-events:none;";
+                toggleBtn.appendChild(tabDot);
+            }
+        } else if (tabDot) {
+            tabDot.remove();
+        }
+    }
+
+    // 2. Red circle with number directly on the Notifications Bell icon
+    if (bellBtn) {
+        bellBtn.style.position = "relative";
+        let bellBadge = document.getElementById("retuBellUnreadBadge");
+        if (unreadCount > 0) {
+            if (!bellBadge) {
+                bellBadge = document.createElement("span");
+                bellBadge.id = "retuBellUnreadBadge";
+                bellBadge.style.cssText = "position:absolute;top:-2px;right:-2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#ef4444;color:#ffffff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;border:1.5px solid #04102b;pointer-events:none;line-height:1;";
+                bellBtn.appendChild(bellBadge);
+            }
+            bellBadge.textContent = unreadCount > 9 ? "9+" : String(unreadCount);
+        } else if (bellBadge) {
+            bellBadge.remove();
+        }
+    }
+}
+
+async function checkUnreadNotifications() {
+    const { data } = await supabaseClient.auth.getSession();
+    const user = data?.session?.user;
+    if (!user) return;
+
+    const seenKey = `retu_notif_seen_${user.id}`;
+    const lastSeen = Number(localStorage.getItem(seenKey) || 0);
+    const events = await fetchRecentActivity(user.id);
+    const unread = events.filter((ev) => ev.at && new Date(ev.at).getTime() > lastSeen);
+    renderUnreadBadges(unread.length);
+}
+
+async function loadNotificationsPipeline(userId, listEl) {
+    listEl.innerHTML = `<div style="color:#94a3b8;font-size:11px;padding:8px;text-align:center;">Loading activity...</div>`;
+    const recent = await fetchRecentActivity(userId);
 
     if (recent.length === 0) {
         listEl.innerHTML = `<div style="color:#94a3b8;font-size:11px;padding:8px;text-align:center;">No recent likes or follows yet</div>`;
@@ -86,7 +137,7 @@ function ensureNotifBoxExists() {
         box.style.cssText = "display:none;flex-direction:column;width:100%;padding-top:6px;border-top:1px solid rgba(255,255,255,0.14);";
         box.innerHTML = `
             <div style="font-size:10px;font-weight:700;color:#94a3b8;padding:0 2px 4px;letter-spacing:0.4px;">RECENT ACTIVITY</div>
-            <div id="retuNotifList" style="max-height:110px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;"></div>
+            <div id="retuNotifList" ontouchmove="event.stopPropagation()" style="max-height:110px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;"></div>
         `;
         slot.appendChild(box);
     }
@@ -132,6 +183,10 @@ async function handleNotifTap(e) {
     }
 
     if (isOpening) {
+        // Mark notifications as read and clear both red badges
+        localStorage.setItem(`retu_notif_seen_${user.id}`, String(Date.now()));
+        renderUnreadBadges(0);
+
         const listEl = box.querySelector("#retuNotifList");
         if (listEl) await loadNotificationsPipeline(user.id, listEl);
     }
@@ -139,3 +194,7 @@ async function handleNotifTap(e) {
 
 document.addEventListener("pointerup", handleNotifTap, true);
 document.addEventListener("click", handleNotifTap, true);
+
+// Check for new likes & follows on load and every 25 seconds
+setTimeout(checkUnreadNotifications, 1200);
+setInterval(checkUnreadNotifications, 25000);
