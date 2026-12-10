@@ -1,0 +1,50 @@
+/* Standalone pure-CSS vertical 4-icon sidebar rail for iPad / iPadOS */
+@supports (-webkit-touch-callout: none) {
+    @media (min-width: 740px) and (max-width: 1366px) {
+        /* Anchor the 4-icon menu vertically in the bottom-right navy margin */
+        #retuTopDropdownWrap {
+            position: fixed !important;
+            right: 12px !important;
+            left: auto !important;
+            bottom: 24px !important;
+            top: auto !important;
+            transform: none !important;
+            width: auto !important;
+            z-index: 10020 !important;
+        }
+
+        /* Hide the top chevron toggle arrow on iPad so the 4 icons stay visible */
+        #retuTopDropToggle {
+            display: none !important;
+        }
+
+        /* Force the tray open and arrange its 4 buttons vertically */
+        #retuTopDropdownTray {
+            display: flex !important;
+            flex-direction: column !important;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            gap: 14px !important;
+        }
+
+        #retuTopDropdownTray > div:first-child {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 14px !important;
+        }
+
+        /* Style each icon as a crisp circle matching your second screenshot */
+        #retuTopDropdownTray > div:first-child button {
+            width: 42px !important;
+            height: 42px !important;
+            border-radius: 50% !important;
+            background: rgba(255, 255, 255, 0.08) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
+        }
+    }
+}
