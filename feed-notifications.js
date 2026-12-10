@@ -86,7 +86,7 @@ function ensureNotifBoxExists() {
         box.style.cssText = "display:none;flex-direction:column;width:100%;padding-top:6px;border-top:1px solid rgba(255,255,255,0.14);";
         box.innerHTML = `
             <div style="font-size:10px;font-weight:700;color:#94a3b8;padding:0 2px 4px;letter-spacing:0.4px;">RECENT ACTIVITY</div>
-            <div id="retuNotifList" style="max-height:135px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;"></div>
+            <div id="retuNotifList" style="max-height:110px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;"></div>
         `;
         slot.appendChild(box);
     }
