@@ -1,5 +1,5 @@
-/* Strictly target Android portrait tablets (700px–950px) so phone & iPad stay untouched */
-@media (min-width: 700px) and (max-width: 950px) and (orientation: portrait) {
+/* Target Android portrait tablets across all DPI/zoom widths (600px–1024px) */
+@media (min-width: 600px) and (max-width: 1024px) and (orientation: portrait) and (pointer: coarse) {
     html,
     body,
     .scroll-container {
@@ -10,18 +10,20 @@
         overflow-x: hidden !important;
     }
 
-    /* Hide the old top-right header bar (+) icon completely */
+    /* Hide any old top bar, rail, or standalone top-right (+) post button */
     header,
     nav,
     .top-bar,
-    .header-actions {
+    .header-actions,
+    body > a[href*="post"],
+    body > button:not(#retuTopDropToggle):not([id^="retu"]) {
         display: none !important;
         visibility: hidden !important;
         opacity: 0 !important;
         pointer-events: none !important;
     }
 
-    /* Stretch the short feed video edge-to-edge full screen */
+    /* Stretch the short feed video edge-to-edge full screen so nothing peeks behind it */
     .video-slide,
     .video-slide > div:first-child,
     .video-card,
