@@ -1,28 +1,54 @@
-/* Starts 100% hidden on load — users ONLY see the small tab button */
-#retuTopDropdownWrap > div:last-child,
-#retuTopDropdownPanel,
-.retu-top-dropdown-panel {
-    display: none !important;
+/* Compact icon-only dropdown tray — hidden until JS sets display: flex */
+#retuTopDropdownWrap {
     width: auto !important;
     max-width: fit-content !important;
-    padding: 7px 16px !important;
+}
+
+#retuTopDropdownTray {
+    width: auto !important;
+    min-width: unset !important;
+    max-width: fit-content !important;
+    padding: 7px 14px !important;
     border-radius: 999px !important;
-    flex-direction: row !important;
+    gap: 8px !important;
+    pointer-events: auto !important;
+    z-index: 10010 !important;
+}
+
+/* Hide text labels ("Post", "Profile", "Notifications", "Sign Out") so ONLY the 4 icons show */
+#retuTopDropdownTray > div:first-child button span {
+    display: none !important;
+}
+
+/* Compact uniform icon buttons inside the slim pill */
+#retuTopDropdownTray > div:first-child {
+    gap: 14px !important;
+    width: auto !important;
+}
+
+#retuTopDropdownTray > div:first-child button {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    border: none !important;
+    display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 20px !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
 }
 
-/* Drops down ONLY when user clicks the tab */
-#retuTopDropdownWrap.is-open > div:last-child,
-#retuTopDropdownPanel.is-open,
-.retu-top-dropdown-panel.is-open {
-    display: flex !important;
+#retuTopDropdownTray > div:first-child button svg {
+    width: 20px !important;
+    height: 20px !important;
+    pointer-events: none !important;
 }
 
-/* Rotates arrow up when open so user knows clicking it drops it back up */
-#retuTopDropdownWrap.is-open button:first-child svg,
-#retuTopDropToggle.is-open svg {
-    transform: rotate(180deg);
-    transition: transform 0.2s ease;
+/* Keep the 2-option Profile submenu ("Go to page" / "Edit profile") clean when Profile is tapped */
+#retuProfileSubMenu {
+    white-space: nowrap !important;
+    pointer-events: auto !important;
 }
