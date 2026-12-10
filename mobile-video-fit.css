@@ -30,13 +30,13 @@
         overflow: hidden !important;
     }
 
-   /* Pulls video completely up right to the bottom edge of the v tab */
+   /* Zooms slightly (1.12x) to eliminate baked-in top/bottom bars right up to the v tab */
     .video-slide video {
         width: 100vw !important;
         max-width: 100vw !important;
-        height: calc(100dvh + 26px) !important;
-        margin-top: -26px !important;
+        height: 100dvh !important;
         object-fit: cover !important;
+        transform: scale(1.12) !important;
         border-radius: 0 !important;
     }
 
