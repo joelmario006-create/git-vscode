@@ -138,6 +138,8 @@ async function initAboveVideoDropdown() {
             <button type="button" id="retuGoToPageBtn" style="${subBtnStyle}">Go to page</button>
             <button type="button" id="retuEditProfileBtn" style="${subBtnStyle}">Edit profile</button>
         </div>
+
+        <div id="retuNotifSlot" style="width: 100%;"></div>
     `;
 
     let isOpen = false;
@@ -152,7 +154,10 @@ async function initAboveVideoDropdown() {
         if (!isOpen) {
             profileSubOpen = false;
             profileSubMenu.style.display = "none";
+            const notifBox = document.getElementById("retuNotifBox");
+            if (notifBox) notifBox.style.display = "none";
             tray.style.borderRadius = "999px";
+            tray.style.width = "auto";
         }
         if (chevron) chevron.style.transform = isOpen ? "rotate(180deg)" : "rotate(0deg)";
     }
@@ -190,9 +195,12 @@ async function initAboveVideoDropdown() {
             startGoogleSignIn();
             return;
         }
+        const notifBox = document.getElementById("retuNotifBox");
+        if (notifBox) notifBox.style.display = "none";
         profileSubOpen = !profileSubOpen;
         profileSubMenu.style.display = profileSubOpen ? "flex" : "none";
         tray.style.borderRadius = profileSubOpen ? "20px" : "999px";
+        tray.style.width = "auto";
     });
 
     tray.querySelector("#retuGoToPageBtn").addEventListener("click", async () => {
@@ -203,29 +211,6 @@ async function initAboveVideoDropdown() {
     tray.querySelector("#retuEditProfileBtn").addEventListener("click", () => {
         window.location.href = "profile.html";
     });
-
-    // 3. Notifications -> opens notifications modal or notifications.html directly
-tray.querySelector("#retuDropNotifBtn").addEventListener("click", async (e) => {
-    e.stopPropagation();
-    const { data: { session: s } } = await supabaseClient.auth.getSession();
-    if (!s?.user) {
-        alert("Please sign in with Google first to view your notifications.");
-        startGoogleSignIn();
-        return;
-    }
-    setOpenState(false);
-
-    if (typeof window.openRetuNotifications === "function") {
-        window.openRetuNotifications();
-        return;
-    }
-    const existingBell = document.querySelector("#notifBtn, #notificationsBtn, #retuNotifPanelBtn, [data-open-notifications]");
-    if (existingBell) {
-        existingBell.click();
-    } else {
-        window.location.href = "notifications.html";
-    }
-});
 
     // 4. Sign In / Sign Out
     tray.querySelector("#retuDropAuthBtn").addEventListener("click", async (e) => {

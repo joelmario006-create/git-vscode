@@ -97,7 +97,6 @@ async function handleNotifTap(e) {
     const notifBtn = e.target.closest("#retuDropNotifBtn");
     if (!notifBtn) return;
 
-    // Swallow trailing synthetic click on Android/iOS after pointerup
     if (e.type === "click" && Date.now() - lastNotifTapTime < 300) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -120,12 +119,17 @@ async function handleNotifTap(e) {
         return;
     }
 
-    // Hide Profile sub-menu if open
     const profileSub = document.getElementById("retuProfileSubMenu");
     if (profileSub) profileSub.style.display = "none";
 
     const isOpening = box.style.display !== "flex";
     box.style.display = isOpening ? "flex" : "none";
+
+    const tray = document.getElementById("retuTopDropdownTray");
+    if (tray) {
+        tray.style.borderRadius = isOpening ? "20px" : "999px";
+        tray.style.width = isOpening ? "min(88vw, 320px)" : "auto";
+    }
 
     if (isOpening) {
         const listEl = box.querySelector("#retuNotifList");
