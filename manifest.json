@@ -1,0 +1,25 @@
+{
+  "name": "Retu",
+  "short_name": "Retu",
+  "description": "Short-form video feed built for creators.",
+  "start_url": "/feed.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#04102b",
+  "theme_color": "#04102b",
+  "icons": [
+    {
+      "src": "retu-logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "retu-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
