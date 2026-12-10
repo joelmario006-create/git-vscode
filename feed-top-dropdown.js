@@ -204,22 +204,28 @@ async function initAboveVideoDropdown() {
         window.location.href = "profile.html";
     });
 
-    // 3. Notifications
-    tray.querySelector("#retuDropNotifBtn").addEventListener("click", async (e) => {
-        e.stopPropagation();
-        const { data: { session: s } } = await supabaseClient.auth.getSession();
-        if (!s?.user) {
-            alert("Please sign in with Google first to view your notifications.");
-            startGoogleSignIn();
-            return;
-        }
-        const existingBell = document.querySelector("#notifBtn, #notificationsBtn, [data-open-notifications]");
-        if (existingBell) {
-            existingBell.click();
-        } else {
-            window.location.href = "notifications.html";
-        }
-    });
+    // 3. Notifications -> opens notifications modal or notifications.html directly
+tray.querySelector("#retuDropNotifBtn").addEventListener("click", async (e) => {
+    e.stopPropagation();
+    const { data: { session: s } } = await supabaseClient.auth.getSession();
+    if (!s?.user) {
+        alert("Please sign in with Google first to view your notifications.");
+        startGoogleSignIn();
+        return;
+    }
+    setOpenState(false);
+
+    if (typeof window.openRetuNotifications === "function") {
+        window.openRetuNotifications();
+        return;
+    }
+    const existingBell = document.querySelector("#notifBtn, #notificationsBtn, #retuNotifPanelBtn, [data-open-notifications]");
+    if (existingBell) {
+        existingBell.click();
+    } else {
+        window.location.href = "notifications.html";
+    }
+});
 
     // 4. Sign In / Sign Out
     tray.querySelector("#retuDropAuthBtn").addEventListener("click", async (e) => {
