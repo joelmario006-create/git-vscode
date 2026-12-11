@@ -1,7 +1,7 @@
 import { supabaseClient } from "./script.js";
 
 const MAX_BYTES = 20 * 1024 * 1024; // 20 MB strict limit
-const MAX_POSTS_PER_DAY = 5;
+const MAX_POSTS_PER_DAY = 3;
 const BANNED_WATERMARK_KEYWORDS = [
     "tiktok", "snaptik", "ssstik", "tikmate", "musically",
     "instagram", "instasave", "reels", "igdownloader",
@@ -103,7 +103,7 @@ function initPostRestrictions() {
             return;
         }
 
-        // 2. Enforce max 5 videos per day (rolling 24-hour window)
+        // 2. Enforce max 3 videos per day (rolling 24-hour window)
         const { data: { session } } = await supabaseClient.auth.getSession();
         const user = session?.user;
         if (!user) return;
@@ -118,7 +118,7 @@ function initPostRestrictions() {
         if ((count || 0) >= MAX_POSTS_PER_DAY) {
             e.preventDefault();
             e.stopImmediatePropagation();
-            alert("Daily limit reached: you can only post up to 5 videos per day on Retu. Please try again tomorrow!");
+            alert("Daily limit reached: you can only post up to 3 videos per day on Retu. Please try again tomorrow!");
         }
     }, true);
 }
