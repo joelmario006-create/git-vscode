@@ -1,4 +1,16 @@
-// Hide banner if user already installed Retu and opened it from their Home Screen
+// 1. Ensure manifest.json is linked & Service Worker is registered so Chrome + Samsung Internet unlock 1-tap Install
+if (!document.querySelector('link[rel="manifest"]')) {
+    const manifestLink = document.createElement("link");
+    manifestLink.rel = "manifest";
+    manifestLink.href = "manifest.json";
+    document.head.appendChild(manifestLink);
+}
+
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+// 2. Hide banner if user already opened Retu from their Home Screen
 const isAlreadyInstalled =
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
@@ -6,8 +18,8 @@ const isAlreadyInstalled =
 if (!isAlreadyInstalled && !sessionStorage.getItem("retuInstallDismissed")) {
     let deferredPrompt = null;
 
-    const showInstallBanner = (isManualFallback = false) => {
-        if (document.getElementById("retuInstallBanner")) return;
+    const showNativeInstallBar = () => {
+        if (document.getElementById("retuInstallBanner") || !deferredPrompt) return;
 
         const banner = document.createElement("div");
         banner.id = "retuInstallBanner";
@@ -34,19 +46,17 @@ if (!isAlreadyInstalled && !sessionStorage.getItem("retuInstallDismissed")) {
 
         banner.innerHTML = `
             <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
-                <div style="width: 38px; height: 38px; border-radius: 10px; background: #1d4ed8; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; flex-shrink: 0;">
-                    R
-                </div>
+                <img src="retu-logo.png" alt="Retu" onerror="this.style.display='none'" style="width: 38px; height: 38px; border-radius: 10px; object-fit: cover; flex-shrink: 0;">
                 <div style="min-width: 0; text-align: left;">
-                    <div style="font-size: 14px; font-weight: 700; color: #ffffff;">Install Retu App</div>
+                    <div style="font-size: 14px; font-weight: 700; color: #ffffff;">Install Retu</div>
                     <div style="font-size: 12px; color: rgba(255,255,255,0.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                        Full-screen mode on your Home Screen
+                        Add to Home Screen for full screen
                     </div>
                 </div>
             </div>
             <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
                 <button id="retuDoInstallBtn" type="button" style="background: #2563eb; color: #ffffff; border: none; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer;">
-                    Install
+                    Install Retu
                 </button>
                 <button id="retuCloseInstallBtn" type="button" aria-label="Close" style="background: transparent; color: rgba(255,255,255,0.7); border: none; font-size: 18px; padding: 4px 6px; cursor: pointer;">
                     ✕
@@ -62,32 +72,22 @@ if (!isAlreadyInstalled && !sessionStorage.getItem("retuInstallDismissed")) {
         });
 
         document.getElementById("retuDoInstallBtn").addEventListener("click", async () => {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                const { outcome } = await deferredPrompt.userChoice;
-                deferredPrompt = null;
-                if (outcome === "accepted") {
-                    banner.remove();
-                }
-            } else if (isManualFallback) {
-                alert("To install Retu full-screen:\n\n• Samsung Internet: Tap the menu (≡) at the bottom right -> 'Add page to' -> 'Home screen'.\n• Chrome: Tap the 3 dots (⋮) at the top right -> 'Add to Home screen' -> 'Install'.");
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            if (outcome === "accepted") {
+                banner.remove();
             }
         });
     };
 
-    // Chrome / Edge / Android native 1-tap install event
+    // Trigger real 1-tap native install modal in Samsung Internet & Chrome
     window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
         deferredPrompt = e;
-        showInstallBanner(false);
+        showNativeInstallBar();
     });
-
-    // Fallback for Samsung Internet / browsers that use manual Add to Home Screen
-    setTimeout(() => {
-        if (!deferredPrompt && !document.getElementById("retuInstallBanner")) {
-            showInstallBanner(true);
-        }
-    }, 2500);
 
     window.addEventListener("appinstalled", () => {
         const b = document.getElementById("retuInstallBanner");
