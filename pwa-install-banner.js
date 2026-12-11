@@ -1,4 +1,3 @@
-// 1. Ensure manifest.json is linked & Service Worker is registered so Chrome + Samsung Internet unlock 1-tap Install
 if (!document.querySelector('link[rel="manifest"]')) {
     const manifestLink = document.createElement("link");
     manifestLink.rel = "manifest";
@@ -10,7 +9,6 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
-// 2. Hide banner if user already opened Retu from their Home Screen
 const isAlreadyInstalled =
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
@@ -18,8 +16,13 @@ const isAlreadyInstalled =
 if (!isAlreadyInstalled && !sessionStorage.getItem("retuInstallDismissed")) {
     let deferredPrompt = null;
 
-    const showNativeInstallBar = () => {
-        if (document.getElementById("retuInstallBanner") || !deferredPrompt) return;
+    window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+    });
+
+    const showInstallBar = () => {
+        if (document.getElementById("retuInstallBanner")) return;
 
         const banner = document.createElement("div");
         banner.id = "retuInstallBanner";
@@ -46,11 +49,13 @@ if (!isAlreadyInstalled && !sessionStorage.getItem("retuInstallDismissed")) {
 
         banner.innerHTML = `
             <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
-                <img src="retu-logo.png" alt="Retu" onerror="this.style.display='none'" style="width: 38px; height: 38px; border-radius: 10px; object-fit: cover; flex-shrink: 0;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: #1d4ed8; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; flex-shrink: 0;">
+                    R
+                </div>
                 <div style="min-width: 0; text-align: left;">
                     <div style="font-size: 14px; font-weight: 700; color: #ffffff;">Install Retu</div>
-                    <div style="font-size: 12px; color: rgba(255,255,255,0.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                        Add to Home Screen for full screen
+                    <div style="font-size: 12px; color: rgba(255,255,255,0.75);">
+                        Full-screen mode on your Home Screen
                     </div>
                 </div>
             </div>
@@ -72,25 +77,21 @@ if (!isAlreadyInstalled && !sessionStorage.getItem("retuInstallDismissed")) {
         });
 
         document.getElementById("retuDoInstallBtn").addEventListener("click", async () => {
-            if (!deferredPrompt) return;
-            deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-            deferredPrompt = null;
-            if (outcome === "accepted") {
-                banner.remove();
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                if (outcome === "accepted") banner.remove();
+            } else {
+                // Note: In Samsung Internet, "Add page to -> Home screen" installs the full-screen web app when manifest.json + sw.js are valid!
+                alert("In Samsung Internet: Tap ≡ (bottom right) -> 'Add page to' -> 'Home screen' -> 'Add'.\n\nIn Chrome: Tap ⋮ (top right) -> 'Add to Home screen' -> 'Install'.");
             }
         });
     };
 
-    // Trigger real 1-tap native install modal in Samsung Internet & Chrome
-    window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        showNativeInstallBar();
-    });
-
-    window.addEventListener("appinstalled", () => {
-        const b = document.getElementById("retuInstallBanner");
-        if (b) b.remove();
-    });
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", showInstallBar);
+    } else {
+        showInstallBar();
+    }
 }
