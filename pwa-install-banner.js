@@ -1,3 +1,19 @@
+// 0. Hand off from Android Samsung Internet straight to Google Chrome for 1-tap PWA install
+(function redirectSamsungToChrome() {
+    const ua = navigator.userAgent || "";
+    const isAndroid = /Android/i.test(ua);
+    const isSamsungBrowser = /SamsungBrowser/i.test(ua);
+    const isAlreadyStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+
+    if (isAndroid && isSamsungBrowser && !isAlreadyStandalone && !sessionStorage.getItem("retuChromeHandoffTried")) {
+        sessionStorage.setItem("retuChromeHandoffTried", "1");
+        const cleanUrl = window.location.href.replace(/^https?:\/\//i, "");
+        window.location.href = `intent://${cleanUrl}#Intent;scheme=https;package=com.android.chrome;end`;
+    }
+})();
+
 if (!document.querySelector('link[rel="manifest"]')) {
     const manifestLink = document.createElement("link");
     manifestLink.rel = "manifest";
