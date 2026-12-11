@@ -1,7 +1,7 @@
 (async function checkRegionAccess() {
     const ALLOWED_COUNTRIES = ["GY", "TT"]; // Guyana & Trinidad and Tobago
     try {
-        const res = await fetch("https://ipapi.co", { cache: "no-store" });
+        const res = await fetch("https://ipapi.co/json/", { cache: "no-store" });
         const data = await res.json();
         const country = ((data && data.country_code) || "").toUpperCase();
 
