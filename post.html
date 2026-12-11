@@ -49,50 +49,17 @@
         .guideline-card {
             background-color: #f4f6fc;
             border-radius: 16px;
-            padding: 12px 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            cursor: pointer;
-        }
-        .guideline-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .info-badge {
-            width: 28px;
-            height: 28px;
-            min-width: 28px;
-            border-radius: 50%;
-            border: 2px solid #0b1b4d;
-            color: #0b1b4d;
-            font-weight: 800;
-            font-size: 15px;
+            padding: 14px 16px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
         .guideline-text {
-            border-left: 1px solid #cbd5e1;
-            padding-left: 10px;
-            font-size: 11.5px;
-            line-height: 1.35;
+            font-size: 12px;
+            line-height: 1.45;
             color: #0b1b4d;
             font-weight: 600;
-        }
-        .speaker-btn {
-            background: transparent;
-            border: none;
-            color: #0b1b4d;
-            font-size: 13px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            cursor: pointer;
-            white-space: nowrap;
+            text-align: center;
         }
         .drop-zone {
             position: relative;
@@ -166,48 +133,6 @@
             font-weight: 700;
             cursor: not-allowed;
         }
-        .longform-card {
-            background-color: #f4f6fc;
-            border-radius: 18px;
-            padding: 14px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .longform-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .longform-title {
-            font-size: 14.5px;
-            font-weight: 700;
-            color: #0b1b4d;
-        }
-        .longform-sub {
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #4f6bed;
-            margin-top: 2px;
-        }
-        .fake-toggle {
-            width: 48px;
-            height: 28px;
-            background-color: #cbd5e1;
-            border-radius: 999px;
-            position: relative;
-            opacity: 0.75;
-        }
-        .fake-toggle::after {
-            content: "";
-            position: absolute;
-            top: 3px;
-            left: 3px;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background-color: #ffffff;
-        }
         #uploadStatusMsg {
             text-align: center;
             font-size: 13.5px;
@@ -228,24 +153,10 @@
         </div>
 
         <div id="guidelineCard" class="guideline-card">
-            <div class="guideline-left">
-                <div class="info-badge">!</div>
-                <p id="guidelineNoticeText" class="guideline-text">
-                    Please follow our strict Community Guidelines. Do not post any sexual, copyrighted, or abusive content on this platform. We are aiming for original and positive content.
-                </p>
-            </div>
-            <button type="button" id="guidelineSpeakerBtn" class="speaker-btn" title="Voice pipeline coming soon">
-                <span>Speaker</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="#0b1b4d">
-                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
-                </svg>
-            </button>
+            <p id="guidelineNoticeText" class="guideline-text">
+                Please follow our strict Community Guidelines. Do not post any sexual, copyrighted, or abusive content on this platform. We are aiming for original and positive content.
+            </p>
         </div>
-
-        <button type="button" id="guidelineMiniTab" style="display: none; width: 100%; background-color: #f4f6fc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px 16px; color: #0b1b4d; font-size: 14px; font-weight: 700; cursor: pointer; align-items: center; gap: 10px;">
-            <span style="width: 24px; height: 24px; min-width: 24px; border-radius: 50%; border: 2px solid #0b1b4d; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px;">!</span>
-            <span>Community Guidelines</span>
-        </button>
 
         <input type="file" id="videoFileInput" accept="video/*" style="display: none;">
 
@@ -265,24 +176,30 @@
         <button type="button" id="publishVideoBtn" class="submit-btn" disabled>Add Creation</button>
 
         <p id="uploadStatusMsg"></p>
-
-        <div class="longform-card" title="Unlocking in March–April 2027">
-            <div class="longform-left">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="12" r="9" stroke="#0b1b4d" stroke-width="2.2"/>
-                    <path d="M12 7V12L15 14" stroke="#0b1b4d" stroke-width="2.2" stroke-linecap="round"/>
-                </svg>
-                <div>
-                    <div class="longform-title">Long form videos (1-2 minutes)</div>
-                    <div class="longform-sub">Coming soon</div>
-                </div>
-            </div>
-            <div class="fake-toggle"></div>
-        </div>
     </main>
 
     <script type="module" src="post.js"></script>
     <script type="module" src="post-restrictions.js"></script>
-    <script type="module" src="post-alex-voice.js"></script>
+    <script>
+        // Keep the originality confirmation box permanently checked once ticked
+        const keepCheckboxSaved = setInterval(() => {
+            const cb = document.querySelector('input[type="checkbox"]');
+            if (!cb) return;
+            clearInterval(keepCheckboxSaved);
+
+            if (localStorage.getItem("retuOriginalityConfirmed") === "true") {
+                cb.checked = true;
+                cb.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+
+            cb.addEventListener("change", () => {
+                if (cb.checked) {
+                    localStorage.setItem("retuOriginalityConfirmed", "true");
+                } else {
+                    localStorage.removeItem("retuOriginalityConfirmed");
+                }
+            });
+        }, 150);
+    </script>
 </body>
 </html>
