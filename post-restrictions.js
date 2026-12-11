@@ -10,22 +10,55 @@ const BANNED_WATERMARK_KEYWORDS = [
     "likee", "kwai", "snapchat", "watermark"
 ];
 
+let dailyLimitReached = false;
+
 function hasWatermarkFilename(fileName) {
     const lower = (fileName || "").toLowerCase();
     return BANNED_WATERMARK_KEYWORDS.find((kw) => lower.includes(kw)) || null;
 }
 
+async function checkDailyPostQuota(publishBtn) {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    const user = session?.user;
+    if (!user) return;
+
+    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { count } = await supabaseClient
+        .from("videos")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .gte("created_at", twentyFourHoursAgo);
+
+    if ((count || 0) >= MAX_POSTS_PER_DAY) {
+        dailyLimitReached = true;
+        if (publishBtn) {
+            publishBtn.disabled = true;
+            publishBtn.textContent = "Daily Limit Reached (3/3)";
+            publishBtn.style.backgroundColor = "#cbd5e1";
+            publishBtn.style.color = "#64748b";
+            publishBtn.style.cursor = "not-allowed";
+        }
+    }
+}
+
 function initPostRestrictions() {
     const fileInput = document.querySelector('input[type="file"]');
-    const publishBtn = Array.from(document.querySelectorAll("button")).find((b) =>
-        (b.textContent || "").toLowerCase().includes("add creation") ||
-        (b.textContent || "").toLowerCase().includes("post") ||
-        (b.textContent || "").toLowerCase().includes("publish")
-    ) || document.querySelector("#publishBtn, #postBtn, button[type='submit']");
+    const publishBtn = document.getElementById("publishVideoBtn") || Array.from(document.querySelectorAll("button")).find((b) =>
+        (b.textContent || "").toLowerCase().includes("add creation")
+    );
 
-    // 1 & 3a. Enforce 20 MB limit & block social watermark filenames immediately on file selection
+    // Pre-check daily quota immediately so dailyLimitReached is already true before any click
+    checkDailyPostQuota(publishBtn);
+
+    // 1. Enforce 20 MB limit & block social watermark filenames immediately on file selection
     if (fileInput) {
         fileInput.addEventListener("change", () => {
+            if (dailyLimitReached) {
+                alert("Daily limit reached: you can only post up to 3 videos per day on Retu. Please try again tomorrow!");
+                fileInput.value = "";
+                return;
+            }
+
             const file = fileInput.files?.[0];
             if (!file) return;
 
@@ -44,7 +77,7 @@ function initPostRestrictions() {
         }, true);
     }
 
-    // 3b. Inject required Original Creator / No-Watermark pledge checkbox right above "Add Creation"
+    // 2. Inject required Original Creator / No-Watermark pledge checkbox right above "Add Creation"
     let pledgeBox = document.getElementById("retuOriginalPledge");
     if (!pledgeBox && publishBtn && publishBtn.parentElement) {
         const label = document.createElement("label");
@@ -72,17 +105,26 @@ function initPostRestrictions() {
         pledgeBox = label.querySelector("#retuOriginalPledge");
     }
 
-    // Intercept "Add Creation" click in capture phase to validate all 3 rules before upload
-    document.addEventListener("click", async (e) => {
+    // 3. Synchronous capture-phase blocker (runs BEFORE post.js with zero await delay)
+    document.addEventListener("click", (e) => {
         const btn = e.target.closest("button");
         if (!btn) return;
         const txt = (btn.textContent || "").toLowerCase();
-        if (!txt.includes("add creation") && !txt.includes("post") && !txt.includes("publish") && btn.type !== "submit") return;
+        if (btn.id !== "publishVideoBtn" && !txt.includes("add creation") && !txt.includes("daily limit reached")) return;
+
+        if (dailyLimitReached) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            alert("Daily limit reached: you can only post up to 3 videos per day on Retu. Please try again tomorrow!");
+            return;
+        }
 
         const file = fileInput?.files?.[0];
         if (file) {
             if (file.size > MAX_BYTES) {
                 e.preventDefault();
+                e.stopPropagation();
                 e.stopImmediatePropagation();
                 alert("Maximum video size is 20 MB.");
                 return;
@@ -90,6 +132,7 @@ function initPostRestrictions() {
             const wm = hasWatermarkFilename(file.name);
             if (wm) {
                 e.preventDefault();
+                e.stopPropagation();
                 e.stopImmediatePropagation();
                 alert("Videos with social media watermarks or reposted from other apps are not allowed.");
                 return;
@@ -98,27 +141,9 @@ function initPostRestrictions() {
 
         if (pledgeBox && !pledgeBox.checked) {
             e.preventDefault();
+            e.stopPropagation();
             e.stopImmediatePropagation();
             alert("Please check the box confirming this video was made by you and contains no social media watermarks.");
-            return;
-        }
-
-        // 2. Enforce max 3 videos per day (rolling 24-hour window)
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        const user = session?.user;
-        if (!user) return;
-
-        const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-        const { count } = await supabaseClient
-            .from("videos")
-            .select("*", { count: "exact", head: true })
-            .eq("user_id", user.id)
-            .gte("created_at", twentyFourHoursAgo);
-
-        if ((count || 0) >= MAX_POSTS_PER_DAY) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            alert("Daily limit reached: you can only post up to 3 videos per day on Retu. Please try again tomorrow!");
         }
     }, true);
 }
