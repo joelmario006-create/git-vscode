@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Retu - Full Screen</title>
+    <link rel="stylesheet" href="ipad-exit-position.css">
+    <link rel="stylesheet" href="ipad-fullscreen-actions.css">
     <style>
         * {
             box-sizing: border-box;
@@ -25,6 +27,7 @@
             overflow-y: scroll;
             scroll-snap-type: y mandatory;
             -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
         }
 
         .scroll-container::-webkit-scrollbar {
@@ -38,6 +41,7 @@
             scroll-snap-align: start;
             scroll-snap-stop: always;
             background: #000000;
+            touch-action: pan-y;
         }
 
         .video-slide > div:first-child {
@@ -52,13 +56,14 @@
             height: 100dvh;
             object-fit: cover;
             display: block;
+            touch-action: pan-y;
         }
 
-        /* Exit Full Screen button placed right above Heart & Save on the mid-right edge */
+        /* Exit Full Screen button placed right above Heart on the mid-right edge */
         .exit-fullscreen-btn {
             position: fixed;
             right: 16px;
-            bottom: 185px;
+            bottom: 245px;
             width: 38px;
             height: 38px;
             background: rgba(255, 255, 255, 0.22);
@@ -73,9 +78,12 @@
             text-decoration: none;
         }
 
-        /* Hide ••• menu inside Full Screen so ONLY Like and Save remain */
+        /* Position existing ••• button cleanly right below the Like count */
         .feed-more-dots-btn {
-            display: none !important;
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            margin-top: -8px !important;
         }
     </style>
 </head>
@@ -96,6 +104,9 @@
 
         async function loadFullScreenVideos() {
             const container = document.getElementById("fullScreenFeedContainer");
+            const params = new URLSearchParams(window.location.search);
+            const selectedVideoId = params.get("v");
+
             const { data: videos } = await supabaseClient
                 .from("videos")
                 .select("id, video_url")
@@ -103,27 +114,87 @@
 
             if (!videos || videos.length === 0) return;
 
-            container.innerHTML = videos.map((v) => `
-                <div class="video-slide">
+            // Move the exact tapped video (?v=id) to the very first slide
+            if (selectedVideoId) {
+                const matchIndex = videos.findIndex((v) => String(v.id) === String(selectedVideoId));
+                if (matchIndex > 0) {
+                    const [selectedVideo] = videos.splice(matchIndex, 1);
+                    videos.unshift(selectedVideo);
+                }
+            }
+
+            container.innerHTML = videos.map((v, index) => `
+                <div class="video-slide" data-video-id="${v.id}">
                     <div>
-                        <video src="${v.video_url}" playsinline loop preload="metadata"></video>
+                        <video src="${v.video_url}" data-video-id="${v.id}" playsinline webkit-playsinline loop preload="${index < 2 ? "auto" : "metadata"}"></video>
                     </div>
                 </div>
             `).join("");
+
+            let keepSoundOn = true;
+
+            // Play the active slide immediately on load and keep sound unmuted as user swipes
+            const playSlideVideo = (vid) => {
+                if (!vid) return;
+                vid.muted = !keepSoundOn;
+                vid.play().catch(() => {
+                    // Fallback if iPad Safari requires a tap before unmuting
+                    vid.muted = true;
+                    vid.play().catch(() => {});
+                });
+            };
+
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((entry) => {
+                        const vid = entry.target.querySelector("video");
+                        if (!vid) return;
+
+                        if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
+                            playSlideVideo(vid);
+                        } else {
+                            vid.pause();
+                            vid.currentTime = 0;
+                        }
+                    });
+                },
+                { root: container, threshold: [0.65] }
+            );
+
+            container.querySelectorAll(".video-slide").forEach((slide) => observer.observe(slide));
+
+            // Start the first video right away without needing to tap pause
+            const firstVid = container.querySelector(".video-slide video");
+            playSlideVideo(firstVid);
+
+            // Tap video to unmute (if Safari started muted) or toggle play/pause cleanly
+            container.addEventListener("click", (e) => {
+                if (e.target.closest("button, a, .mobile-action-stack")) return;
+                const slide = e.target.closest(".video-slide");
+                const vid = slide?.querySelector("video");
+                if (!vid) return;
+
+                if (vid.muted) {
+                    keepSoundOn = true;
+                    vid.muted = false;
+                    vid.play().catch(() => {});
+                    return;
+                }
+
+                if (vid.paused) {
+                    vid.play().catch(() => {});
+                } else {
+                    vid.pause();
+                }
+            });
         }
 
         loadFullScreenVideos();
     </script>
 
-    <!-- Reuse your existing Like, Save, Loop, and Player Controls cleanly -->
+    <!-- Keep Like, Save-hiding, Loop, and your built-in ••• report dots -->
     <script type="module" src="mobile-feed-actions.js"></script>
-    <script type="module" src="mobile-tap-fix.js"></script>
-    <script type="module" src="mobile-save.js"></script>
     <script type="module" src="feed-loop.js"></script>
-    <script type="module" src="feed-player-controls.js"></script>
-    <link rel="stylesheet" href="ipad-exit-position.css">
-    <link rel="stylesheet" href="ipad-fullscreen-actions.css">
     <script type="module" src="feed-share.js"></script>
-    <script type="module" src="fullscreen-report-dots.js"></script>
 </body>
 </html>
