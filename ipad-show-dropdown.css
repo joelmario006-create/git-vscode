@@ -1,0 +1,21 @@
+/* Force the sleek top dropdown menu visible and centered on iPad / iPadOS */
+@media (min-width: 740px) and (max-width: 1366px) and (pointer: coarse) {
+    #retuTopDropdownWrap {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: fixed !important;
+        top: 10px !important;
+        left: 50% !important;
+        right: auto !important;
+        bottom: auto !important;
+        transform: translateX(-50%) !important;
+        z-index: 10025 !important;
+    }
+
+    #retuTopDropToggle {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+}
