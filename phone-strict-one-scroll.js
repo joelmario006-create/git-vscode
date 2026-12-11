@@ -7,19 +7,46 @@ if (isPhoneScreen()) {
     style.id = "retuPhoneStrictScrollStyle";
     style.textContent = `
         .scroll-container {
-            scroll-snap-type: y mandatory !important;
+            scroll-snap-type: none !important;
             overscroll-behavior-y: contain !important;
-            scroll-behavior: smooth !important;
-        }
-        .video-slide {
-            scroll-snap-align: start !important;
-            scroll-snap-stop: always !important;
+            scroll-behavior: auto !important;
         }
     `;
     document.head.appendChild(style);
 
     let touchStartY = 0;
-    let isLocked = false;
+    let startSlideIndex = 0;
+    let isAnimating = false;
+
+    const smoothGlideTo = (scroller, targetTop, duration = 260) => {
+        const startTop = scroller.scrollTop;
+        const distance = targetTop - startTop;
+        if (Math.abs(distance) < 2) {
+            scroller.scrollTop = targetTop;
+            isAnimating = false;
+            return;
+        }
+
+        const startTime = performance.now();
+        isAnimating = true;
+
+        const step = (now) => {
+            const elapsed = now - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            // Smooth cubic ease-out (glides cleanly to a stop with zero bounce)
+            const ease = 1 - Math.pow(1 - progress, 3);
+            scroller.scrollTop = startTop + distance * ease;
+
+            if (progress < 1) {
+                requestAnimationFrame(step);
+            } else {
+                scroller.scrollTop = targetTop;
+                isAnimating = false;
+            }
+        };
+
+        requestAnimationFrame(step);
+    };
 
     const attachStrictSwipe = () => {
         const scroller = document.querySelector(".scroll-container");
@@ -30,8 +57,13 @@ if (isPhoneScreen()) {
         scroller.addEventListener(
             "touchstart",
             (e) => {
-                if (e.touches.length !== 1) return;
+                if (isAnimating || e.touches.length !== 1) return;
+                const slides = scroller.querySelectorAll(".video-slide");
+                if (slides.length === 0) return;
+
+                const slideHeight = slides[0].offsetHeight || window.innerHeight;
                 touchStartY = e.touches[0].clientY;
+                startSlideIndex = Math.round(scroller.scrollTop / slideHeight);
             },
             { passive: true }
         );
@@ -39,31 +71,28 @@ if (isPhoneScreen()) {
         scroller.addEventListener(
             "touchend",
             (e) => {
-                if (isLocked || e.changedTouches.length !== 1) return;
+                if (isAnimating || e.changedTouches.length !== 1) return;
 
-                const touchEndY = e.changedTouches[0].clientY;
-                const deltaY = touchStartY - touchEndY;
-
-                // Ignore tiny taps; trigger strictly 1 slide step on intentional swipes (> 45px)
-                if (Math.abs(deltaY) < 45) return;
-
-                const slides = Array.from(scroller.querySelectorAll(".video-slide"));
+                const slides = scroller.querySelectorAll(".video-slide");
                 if (slides.length === 0) return;
 
                 const slideHeight = slides[0].offsetHeight || window.innerHeight;
-                const currentIndex = Math.round(scroller.scrollTop / slideHeight);
-                const direction = deltaY > 0 ? 1 : -1;
-                const targetIndex = Math.max(0, Math.min(slides.length - 1, currentIndex + direction));
+                const touchEndY = e.changedTouches[0].clientY;
+                const deltaY = touchStartY - touchEndY;
 
-                isLocked = true;
-                scroller.scrollTo({
-                    top: targetIndex * slideHeight,
-                    behavior: "smooth"
-                });
+                let targetIndex = startSlideIndex;
+                if (deltaY > 40) {
+                    targetIndex = Math.min(slides.length - 1, startSlideIndex + 1);
+                } else if (deltaY < -40) {
+                    targetIndex = Math.max(0, startSlideIndex - 1);
+                }
 
+                // Kill native momentum overshoot immediately and glide cleanly to exact slide
+                scroller.style.overflowY = "hidden";
+                smoothGlideTo(scroller, targetIndex * slideHeight, 260);
                 setTimeout(() => {
-                    isLocked = false;
-                }, 420);
+                    scroller.style.overflowY = "scroll";
+                }, 270);
             },
             { passive: true }
         );
