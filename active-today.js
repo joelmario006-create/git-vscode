@@ -10,12 +10,12 @@ async function initActiveToday() {
             .eq("id", user.id);
     }
 
-    // 2. Fetch profiles active in the last 24 hours
-    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    // 2. Fetch ONLY profiles active within the last 6 hours (6h 1m ago drops off)
+    const sixHoursAgo = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
     const { data: activeUsers, error } = await supabaseClient
         .from("profiles")
         .select("id, username, display_name, profile_color, avatar_url, last_active_at")
-        .gte("last_active_at", since)
+        .gte("last_active_at", sixHoursAgo)
         .order("last_active_at", { ascending: false })
         .limit(20);
 
@@ -80,16 +80,16 @@ async function initActiveToday() {
                     </div>
                     <div style="min-width: 0;">
                         <div style="font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${name}</div>
-                        <div style="font-size: 11px; color: #94a3b8;">Active today</div>
+                        <div style="font-size: 11px; color: #94a3b8;">Active recently</div>
                     </div>
                 </a>
             `;
         }).join("")
-        : `<div style="font-size: 12px; color: #94a3b8;">No one active yet today</div>`;
+        : `<div style="font-size: 12px; color: #94a3b8;">No one active in the last 6h</div>`;
 
     dropdown.innerHTML = `
         <div style="font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.1);">
-            ${users.length} were active today
+            ${users.length} active recently
         </div>
         <div style="display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto;">
             ${listHtml}
