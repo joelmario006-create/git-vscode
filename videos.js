@@ -26,20 +26,24 @@ export async function loadLiveFeed() {
     if (!container) return;
 
     const { data: videos, error } = await supabaseClient
-    .from("videos")
-    .select("*")
-    .limit(40);
+        .from("videos")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(40);
 
     if (error || !videos || videos.length === 0) return;
 
-    const userIds = [...new Set(videos.map((v) => v.user_id).filter(Boolean))];
+    const cleanVideos = videos.filter((v) => v.status !== "failed_copyright");
+    if (cleanVideos.length === 0) return;
+
+    const userIds = [...new Set(cleanVideos.map((v) => v.user_id).filter(Boolean))];
     const { data: profiles } = await supabaseClient
         .from("profiles")
         .select("*")
         .in("id", userIds);
 
     const profileMap = new Map((profiles || []).map((p) => [p.id, p]));
-    const diverseVideos = interleaveByCreator(videos);
+    const diverseVideos = interleaveByCreator(cleanVideos);
 
     container.innerHTML = "";
     diverseVideos.forEach((video, index) => {

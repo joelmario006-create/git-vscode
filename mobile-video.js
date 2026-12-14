@@ -37,11 +37,15 @@ async function ensureGuestFeedLoaded() {
     const { data: videos, error } = await supabaseClient
         .from("videos")
         .select("*")
+        .order("created_at", { ascending: false })
         .limit(40);
 
     if (error || !videos || videos.length === 0) return;
 
-    const userIds = [...new Set(videos.map((v) => v.user_id).filter(Boolean))];
+    const cleanVideos = videos.filter((v) => v.status !== "failed_copyright");
+    if (cleanVideos.length === 0) return;
+
+    const userIds = [...new Set(cleanVideos.map((v) => v.user_id).filter(Boolean))];
     const { data: profiles } = await supabaseClient
         .from("profiles")
         .select("*")
@@ -50,7 +54,7 @@ async function ensureGuestFeedLoaded() {
     const profileMap = new Map((profiles || []).map((p) => [p.id, p]));
 
     container.innerHTML = "";
-    videos.forEach((video, index) => {
+    cleanVideos.forEach((video, index) => {
         const creator = profileMap.get(video.user_id) || {};
         const displayName = creator.username || creator.display_name || "creator";
         const color = creator.profile_color || "#007AFF";
