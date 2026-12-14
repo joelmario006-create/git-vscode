@@ -22,46 +22,47 @@ async function initActiveToday() {
     if (error) return;
     const users = activeUsers || [];
 
-    // 3. Build top-right "Active today" pill & dropdown card
+    // 3. Build compact top-right "Active today" pill & dropdown card
     const wrapper = document.createElement("div");
-    wrapper.style.cssText = "position: fixed; top: 14px; right: 14px; z-index: 999; font-family: Arial, sans-serif;";
+    wrapper.style.cssText = "position: fixed; top: 12px; right: 10px; z-index: 999; font-family: Arial, sans-serif; display: flex; flex-direction: column; align-items: flex-end;";
 
     const pillBtn = document.createElement("button");
     pillBtn.type = "button";
     pillBtn.style.cssText = [
         "display: inline-flex",
         "align-items: center",
-        "gap: 7px",
-        "background: rgba(8, 15, 35, 0.88)",
+        "gap: 5px",
+        "background: rgba(8, 15, 35, 0.90)",
         "border: 1px solid rgba(255, 255, 255, 0.18)",
         "color: #ffffff",
-        "padding: 7px 12px",
+        "padding: 5px 10px",
         "border-radius: 999px",
-        "font-size: 13px",
+        "font-size: 11px",
         "font-weight: 700",
+        "white-space: nowrap",
         "cursor: pointer",
         "backdrop-filter: blur(8px)",
-        "box-shadow: 0 4px 16px rgba(0,0,0,0.55)"
+        "box-shadow: 0 4px 14px rgba(0,0,0,0.55)"
     ].join("; ");
 
     pillBtn.innerHTML = `
-        <span style="width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block;"></span>
+        <span style="width: 7px; height: 7px; border-radius: 50%; background: #22c55e; display: inline-block; flex-shrink: 0;"></span>
         <span>Active today</span>
-        <span class="active-chevron" style="font-size: 10px; opacity: 0.85; display: none;">▲</span>
+        <span class="active-chevron" style="font-size: 9px; opacity: 0.85; display: none;">▲</span>
     `;
 
     const dropdown = document.createElement("div");
     dropdown.style.cssText = [
         "display: none",
-        "margin-top: 8px",
-        "width: 225px",
-        "background: rgba(8, 15, 35, 0.94)",
+        "margin-top: 6px",
+        "width: 176px",
+        "background: rgba(8, 15, 35, 0.95)",
         "border: 1px solid rgba(255, 255, 255, 0.16)",
-        "border-radius: 14px",
-        "padding: 12px",
+        "border-radius: 12px",
+        "padding: 9px 10px",
         "color: #ffffff",
         "backdrop-filter: blur(10px)",
-        "box-shadow: 0 10px 28px rgba(0,0,0,0.75)"
+        "box-shadow: 0 10px 26px rgba(0,0,0,0.78)"
     ].join("; ");
 
     const listHtml = users.length > 0
@@ -69,29 +70,29 @@ async function initActiveToday() {
             const name = u.username || u.display_name || "creator";
             const color = u.profile_color || "#007AFF";
             const avatar = u.avatar_url
-                ? `<img src="${u.avatar_url}" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover;">`
-                : `<div style="width: 34px; height: 34px; border-radius: 50%; background: ${color};"></div>`;
+                ? `<img src="${u.avatar_url}" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover;">`
+                : `<div style="width: 28px; height: 28px; border-radius: 50%; background: ${color};"></div>`;
 
             return `
-                <a href="user-page.html?id=${u.id}" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #ffffff; padding: 6px 4px; border-radius: 10px;">
+                <a href="user-page.html?id=${u.id}" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: #ffffff; padding: 5px 2px; border-radius: 8px;">
                     <div style="position: relative; flex-shrink: 0;">
                         ${avatar}
-                        <span style="position: absolute; right: 0; bottom: 0; width: 9px; height: 9px; border-radius: 50%; background: #22c55e; border: 2px solid #080f23;"></span>
+                        <span style="position: absolute; right: 0; bottom: 0; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; border: 1.5px solid #080f23;"></span>
                     </div>
                     <div style="min-width: 0;">
-                        <div style="font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${name}</div>
-                        <div style="font-size: 11px; color: #94a3b8;">Active recently</div>
+                        <div style="font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${name}</div>
+                        <div style="font-size: 10px; color: #94a3b8;">Active recently</div>
                     </div>
                 </a>
             `;
         }).join("")
-        : `<div style="font-size: 12px; color: #94a3b8;">No one active in the last 6h</div>`;
+        : `<div style="font-size: 11px; color: #94a3b8;">No one active in last 6h</div>`;
 
     dropdown.innerHTML = `
-        <div style="font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+        <div style="font-size: 11px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid rgba(255,255,255,0.1);">
             ${users.length} active recently
         </div>
-        <div style="display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto;">
+        <div style="display: flex; flex-direction: column; gap: 3px; max-height: 190px; overflow-y: auto;">
             ${listHtml}
         </div>
     `;
