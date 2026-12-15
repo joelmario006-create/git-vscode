@@ -23,10 +23,52 @@ async function applyCopyrightBadges() {
     const flaggedUrls = new Set(flaggedVideos.map((v) => v.video_url));
     const flaggedIds = new Set(flaggedVideos.map((v) => String(v.id)));
 
+    const syncModalNotice = () => {
+        const modalVid = document.getElementById("modalVideoPlayer");
+        if (!modalVid || !modalVid.parentElement) return;
+
+        const modalSrc = modalVid.getAttribute("src") || modalVid.currentSrc || "";
+        const isCurrentModalFlagged = flaggedUrls.has(modalSrc);
+        let modalBanner = document.getElementById("modalCopyrightNotice");
+
+        if (isCurrentModalFlagged) {
+            if (!modalBanner) {
+                if (getComputedStyle(modalVid.parentElement).position === "static") {
+                    modalVid.parentElement.style.position = "relative";
+                }
+                modalBanner = document.createElement("div");
+                modalBanner.id = "modalCopyrightNotice";
+                modalBanner.textContent = "Test failed due to copyrighted content";
+                modalBanner.style.cssText = [
+                    "position: absolute",
+                    "top: 14px",
+                    "left: 50%",
+                    "transform: translateX(-50%)",
+                    "background: rgba(15, 23, 42, 0.88)",
+                    "border: 1px solid rgba(255, 255, 255, 0.22)",
+                    "color: #f8fafc",
+                    "padding: 7px 14px",
+                    "border-radius: 999px",
+                    "font-family: Arial, sans-serif",
+                    "font-size: 12px",
+                    "font-weight: 700",
+                    "white-space: nowrap",
+                    "z-index: 30",
+                    "pointer-events: none"
+                ].join("; ");
+                modalVid.parentElement.appendChild(modalBanner);
+            }
+        } else if (modalBanner) {
+            // Remove banner immediately whenever a clean video opens
+            modalBanner.remove();
+        }
+    };
+
     const handleFlaggedCards = () => {
+        syncModalNotice();
+
         document.querySelectorAll("video, [data-video-id]").forEach((el) => {
             const vidEl = el.tagName === "VIDEO" ? el : el.querySelector("video");
-            // Never touch the shared full-screen modal video player
             if (vidEl && vidEl.id === "modalVideoPlayer") return;
 
             const card = el.closest("[data-video-id]") || (vidEl && vidEl.parentElement);
@@ -44,7 +86,7 @@ async function applyCopyrightBadges() {
                     return;
                 }
 
-                // Show neutral automated notice to the profile owner & founder
+                // Show neutral automated notice on the thumbnail while keeping it tappable
                 if (getComputedStyle(card).position === "static") {
                     card.style.position = "relative";
                 }
@@ -54,7 +96,7 @@ async function applyCopyrightBadges() {
                 badge.style.cssText = [
                     "position: absolute",
                     "inset: 0",
-                    "background: rgba(15, 23, 42, 0.82)",
+                    "background: rgba(15, 23, 42, 0.78)",
                     "color: #f8fafc",
                     "display: flex",
                     "align-items: center",
@@ -67,15 +109,8 @@ async function applyCopyrightBadges() {
                     "line-height: 1.35",
                     "border-radius: inherit",
                     "z-index: 15",
-                    "pointer-events: auto",
-                    "cursor: not-allowed"
+                    "pointer-events: none"
                 ].join("; ");
-
-                // Prevent tapping the flagged card from opening the shared modal player
-                badge.addEventListener("click", (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                });
 
                 card.appendChild(badge);
             }
@@ -83,7 +118,12 @@ async function applyCopyrightBadges() {
     };
 
     handleFlaggedCards();
-    new MutationObserver(handleFlaggedCards).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(handleFlaggedCards).observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["src"]
+    });
 }
 
 document.addEventListener("DOMContentLoaded", applyCopyrightBadges);
