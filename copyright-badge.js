@@ -1,5 +1,7 @@
 import { supabaseClient } from "./script.js";
 
+const FOUNDER_EMAILS = ["joelmario006@gmail.com"];
+
 async function applyCopyrightBadges() {
     const params = new URLSearchParams(window.location.search);
     const profileId = params.get("id");
@@ -7,6 +9,8 @@ async function applyCopyrightBadges() {
 
     const { data: { user } } = await supabaseClient.auth.getUser();
     const isOwner = user && String(user.id) === String(profileId);
+    const isFounder = user && user.email && FOUNDER_EMAILS.includes(user.email.toLowerCase());
+    const canSeeFlagged = isOwner || isFounder;
 
     const { data: flaggedVideos, error } = await supabaseClient
         .from("videos")
@@ -34,13 +38,13 @@ async function applyCopyrightBadges() {
             if (flaggedUrls.has(src) || flaggedIds.has(id)) {
                 card.dataset.copyrightHandled = "true";
 
-                // Hide flagged card completely from outside visitors
-                if (!isOwner) {
+                // Hide flagged card completely from regular visitors
+                if (!canSeeFlagged) {
                     card.style.display = "none";
                     return;
                 }
 
-                // Show neutral automated notice ONLY to the creator who owns the profile
+                // Show neutral automated notice to the profile owner & founder
                 if (getComputedStyle(card).position === "static") {
                     card.style.position = "relative";
                 }
