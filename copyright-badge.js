@@ -5,6 +5,9 @@ async function applyCopyrightBadges() {
     const profileId = params.get("id");
     if (!profileId) return;
 
+    const { data: { user } } = await supabaseClient.auth.getUser();
+    const isOwner = user && String(user.id) === String(profileId);
+
     const { data: flaggedVideos, error } = await supabaseClient
         .from("videos")
         .select("id, video_url, status")
@@ -16,17 +19,28 @@ async function applyCopyrightBadges() {
     const flaggedUrls = new Set(flaggedVideos.map((v) => v.video_url));
     const flaggedIds = new Set(flaggedVideos.map((v) => String(v.id)));
 
-    const stampBadge = () => {
+    const handleFlaggedCards = () => {
         document.querySelectorAll("video, [data-video-id]").forEach((el) => {
             const vidEl = el.tagName === "VIDEO" ? el : el.querySelector("video");
+            // Never touch the shared full-screen modal video player
+            if (vidEl && vidEl.id === "modalVideoPlayer") return;
+
             const card = el.closest("[data-video-id]") || (vidEl && vidEl.parentElement);
-            if (!card || card.dataset.copyrightBadged) return;
+            if (!card || card.dataset.copyrightHandled || card.querySelector("#modalVideoPlayer")) return;
 
             const src = vidEl ? (vidEl.getAttribute("src") || vidEl.currentSrc || "") : "";
             const id = card.dataset.videoId ? String(card.dataset.videoId) : "";
 
             if (flaggedUrls.has(src) || flaggedIds.has(id)) {
-                card.dataset.copyrightBadged = "true";
+                card.dataset.copyrightHandled = "true";
+
+                // Hide flagged card completely from outside visitors
+                if (!isOwner) {
+                    card.style.display = "none";
+                    return;
+                }
+
+                // Show neutral automated notice ONLY to the creator who owns the profile
                 if (getComputedStyle(card).position === "static") {
                     card.style.position = "relative";
                 }
@@ -36,7 +50,7 @@ async function applyCopyrightBadges() {
                 badge.style.cssText = [
                     "position: absolute",
                     "inset: 0",
-                    "background: rgba(15, 23, 42, 0.78)",
+                    "background: rgba(15, 23, 42, 0.82)",
                     "color: #f8fafc",
                     "display: flex",
                     "align-items: center",
@@ -49,16 +63,23 @@ async function applyCopyrightBadges() {
                     "line-height: 1.35",
                     "border-radius: inherit",
                     "z-index: 15",
-                    "pointer-events: none"
+                    "pointer-events: auto",
+                    "cursor: not-allowed"
                 ].join("; ");
+
+                // Prevent tapping the flagged card from opening the shared modal player
+                badge.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
 
                 card.appendChild(badge);
             }
         });
     };
 
-    stampBadge();
-    new MutationObserver(stampBadge).observe(document.body, { childList: true, subtree: true });
+    handleFlaggedCards();
+    new MutationObserver(handleFlaggedCards).observe(document.body, { childList: true, subtree: true });
 }
 
 document.addEventListener("DOMContentLoaded", applyCopyrightBadges);
