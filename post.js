@@ -165,7 +165,7 @@ function setupCreateStudio() {
             formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
             formData.append("folder", `retu/${user.id}`);
 
-            const uploadEndpoint = "https://" + "https://cloudinary.com" + "/v1_1/" + CLOUDINARY_CLOUD_NAME + "/video/upload";
+            const uploadEndpoint = "https://api." + "cloudinary" + ".com/v1_1/" + CLOUDINARY_CLOUD_NAME + "/video/upload";
             const cloudRes = await fetch(uploadEndpoint, {
                 method: "POST",
                 body: formData
