@@ -1,6 +1,8 @@
 import { supabaseClient } from "./script.js";
 
-const MAX_VIDEO_BYTES = 25 * 1024 * 1024; // 25 MB free-tier safety cap
+const MAX_VIDEO_BYTES = 25 * 1024 * 1024; // 25 MB safety cap
+const CLOUDINARY_CLOUD_NAME = "ofdzxqbj";
+const CLOUDINARY_UPLOAD_PRESET = "ml_default";
 
 function setupCreateStudio() {
     const fileInput = document.getElementById("videoFileInput");
@@ -113,7 +115,7 @@ function setupCreateStudio() {
 
     fileInput.addEventListener("change", () => {
         const files = fileInput.files;
-const file = files && files.length > 0 ? files[0] : null;
+        const file = files && files.length > 0 ? files[0] : null;
         if (!file) return;
 
         if (file.size > MAX_VIDEO_BYTES) {
@@ -157,46 +159,46 @@ const file = files && files.length > 0 ? files[0] : null;
         statusMsg.style.color = "#0066ff";
         statusMsg.textContent = "Uploading your creation...";
 
-        const ext = selectedFile.name.split(".").pop() || "mp4";
-        const filePath = `${user.id}/${Date.now()}.${ext}`;
+        try {
+            const formData = new FormData();
+            formData.append("file", selectedFile);
+            formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+            formData.append("folder", `retu/${user.id}`);
 
-        const { error: uploadError } = await supabaseClient.storage
-            .from("videos")
-            .upload(filePath, selectedFile, { contentType: selectedFile.type || "video/mp4" });
+            const cloudRes = await fetch(
+                `https://cloudinary.com{CLOUDINARY_CLOUD_NAME}/video/upload`,
+                { method: "POST", body: formData }
+            );
 
-        if (uploadError) {
+            const cloudData = await cloudRes.json();
+
+            if (!cloudRes.ok || !cloudData.secure_url) {
+                throw new Error(cloudData.error?.message || "Cloudinary upload failed");
+            }
+
+            const { error: dbError } = await supabaseClient
+                .from("videos")
+                .insert({
+                    user_id: user.id,
+                    video_url: cloudData.secure_url,
+                    caption: captionInput?.value?.trim() || ""
+                });
+
+            if (dbError) {
+                throw new Error(`Database error: ${dbError.message}`);
+            }
+
+            statusMsg.style.color = "#16a34a";
+            statusMsg.textContent = "Creation added! Returning to feed...";
+            setTimeout(() => {
+                window.location.href = "feed.html";
+            }, 900);
+        } catch (err) {
             publishBtn.disabled = false;
             publishBtn.textContent = "Add Creation";
             statusMsg.style.color = "#dc2626";
-            statusMsg.textContent = `Upload failed: ${uploadError.message}`;
-            return;
+            statusMsg.textContent = `Upload failed: ${err.message}`;
         }
-
-        const { data: publicData } = supabaseClient.storage
-            .from("videos")
-            .getPublicUrl(filePath);
-
-        const { error: dbError } = await supabaseClient
-            .from("videos")
-            .insert({
-                user_id: user.id,
-                video_url: publicData.publicUrl,
-                caption: captionInput?.value?.trim() || ""
-            });
-
-        if (dbError) {
-            publishBtn.disabled = false;
-            publishBtn.textContent = "Add Creation";
-            statusMsg.style.color = "#dc2626";
-            statusMsg.textContent = `Database error: ${dbError.message}`;
-            return;
-        }
-
-        statusMsg.style.color = "#16a34a";
-        statusMsg.textContent = "Creation added! Returning to feed...";
-        setTimeout(() => {
-            window.location.href = "feed.html";
-        }, 900);
     });
 }
 
