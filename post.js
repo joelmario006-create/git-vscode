@@ -1,3 +1,4 @@
+import { showUploadLimitModal } from "./upload-limit-modal.js";
 import { supabaseClient } from "./script.js";
 
 const MAX_VIDEO_BYTES = 25 * 1024 * 1024; // 25 MB free-tier safety cap
