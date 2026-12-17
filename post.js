@@ -1,4 +1,4 @@
-import { showUploadLimitModal } from "./upload-limit-modal.js";
+
 import { supabaseClient } from "./script.js";
 
 const MAX_VIDEO_MB = 20;

@@ -1,6 +1,8 @@
+import { showUploadLimitModal } from "./upload-limit-modal.js";
 import { supabaseClient } from "./script.js";
 
-const MAX_BYTES = 20 * 1024 * 1024; // 20 MB strict limit
+const MAX_MB = 20;
+const MAX_BYTES = MAX_MB * 1024 * 1024; // 20 MB strict limit
 const MAX_POSTS_PER_DAY = 3;
 const BANNED_WATERMARK_KEYWORDS = [
     "tiktok", "snaptik", "ssstik", "tikmate", "musically",
@@ -52,8 +54,9 @@ function initPostRestrictions() {
 
     // 1. Enforce 20 MB limit & block social watermark filenames immediately on file selection
     if (fileInput) {
-        fileInput.addEventListener("change", () => {
+        fileInput.addEventListener("change", async (e) => {
             if (dailyLimitReached) {
+                e.stopImmediatePropagation();
                 alert("Daily limit reached: you can only post up to 3 videos per day on Retu. Please try again tomorrow!");
                 fileInput.value = "";
                 return;
@@ -63,14 +66,16 @@ function initPostRestrictions() {
             if (!file) return;
 
             if (file.size > MAX_BYTES) {
+                e.stopImmediatePropagation();
                 const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
-                alert(`Video is too large (${sizeMb} MB). Maximum allowed size on Retu is 20 MB.`);
                 fileInput.value = "";
+                await showUploadLimitModal(sizeMb, MAX_MB);
                 return;
             }
 
             const matchedWatermark = hasWatermarkFilename(file.name);
             if (matchedWatermark) {
+                e.stopImmediatePropagation();
                 alert(`Videos downloaded from other social media platforms (${matchedWatermark}) or carrying watermarks are not allowed on Retu. Please upload your own original video.`);
                 fileInput.value = "";
             }
@@ -126,7 +131,8 @@ function initPostRestrictions() {
                 e.preventDefault();
                 e.stopPropagation();
                 e.stopImmediatePropagation();
-                alert("Maximum video size is 20 MB.");
+                const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+                showUploadLimitModal(sizeMb, MAX_MB);
                 return;
             }
             const wm = hasWatermarkFilename(file.name);
