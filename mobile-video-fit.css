@@ -25,7 +25,7 @@
         justify-content: center !important;
     }
 
-    /* Unified Tall Rounded Cinema Frame — consistent across every swipe */
+    /* Unified Tall Rounded Cinema Frame — identical dimensions on every swipe */
     .video-slide > div:first-child,
     .video-card {
         position: relative !important;
@@ -35,15 +35,27 @@
         margin: 0 !important;
         padding: 0 !important;
         border-radius: 22px !important;
-        background:
-            radial-gradient(circle at 50% 28%, rgba(29, 78, 216, 0.24) 0%, rgba(15, 23, 42, 0.55) 55%, #040814 100%) !important;
+        background: #060b19 !important;
         border: 1px solid rgba(255, 255, 255, 0.12) !important;
         box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
         overflow: hidden !important;
     }
 
-    /* Single Video Only — 100% uncropped text & smooth playback */
-    .video-slide video {
+    /* Ambient Blurred Glow Layer (fills top/bottom for square & wide clips) */
+    .retu-ambient-bg {
+        position: absolute !important;
+        inset: -14% !important;
+        width: 128% !important;
+        height: 128% !important;
+        object-fit: cover !important;
+        filter: blur(32px) brightness(0.42) saturate(1.35) !important;
+        transform: scale(1.1) !important;
+        pointer-events: none !important;
+        z-index: 0 !important;
+    }
+
+    /* Crisp Foreground Video — full width, 100% uncropped text & edges */
+    .video-slide video:not(.retu-ambient-bg) {
         position: relative !important;
         z-index: 1 !important;
         width: 100% !important;
