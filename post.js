@@ -1,7 +1,8 @@
 import { showUploadLimitModal } from "./upload-limit-modal.js";
 import { supabaseClient } from "./script.js";
 
-const MAX_VIDEO_BYTES = 25 * 1024 * 1024; // 25 MB free-tier safety cap
+const MAX_VIDEO_MB = 20;
+const MAX_VIDEO_BYTES = MAX_VIDEO_MB * 1024 * 1024; // 20 MB upload cap
 
 function setupCreateStudio() {
     const fileInput = document.getElementById("videoFileInput");
@@ -112,17 +113,17 @@ function setupCreateStudio() {
         });
     }
 
-    fileInput.addEventListener("change", () => {
+    fileInput.addEventListener("change", async () => {
         const files = fileInput.files;
-const file = files && files.length > 0 ? files[0] : null;
+        const file = files && files.length > 0 ? files[0] : null;
         if (!file) return;
 
         if (file.size > MAX_VIDEO_BYTES) {
-            statusMsg.style.color = "#dc2626";
-            statusMsg.textContent = "Keep videos under 25 MB for fast loading.";
+            const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
             fileInput.value = "";
             selectedFile = null;
             updateButtonStates(false);
+            await showUploadLimitModal(sizeMB, MAX_VIDEO_MB);
             return;
         }
 
