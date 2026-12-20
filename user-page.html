@@ -154,6 +154,7 @@
                 <h1 id="pageDisplayName">Creator</h1>
                 <div id="pageUsername" class="profile-username">@user</div>
                 <p id="pageBio" class="profile-bio"></p>
+                
             </div>
         </div>
 
@@ -176,41 +177,47 @@
         <p id="emptyState" class="empty-state">No creations yet.</p>
     </div>
 
+    <button type="button" id="closeProfileModalBtn" style="background: none; border: none; color: #ffffff; cursor: pointer; padding: 8px;">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 19L8 12L15 5"></path>
+  </svg>
+</button>
+
+    
     <!-- Creator Video Inspection Modal -->
-    <div id="profileVideoModal" style="display: none; position: fixed; inset: 0; background: #0b0e14; z-index: 9999; flex-direction: column; align-items: center; justify-content: center; padding: 16px;">
-        <div style="width: 100%; max-width: 420px; display: flex; align-items: center;">
-            <button type="button" id="closeProfileModalBtn" style="background: none; border: none; color: #ffffff; cursor: pointer; padding: 8px;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M15 19L8 12L15 5"></path>
-                </svg>
-            </button>
-        </div>
+<div id="profileVideoModal" style="display: none; position: fixed; inset: 0; background: #0b0e14; z-index: 9999; flex-direction: column; align-items: center; justify-content: center; padding: 16px;">
+  <div style="width: 100%; max-width: 420px; display: flex; align-items: center;">
+    <button type="button" id="closeProfileModalBtn" style="background: none; border: none; color: #ffffff; cursor: pointer; padding: 8px;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 19L8 12L15 5"></path>
+      </svg>
+    </button>
+  </div>
 
-        <div style="position: relative; width: 100%; max-width: 420px; max-height: 62vh;">
-            <video id="modalVideoPlayer" playsinline loop style="width: 100%; max-height: 62vh; object-fit: contain; cursor: pointer;"></video>
+  <div style="position: relative; width: 100%; max-width: 420px; max-height: 62vh;">
+    <video id="modalVideoPlayer" playsinline loop style="width: 100%; max-height: 62vh; object-fit: contain; cursor: pointer;"></video>
 
-            <div id="modalLikeBox" class="modal-like-box">
-                <svg id="modalLikeHeart" class="modal-like-heart" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                </svg>
-                <span id="modalLikeCount" class="modal-like-count">0</span>
+    <div id="modalLikeBox" class="modal-like-box">
+  <svg id="modalLikeHeart" class="modal-like-heart" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+  </svg>
+  <span id="modalLikeCount" class="modal-like-count">0</span>
+</div>
+
+        <div style="width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                <p id="modalVideoCaption" style="color: #ffffff; font-size: 15px; line-height: 1.4; margin: 0; flex: 1; word-break: break-word;"></p>
+                <button type="button" id="modalDeleteBtn" title="Delete creation" style="display: none; background: transparent; border: none; border-left: 1px solid rgba(255,255,255,0.22); padding: 4px 4px 4px 14px; color: #ffffff; cursor: pointer; align-items: center; justify-content: center;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                    </svg>
+                </button>
             </div>
-
-            <div style="width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px;">
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-                    <p id="modalVideoCaption" style="color: #ffffff; font-size: 15px; line-height: 1.4; margin: 0; flex: 1; word-break: break-word;"></p>
-                    <button type="button" id="modalDeleteBtn" title="Delete creation" style="display: none; background: transparent; border: none; border-left: 1px solid rgba(255,255,255,0.22); padding: 4px 4px 4px 14px; color: #ffffff; cursor: pointer; align-items: center; justify-content: center;">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="3 6 5 6 21 6"></polyline>
-                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                            <path d="M10 11v6"></path>
-                            <path d="M14 11v6"></path>
-                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-                        </svg>
-                    </button>
-                </div>
-                <input type="range" id="modalVideoScrubber" min="0" max="100" value="0" step="0.1" style="width: 100%; height: 4px; accent-color: #ef4444; cursor: pointer;">
-            </div>
+            <input type="range" id="modalVideoScrubber" min="0" max="100" value="0" step="0.1" style="width: 100%; height: 4px; accent-color: #ef4444; cursor: pointer;">
         </div>
     </div>
 
@@ -225,7 +232,7 @@
     <script type="module" src="user-page-heart-align.js"></script>
     <script type="module" src="copyright-badge.js"></script>
     <script type="module" src="delete-creation-modal.js"></script>
-
+    </body>
     <script type="module">
         import { supabaseClient } from "./script.js";
         import { showDeleteCreationModal } from "./delete-creation-modal.js";
@@ -248,6 +255,147 @@
                 window.location.href = "feed.html";
                 return;
             }
+
+            const { data: profile } = await supabaseClient
+                .from("profiles")
+                .select("*")
+                .eq("id", targetUserId)
+                .maybeSingle();
+
+            document.getElementById("pageDisplayName").textContent = profile?.display_name || "Creator";
+            document.getElementById("pageUsername").textContent = "@" + (profile?.username || "user");
+            document.getElementById("pageBio").textContent = profile?.bio || "";
+
+            if (profile?.color) {
+                document.getElementById("pageColorAvatar").style.backgroundColor = profile.color;
+            }
+
+            const [{ count: followingCount }, { count: followerCount }] = await Promise.all([
+                supabaseClient
+                    .from("follows")
+                    .select("*", { count: "exact", head: true })
+                    .eq("follower_id", targetUserId),
+                supabaseClient
+                    .from("follows")
+                    .select("*", { count: "exact", head: true })
+                    .eq("following_id", targetUserId)
+            ]);
+
+            document.getElementById("followingCount").textContent = followingCount || 0;
+            document.getElementById("followersCount").textContent = followerCount || 0;
+
+          const { data: creations, error } = await supabaseClient
+            .from("videos")
+            .select("*")
+            .eq("user_id", targetUserId);
+
+
+            const grid = document.getElementById("creationsGrid");
+            const emptyState = document.getElementById("emptyState");
+            grid.replaceChildren();
+
+            if (error || !creations || creations.length === 0) {
+                emptyState.style.display = "block";
+                document.getElementById("creationCount").textContent = "0";
+                return;
+            }
+
+            emptyState.style.display = "none";
+            document.getElementById("creationCount").textContent = String(creations.length);
+
+            creations.forEach((creation) => {
+                const card = document.createElement("div");
+                card.className = "creation-card";
+
+                const video = document.createElement("video");
+                video.src = creation.video_url;
+                video.muted = true;
+                video.loop = true;
+                video.playsInline = true;
+                video.preload = "metadata";
+
+                const playOverlay = document.createElement("div");
+                playOverlay.className = "center-play-overlay";
+                playOverlay.innerHTML = '<div class="center-play-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l9 6-9 6V6z" fill="#ffffff" stroke="#ffffff" stroke-linejoin="round"/></svg></div>';
+
+                const viewsBadge = document.createElement("div");
+                viewsBadge.className = "views-badge";
+                viewsBadge.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg><span>' + formatViews(creation.views) + "</span>";
+
+                card.append(video, playOverlay, viewsBadge);
+                card.addEventListener("click", () => openCreationModal(creation));
+                grid.appendChild(card);
+            });
+
+            function openCreationModal(creation) {
+                const modal = document.getElementById("profileVideoModal");
+                const player = document.getElementById("modalVideoPlayer");
+                const caption = document.getElementById("modalVideoCaption");
+                const likeCount = document.getElementById("modalLikeCount");
+                const deleteBtn = document.getElementById("modalDeleteBtn");
+
+                player.src = creation.video_url;
+                caption.textContent = creation.caption || "";
+                likeCount.textContent = formatViews(creation.likes || 0);
+
+                if (loggedInUser && loggedInUser.id === targetUserId) {
+                    deleteBtn.style.display = "flex";
+                    deleteBtn.onclick = async () => {
+                        const confirmed = await showDeleteCreationModal();
+                        if (!confirmed) return;
+                        const { error: deleteError } = await supabaseClient.from("videos")
+                        .delete().eq
+                        ("id", creation.id);
+                        if (!deleteError) {
+                            closeCreationModal();
+                            loadCreatorPage();
+                        }
+                    };
+                } else {
+                    deleteBtn.style.display = "none";
+                    deleteBtn.onclick = null;
+                }
+
+                modal.style.display = "flex";
+                document.body.style.overflow = "hidden";
+                player.play().catch(() => {});
+            }
+
+            function closeCreationModal() {
+                const modal = document.getElementById("profileVideoModal");
+                const player = document.getElementById("modalVideoPlayer");
+                player.pause();
+                player.removeAttribute("src");
+                player.load();
+                modal.style.display = "none";
+                document.body.style.overflow = "";
+            }
+
+            document.getElementById("closeModalBtn").onclick = closeCreationModal;
+
+            const player = document.getElementById("modalVideoPlayer");
+            const scrubber = document.getElementById("modalVideoScrubber");
+
+            player.onclick = () => {
+                if (player.paused) player.play().catch(() => {});
+                else player.pause();
+            };
+
+            player.ontimeupdate = () => {
+                if (Number.isFinite(player.duration) && player.duration > 0) {
+                    scrubber.value = String((player.currentTime / player.duration) * 100);
+                }
+            };
+
+            scrubber.oninput = () => {
+                if (Number.isFinite(player.duration) && player.duration > 0) {
+                    player.currentTime = (Number(scrubber.value) / 100) * player.duration;
+                }
+            };
+
+            document.getElementById("profileVideoModal").onclick = (event) => {
+                if (event.target === event.currentTarget) closeCreationModal();
+            };
         }
 
         loadCreatorPage();
