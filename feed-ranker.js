@@ -1,4 +1,4 @@
-// feed-ranker.js — Sorts Retu's feed: Proven Grinders -> Trusted Spotlight -> Remaining -> Active Test Slots
+// feed-ranker.js — Sorts Retu's feed: Grinders -> Spotlight -> Cooldown Spotlight -> Remaining -> Active Test Slots
 
 import { supabaseClient } from "./script.js";
 
@@ -37,6 +37,7 @@ async function sortFeedByQuality() {
 
     const grinders = [];
     const spotlight = [];
+    const cooldownSpotlight = [];
     const remaining = [];
     const testing = [];
 
@@ -45,6 +46,7 @@ async function sortFeedByQuality() {
         if (tier === "buried") continue;
         if (tier === "grinder") { grinders.push(video); continue; }
         if (tier === "spotlight") { spotlight.push(video); continue; }
+        if (tier === "cooldown_spotlight") { cooldownSpotlight.push(video); continue; }
         if (tier === "remaining") { remaining.push(video); continue; }
 
         const history = byUser.get(video.user_id) || [];
@@ -58,9 +60,10 @@ async function sortFeedByQuality() {
     const byLikesDesc = (a, b) => (Number(b.likes) || 0) - (Number(a.likes) || 0);
     grinders.sort(byLikesDesc);
     spotlight.sort(byLikesDesc);
+    cooldownSpotlight.sort(byLikesDesc);
     remaining.sort(byLikesDesc);
 
-    const primary = [...grinders, ...spotlight, ...remaining];
+    const primary = [...grinders, ...spotlight, ...cooldownSpotlight, ...remaining];
     const ordered = [];
     let tIdx = 0;
 
