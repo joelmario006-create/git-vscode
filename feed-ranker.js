@@ -1,4 +1,4 @@
-// feed-ranker.js — Sorts Retu's feed: Grinders -> Spotlight -> Cooldown Spotlight -> Remaining -> Active Test Slots
+// feed-ranker.js — Sorts Retu's feed: Grinders -> Spotlight -> Cooldown Spotlight -> Remaining -> Active Test & Catch-Up Slots
 
 import { supabaseClient } from "./script.js";
 
@@ -42,7 +42,9 @@ async function sortFeedByQuality() {
     const testing = [];
 
     for (const video of videos) {
-        const tier = profileMap.get(video.user_id)?.creator_tier || "testing";
+        const profile = profileMap.get(video.user_id) || {};
+        const tier = profile.creator_tier || "testing";
+
         if (tier === "buried") continue;
         if (tier === "grinder") { grinders.push(video); continue; }
         if (tier === "spotlight") { spotlight.push(video); continue; }
@@ -50,8 +52,20 @@ async function sortFeedByQuality() {
         if (tier === "remaining") { remaining.push(video); continue; }
 
         const history = byUser.get(video.user_id) || [];
+
+        if (tier === "catch_up" && profile.flagged_at) {
+            const flaggedMs = new Date(profile.flagged_at).getTime();
+            const postBury = history.filter((item) => new Date(item.created_at).getTime() > flaggedMs);
+            const idx = postBury.findIndex((item) => item.id === video.id);
+            if (idx === -1 || idx > 2) continue;
+
+            const cap = idx === 0 ? 20 : idx === 1 ? 15 : 10;
+            if ((Number(video.views) || 0) < cap) testing.push(video);
+            continue;
+        }
+
         const idx = history.findIndex((item) => item.id === video.id);
-        if (idx > 2) continue;
+        if (idx === -1 || idx > 2) continue;
 
         const cap = idx === 0 ? 20 : idx === 1 ? 15 : 10;
         if ((Number(video.views) || 0) < cap) testing.push(video);

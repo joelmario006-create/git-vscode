@@ -1,4 +1,4 @@
-// test-evaluator.js — Test-Window Tracker, Auto-Spotlight Fast-Track & Top-2-of-3 Evaluator
+// test-evaluator.js — Test-Window Tracker, 10-Day Grinder Split & Catch-Up Re-Test Evaluator
 
 import { supabaseClient } from "./script.js";
 
@@ -13,13 +13,26 @@ function videoScore(v) {
     return (stops * 1) + (likes * 3) + (follows * 5);
 }
 
-function getTestCap(videoId, firstThree) {
-    const idx = firstThree.findIndex((v) => String(v.id) === String(videoId));
+// Picks the 3 videos currently under test:
+// - 'testing': first 3 uploads
+// - 'catch_up': first 3 uploads posted AFTER they were buried (ignoring their failed first 3)
+function getActiveTestBatch(profile, userVideos) {
+    const tier = profile.creator_tier || "testing";
+    if (tier === "catch_up" && profile.flagged_at) {
+        const flaggedMs = new Date(profile.flagged_at).getTime();
+        const postBury = userVideos.filter((v) => new Date(v.created_at).getTime() > flaggedMs);
+        return postBury.slice(0, 3);
+    }
+    return userVideos.slice(0, 3);
+}
+
+function getTestCap(videoId, batch) {
+    const idx = batch.findIndex((v) => String(v.id) === String(videoId));
     if (idx === -1) return 0;
     if (idx === 0) return 20;
-    const post1Good = videoScore(firstThree[0]) >= 8;
+    const post1Good = videoScore(batch[0]) >= 8;
     if (idx === 1) return post1Good ? 20 : 15;
-    const post2Good = videoScore(firstThree[1]) >= 8;
+    const post2Good = videoScore(batch[1]) >= 8;
     return (!post1Good && !post2Good) ? 10 : 15;
 }
 
@@ -32,14 +45,23 @@ async function recordTestSignal(videoId, type) {
 
     if (!video || !video.user_id) return;
 
+    const { data: profile } = await supabaseClient
+        .from("profiles")
+        .select("id, creator_tier, flagged_at")
+        .eq("id", video.user_id)
+        .maybeSingle();
+
+    const tier = profile?.creator_tier || "testing";
+    if (tier !== "testing" && tier !== "catch_up") return;
+
     const { data: userVideos } = await supabaseClient
         .from("videos")
         .select("id, created_at, test_scroll_stops, test_likes, test_follows")
         .eq("user_id", video.user_id)
-        .order("created_at", { ascending: true })
-        .limit(3);
+        .order("created_at", { ascending: true });
 
-    const cap = getTestCap(video.id, userVideos || []);
+    const batch = getActiveTestBatch(profile, userVideos || []);
+    const cap = getTestCap(video.id, batch);
     const currentTestViews = Number(video.test_views) || 0;
     if (cap === 0 || currentTestViews >= cap) return;
 
@@ -79,37 +101,39 @@ export async function evaluateAllCreators() {
         const list = byUser.get(profile.id) || [];
         const tier = profile.creator_tier || "testing";
 
-        // 1. Evaluate new 'testing' creators (with instant Auto-Spotlight fast-track)
-        if (tier === "testing" && list.length > 0) {
-            const firstThree = list.slice(0, 3);
-            const scores = firstThree.map(videoScore);
-            const maxSingleScore = Math.max(...scores);
-            const allThreeStrong = firstThree.length >= 3 && scores.every((s) => s >= 9);
+        // 1. Evaluate 'testing' OR 'catch_up' creators across their active 3-video test batch
+        if ((tier === "testing" || tier === "catch_up") && list.length > 0) {
+            const batch = getActiveTestBatch(profile, list);
+            if (batch.length === 0) continue;
 
-            // FAST-TRACK: 1 standout viral test video (16+ pts) OR 3/3 strong videos -> Auto Spotlight!
+            const scores = batch.map(videoScore);
+            const maxSingleScore = Math.max(...scores);
+            const allThreeStrong = batch.length >= 3 && scores.every((s) => s >= 9);
+
+            // Fast-track breakout hits: 'catch_up' goes straight to 'grinder', 'testing' goes to 'spotlight'
             if (maxSingleScore >= 16 || allThreeStrong) {
                 await supabaseClient
                     .from("profiles")
                     .update({
-                        creator_tier: "spotlight",
+                        creator_tier: tier === "catch_up" ? "grinder" : "spotlight",
                         test_passes: allThreeStrong ? 3 : 2,
-                        review_bucket: "auto_spotlight",
+                        review_bucket: tier === "catch_up" ? "auto_grinder" : "auto_spotlight",
                         flagged_at: new Date().toISOString()
                     })
                     .eq("id", profile.id);
                 continue;
             }
 
-            if (firstThree.length < 3) continue;
+            if (batch.length < 3) continue;
 
             const cap0 = 20;
             const cap1 = scores[0] >= 8 ? 20 : 15;
             const cap2 = (scores[0] < 8 && scores[1] < 8) ? 10 : 15;
 
             const finished =
-                Math.max(Number(firstThree[0].test_views) || 0, Number(firstThree[0].views) || 0) >= cap0 &&
-                Math.max(Number(firstThree[1].test_views) || 0, Number(firstThree[1].views) || 0) >= cap1 &&
-                Math.max(Number(firstThree[2].test_views) || 0, Number(firstThree[2].views) || 0) >= cap2;
+                Math.max(Number(batch[0].test_views) || 0, Number(batch[0].views) || 0) >= cap0 &&
+                Math.max(Number(batch[1].test_views) || 0, Number(batch[1].views) || 0) >= cap1 &&
+                Math.max(Number(batch[2].test_views) || 0, Number(batch[2].views) || 0) >= cap2;
 
             const topTwoScore = [...scores]
                 .sort((a, b) => b - a)
@@ -118,27 +142,38 @@ export async function evaluateAllCreators() {
 
             if (!finished && topTwoScore < 18) continue;
 
-            const updates = {
-                flagged_at: new Date().toISOString(),
-                test_passes: topTwoScore >= 18 ? 2 : topTwoScore >= 8 ? 1 : 0,
-                creator_tier: topTwoScore >= 18 ? "testing" : topTwoScore >= 8 ? "remaining" : "buried",
-                review_bucket: topTwoScore >= 18 ? "2_of_3_review" : topTwoScore >= 8 ? "1_of_3_remaining" : "0_of_3_quitter"
-            };
-
-            await supabaseClient.from("profiles").update(updates).eq("id", profile.id);
+            if (tier === "catch_up") {
+                const updates = {
+                    test_passes: topTwoScore >= 18 ? 2 : topTwoScore >= 8 ? 1 : 0,
+                    creator_tier: topTwoScore >= 18 ? "catch_up" : topTwoScore >= 8 ? "remaining" : "buried",
+                    review_bucket: topTwoScore >= 18 ? "catch_up_2_of_3_review" : topTwoScore >= 8 ? "1_of_3_remaining" : "0_of_3_quitter"
+                };
+                await supabaseClient.from("profiles").update(updates).eq("id", profile.id);
+            } else {
+                const updates = {
+                    flagged_at: new Date().toISOString(),
+                    test_passes: topTwoScore >= 18 ? 2 : topTwoScore >= 8 ? 1 : 0,
+                    creator_tier: topTwoScore >= 18 ? "testing" : topTwoScore >= 8 ? "remaining" : "buried",
+                    review_bucket: topTwoScore >= 18 ? "2_of_3_review" : topTwoScore >= 8 ? "1_of_3_remaining" : "0_of_3_quitter"
+                };
+                await supabaseClient.from("profiles").update(updates).eq("id", profile.id);
+            }
         }
 
-        // 2. Separate Consistent Grinders (3+ posts over 6-12+ days despite 0 views) from Quitters
+        // 2. After 10 full days of being buried, separate Consistent Grinders from Quitters
         if (tier === "buried" && profile.flagged_at) {
             const flaggedMs = new Date(profile.flagged_at).getTime();
             const postFlagUploads = list.filter((v) => new Date(v.created_at).getTime() > flaggedMs);
             const daysFlagged = (Date.now() - flaggedMs) / (1000 * 60 * 60 * 24);
 
-            if (postFlagUploads.length >= 3 && daysFlagged >= 6 && profile.review_bucket !== "0_of_3_grinder") {
-                await supabaseClient
-                    .from("profiles")
-                    .update({ review_bucket: "0_of_3_grinder" })
-                    .eq("id", profile.id);
+            if (daysFlagged >= 10) {
+                const targetBucket = postFlagUploads.length >= 3 ? "0_of_3_grinder" : "0_of_3_quitter";
+                if (profile.review_bucket !== targetBucket) {
+                    await supabaseClient
+                        .from("profiles")
+                        .update({ review_bucket: targetBucket })
+                        .eq("id", profile.id);
+                }
             }
         }
     }
