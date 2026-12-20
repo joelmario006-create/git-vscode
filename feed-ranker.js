@@ -43,7 +43,7 @@ async function sortFeedByQuality() {
 
     for (const video of videos) {
         const profile = profileMap.get(video.user_id) || {};
-        const tier = profile.creator_tier || "testing";
+        const tier = (profile.creator_tier || "testing").trim().toLowerCase();
 
         if (tier === "buried") continue;
         if (tier === "grinder") { grinders.push(video); continue; }
@@ -53,12 +53,10 @@ async function sortFeedByQuality() {
 
         const history = byUser.get(video.user_id) || [];
 
-        if (tier === "catch_up" && profile.flagged_at) {
-            const flaggedMs = new Date(profile.flagged_at).getTime();
-            const postBury = history.filter((item) => new Date(item.created_at).getTime() > flaggedMs);
-            const idx = postBury.findIndex((item) => item.id === video.id);
-            if (idx === -1 || idx > 2) continue;
-
+        if (tier === "catch_up") {
+            const recentThree = history.slice(-3);
+            const idx = recentThree.findIndex((item) => item.id === video.id);
+            if (idx === -1) continue;
             const cap = idx === 0 ? 20 : idx === 1 ? 15 : 10;
             if ((Number(video.views) || 0) < cap) testing.push(video);
             continue;
@@ -108,19 +106,37 @@ async function sortFeedByQuality() {
         }
         container.appendChild(slide);
     });
+
+    container.scrollTo({ top: 0, behavior: "instant" });
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+function initFeedRanker() {
     const container = document.querySelector(".scroll-container");
     if (!container) return;
 
     let done = false;
-    const obs = new MutationObserver(() => {
+    const runOnce = () => {
         if (!done && container.querySelector(".video-slide")) {
             done = true;
-            obs.disconnect();
             sortFeedByQuality();
         }
-    });
-    obs.observe(container, { childList: true });
-});
+    };
+
+    // Run immediately if Videos.js already rendered slides, otherwise wait for them
+    runOnce();
+    if (!done) {
+        const obs = new MutationObserver(() => {
+            if (container.querySelector(".video-slide")) {
+                obs.disconnect();
+                runOnce();
+            }
+        });
+        obs.observe(container, { childList: true });
+    }
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initFeedRanker);
+} else {
+    initFeedRanker();
+}
