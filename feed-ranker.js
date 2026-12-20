@@ -1,4 +1,4 @@
-// feed-ranker.js — Sorts Retu's feed: Grinders -> Spotlight -> Cooldown Spotlight -> Remaining -> Active Test & Catch-Up Slots
+// feed-ranker.js — Sorts Retu's feed with clear diagnostic logging
 
 import { supabaseClient } from "./script.js";
 
@@ -16,13 +16,15 @@ async function sortFeedByQuality() {
     }
 
     const ids = [...slideMap.keys()];
-    if (ids.length === 0) return;
-
-    const { data: videos } = await supabaseClient.from("videos").select("*").in("id", ids);
-    if (!videos || videos.length === 0) return;
+    const { data: videos, error: vidErr } = await supabaseClient.from("videos").select("*").in("id", ids);
+    if (vidErr || !videos) {
+        console.warn("[FeedRanker] Videos fetch error:", vidErr);
+        return;
+    }
 
     const userIds = [...new Set(videos.map((v) => v.user_id).filter(Boolean))];
-    const { data: profiles } = await supabaseClient.from("profiles").select("*").in("id", userIds);
+    const { data: profiles, error: profErr } = await supabaseClient.from("profiles").select("*").in("id", userIds);
+    console.log("[FeedRanker] Profiles fetched:", profiles, "Error:", profErr);
 
     const profileMap = new Map((profiles || []).map((p) => [p.id, p]));
     const byUser = new Map();
@@ -52,22 +54,14 @@ async function sortFeedByQuality() {
         if (tier === "remaining") { remaining.push(video); continue; }
 
         const history = byUser.get(video.user_id) || [];
-
-        if (tier === "catch_up") {
-            const recentThree = history.slice(-3);
-            const idx = recentThree.findIndex((item) => item.id === video.id);
-            if (idx === -1) continue;
-            const cap = idx === 0 ? 20 : idx === 1 ? 15 : 10;
-            if ((Number(video.views) || 0) < cap) testing.push(video);
-            continue;
-        }
-
         const idx = history.findIndex((item) => item.id === video.id);
         if (idx === -1 || idx > 2) continue;
 
         const cap = idx === 0 ? 20 : idx === 1 ? 15 : 10;
         if ((Number(video.views) || 0) < cap) testing.push(video);
     }
+
+    console.log("[FeedRanker] Counts -> Grinder:", grinders.length, "Spotlight:", spotlight.length, "Remaining:", remaining.length, "Testing:", testing.length);
 
     const byLikesDesc = (a, b) => (Number(b.likes) || 0) - (Number(a.likes) || 0);
     grinders.sort(byLikesDesc);
@@ -122,7 +116,6 @@ function initFeedRanker() {
         }
     };
 
-    // Run immediately if Videos.js already rendered slides, otherwise wait for them
     runOnce();
     if (!done) {
         const obs = new MutationObserver(() => {
