@@ -1,4 +1,4 @@
-// test-evaluator.js — Lightweight Test-Window Tracker & Flexible 18-Point Top-2-of-3 Evaluator
+// test-evaluator.js — Test-Window Tracker, Auto-Spotlight Fast-Track & Top-2-of-3 Evaluator
 
 import { supabaseClient } from "./script.js";
 
@@ -79,21 +79,39 @@ export async function evaluateAllCreators() {
         const list = byUser.get(profile.id) || [];
         const tier = profile.creator_tier || "testing";
 
-        // 1. Evaluate new 'testing' creators across their best 2 of first 3 posts
-        if (tier === "testing" && list.length >= 3) {
+        // 1. Evaluate new 'testing' creators (with instant Auto-Spotlight fast-track)
+        if (tier === "testing" && list.length > 0) {
             const firstThree = list.slice(0, 3);
+            const scores = firstThree.map(videoScore);
+            const maxSingleScore = Math.max(...scores);
+            const allThreeStrong = firstThree.length >= 3 && scores.every((s) => s >= 9);
+
+            // FAST-TRACK: 1 standout viral test video (16+ pts) OR 3/3 strong videos -> Auto Spotlight!
+            if (maxSingleScore >= 16 || allThreeStrong) {
+                await supabaseClient
+                    .from("profiles")
+                    .update({
+                        creator_tier: "spotlight",
+                        test_passes: allThreeStrong ? 3 : 2,
+                        review_bucket: "auto_spotlight",
+                        flagged_at: new Date().toISOString()
+                    })
+                    .eq("id", profile.id);
+                continue;
+            }
+
+            if (firstThree.length < 3) continue;
+
             const cap0 = 20;
-            const cap1 = videoScore(firstThree[0]) >= 8 ? 20 : 15;
-            const cap2 = (videoScore(firstThree[0]) < 8 && videoScore(firstThree[1]) < 8) ? 10 : 15;
+            const cap1 = scores[0] >= 8 ? 20 : 15;
+            const cap2 = (scores[0] < 8 && scores[1] < 8) ? 10 : 15;
 
             const finished =
                 Math.max(Number(firstThree[0].test_views) || 0, Number(firstThree[0].views) || 0) >= cap0 &&
                 Math.max(Number(firstThree[1].test_views) || 0, Number(firstThree[1].views) || 0) >= cap1 &&
                 Math.max(Number(firstThree[2].test_views) || 0, Number(firstThree[2].views) || 0) >= cap2;
 
-            // Drop worst 1 video -> score top 2 videos (1 pt/stop + 3 pts/like + 5 pts/follow)
-            const topTwoScore = firstThree
-                .map(videoScore)
+            const topTwoScore = [...scores]
                 .sort((a, b) => b - a)
                 .slice(0, 2)
                 .reduce((sum, s) => sum + s, 0);
