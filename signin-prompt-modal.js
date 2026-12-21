@@ -1,6 +1,8 @@
-// signin-prompt-modal.js — Matches Retu's clean dark frosted-glass modal with tailored copy for each action
+// signin-prompt-modal.js — Mobile-safe dark frosted-glass modal with tailored copy
 
 (function initSignInPromptModal() {
+    let openedAt = 0;
+
     function getTailoredCopy(rawText) {
         const lower = rawText.toLowerCase();
 
@@ -43,7 +45,7 @@
                 align-items: center;
                 justify-content: center;
                 padding: 20px;
-                z-index: 999999;
+                z-index: 2147483647;
                 font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
             }
             #retuSignInModalCard {
@@ -84,7 +86,7 @@
                 font-weight: 700;
                 color: #38bdf8;
                 cursor: pointer;
-                padding: 6px 12px;
+                padding: 8px 14px;
                 border-radius: 8px;
             }
             #retuSignInOkBtn:active {
@@ -113,16 +115,22 @@
             `;
             document.body.appendChild(backdrop);
 
-            const close = () => {
+            const close = (e) => {
+                if (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                if (Date.now() - openedAt < 250) return; // Ignore ghost click from the tap that opened it
                 backdrop.style.display = "none";
             };
 
             backdrop.addEventListener("click", (e) => {
-                if (e.target === backdrop) close();
+                if (e.target === backdrop) close(e);
             });
             backdrop.querySelector("#retuSignInOkBtn").addEventListener("click", close);
         }
 
+        openedAt = Date.now();
         backdrop.querySelector("#retuSignInModalTitle").textContent = copy.title;
         backdrop.querySelector("#retuSignInModalText").textContent = copy.body;
         backdrop.style.display = "flex";
