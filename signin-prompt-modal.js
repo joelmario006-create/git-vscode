@@ -129,7 +129,7 @@
     }
 
     const nativeAlert = window.alert.bind(window);
-    window.alert = function (msg) {
+    const customAlert = function (msg) {
         const text = String(msg || "");
         if (/sign in/i.test(text)) {
             showSignInModal(text);
@@ -137,4 +137,7 @@
         }
         nativeAlert(msg);
     };
+
+    window.alert = customAlert;
+    globalThis.alert = customAlert;
 })();
