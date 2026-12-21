@@ -1,6 +1,27 @@
-// spotlight-sorter.js — Standalone, zero-risk feed tier sorter (keeps videos.js 100% untouched)
+// spotlight-sorter.js — Standalone feed sorter with natural probability placement for Spotlight
 
 import { supabaseClient } from "./script.js";
+
+function interleaveByUser(entries) {
+    const buckets = new Map();
+    for (const item of entries) {
+        const key = item.userId || "unknown";
+        if (!buckets.has(key)) buckets.set(key, []);
+        buckets.get(key).push(item);
+    }
+    const mixed = [];
+    let added = true;
+    while (added) {
+        added = false;
+        for (const list of buckets.values()) {
+            if (list.length > 0) {
+                mixed.push(list.shift());
+                added = true;
+            }
+        }
+    }
+    return mixed;
+}
 
 async function reorderSlidesByTier() {
     const container = document.querySelector(".scroll-container");
@@ -9,7 +30,6 @@ async function reorderSlidesByTier() {
     const slides = Array.from(container.querySelectorAll(".video-slide"));
     if (slides.length < 2) return;
 
-    // Map each rendered slide to its creator user_id directly from the profile link on the slide
     const slideEntries = slides.map((slide) => {
         const href = slide.querySelector("a[href*='user-page.html?id=']")?.getAttribute("href") || "";
         const userId = href.split("id=")[1]?.split("&")[0] || "";
@@ -32,28 +52,78 @@ async function reorderSlidesByTier() {
         profiles.map((p) => [String(p.id), (p.creator_tier || "testing").trim().toLowerCase()])
     );
 
-    const priority = {
-        grinder: 1,
-        spotlight: 2,
-        cooldown_spotlight: 3,
-        remaining: 4,
-        testing: 5,
-        catch_up: 5,
-        buried: 99
-    };
+    const grinders = [];
+    const spotlight = [];
+    const cooldownSpotlight = [];
+    const remaining = [];
+    const testing = [];
 
-    // Hide buried accounts and sort remaining slides by tier priority, then likes
-    const visible = slideEntries.filter((e) => tierMap.get(e.userId) !== "buried");
-    if (visible.length === 0) return;
+    for (const entry of slideEntries) {
+        const tier = tierMap.get(entry.userId) || "testing";
+        if (tier === "buried") continue;
+        if (tier === "grinder") { grinders.push(entry); continue; }
+        if (tier === "spotlight") { spotlight.push(entry); continue; }
+        if (tier === "cooldown_spotlight") { cooldownSpotlight.push(entry); continue; }
+        if (tier === "remaining") { remaining.push(entry); continue; }
+        testing.push(entry);
+    }
 
-    visible.sort((a, b) => {
-        const rankA = priority[tierMap.get(a.userId)] ?? 5;
-        const rankB = priority[tierMap.get(b.userId)] ?? 5;
-        if (rankA !== rankB) return rankA - rankB;
-        return b.likes - a.likes;
-    });
+    const byLikesDesc = (a, b) => b.likes - a.likes;
+    grinders.sort(byLikesDesc);
+    spotlight.sort(byLikesDesc);
+    cooldownSpotlight.sort(byLikesDesc);
+    remaining.sort(byLikesDesc);
 
-    visible.forEach((entry, index) => {
+    const mixedGrinders = interleaveByUser(grinders);
+    const mixedSpotlight = interleaveByUser(spotlight);
+    const mixedCooldown = interleaveByUser(cooldownSpotlight);
+    const mixedRemaining = interleaveByUser(remaining);
+    const mixedTesting = interleaveByUser(testing);
+
+    // Base non-spotlight wave: Grinders -> Cooldown Spotlight -> Remaining -> Testing
+    const baseWave = [...mixedGrinders, ...mixedCooldown, ...mixedRemaining, ...mixedTesting];
+    let finalOrder = [];
+
+    if (mixedSpotlight.length === 0) {
+        finalOrder = baseWave;
+    } else {
+        const roll = Math.random();
+        let insertIndex;
+
+        if (roll < 0.07) {
+            // ~7% extremely rare: very first 1-2 scrolls (index 0 or 1)
+            insertIndex = Math.random() < 0.4 ? 0 : 1;
+        } else if (roll < 0.27) {
+            // ~20% shift: first 3 scrolls (index 2 -> scroll #3)
+            insertIndex = 2;
+        } else if (roll < 0.82) {
+            // ~55% average: first 4 scrolls (index 3 -> scroll #4)
+            insertIndex = 3;
+        } else {
+            // ~18% slightly below average: placed just after Remaining videos
+            const afterRemainingPos = mixedGrinders.length + mixedCooldown.length + mixedRemaining.length;
+            insertIndex = Math.max(afterRemainingPos, 4);
+        }
+
+        // Clamp safely to available feed length
+        insertIndex = Math.min(insertIndex, baseWave.length);
+
+        finalOrder = [
+            ...baseWave.slice(0, insertIndex),
+            ...mixedSpotlight,
+            ...baseWave.slice(insertIndex)
+        ];
+    }
+
+    if (finalOrder.length === 0) return;
+
+    // Remove buried slides cleanly
+    const keepSlides = new Set(finalOrder.map((e) => e.slide));
+    for (const entry of slideEntries) {
+        if (!keepSlides.has(entry.slide)) entry.slide.remove();
+    }
+
+    finalOrder.forEach((entry, index) => {
         const vid = entry.slide.querySelector("video");
         if (vid) {
             if (index === 0) {
@@ -69,7 +139,6 @@ async function reorderSlidesByTier() {
     container.scrollTop = 0;
 }
 
-// Wait until videos.js finishes rendering slides, then sort once cleanly
 const feedContainer = document.querySelector(".scroll-container");
 if (feedContainer) {
     let sorted = false;
