@@ -1,4 +1,4 @@
-// spotlight-sorter.js — Standalone feed sorter with natural probability placement for Spotlight
+// spotlight-sorter.js — Standalone feed sorter with dynamic Spotlight placement & anti-clustering spacing
 
 import { supabaseClient } from "./script.js";
 
@@ -21,6 +21,25 @@ function interleaveByUser(entries) {
         }
     }
     return mixed;
+}
+
+// Prevents two videos from the exact same creator from appearing back-to-back anywhere in the final feed
+function preventBackToBack(orderedList) {
+    const result = [...orderedList];
+    for (let i = 1; i < result.length; i++) {
+        if (result[i].userId && result[i].userId === result[i - 1].userId) {
+            // Find the next video from a different creator and swap cleanly
+            for (let j = i + 1; j < result.length; j++) {
+                if (result[j].userId !== result[i - 1].userId) {
+                    const temp = result[i];
+                    result[i] = result[j];
+                    result[j] = temp;
+                    break;
+                }
+            }
+        }
+    }
+    return result;
 }
 
 async function reorderSlidesByTier() {
@@ -80,7 +99,6 @@ async function reorderSlidesByTier() {
     const mixedRemaining = interleaveByUser(remaining);
     const mixedTesting = interleaveByUser(testing);
 
-    // Base non-spotlight wave: Grinders -> Cooldown Spotlight -> Remaining -> Testing
     const baseWave = [...mixedGrinders, ...mixedCooldown, ...mixedRemaining, ...mixedTesting];
     let finalOrder = [];
 
@@ -88,36 +106,41 @@ async function reorderSlidesByTier() {
         finalOrder = baseWave;
     } else {
         const roll = Math.random();
-        let insertIndex;
+        let startIndex;
+        let spreadGap;
 
         if (roll < 0.07) {
-            // ~7% extremely rare: very first 1-2 scrolls (index 0 or 1)
-            insertIndex = Math.random() < 0.4 ? 0 : 1;
+            // ~7% extremely rare: swipe #1-2, extra channel videos scattered far apart (7 swipes)
+            startIndex = Math.random() < 0.4 ? 0 : 1;
+            spreadGap = 7;
         } else if (roll < 0.27) {
-            // ~20% shift: first 3 scrolls (index 2 -> scroll #3)
-            insertIndex = 2;
+            // ~20% shift: scroll #3, extra channel videos spread 5 swipes apart
+            startIndex = 2;
+            spreadGap = 5;
         } else if (roll < 0.82) {
-            // ~55% average: first 4 scrolls (index 3 -> scroll #4)
-            insertIndex = 3;
+            // ~55% average: scroll #4, extra channel videos split wide across the feed (5 swipes apart)
+            startIndex = 3;
+            spreadGap = 5;
         } else {
-            // ~18% slightly below average: placed just after Remaining videos
+            // ~18% below average: placed just below Remaining with tighter spacing (2 swipes) to boost quality
             const afterRemainingPos = mixedGrinders.length + mixedCooldown.length + mixedRemaining.length;
-            insertIndex = Math.max(afterRemainingPos, 4);
+            startIndex = Math.max(afterRemainingPos, 4);
+            spreadGap = 2;
         }
 
-        // Clamp safely to available feed length
-        insertIndex = Math.min(insertIndex, baseWave.length);
-
-        finalOrder = [
-            ...baseWave.slice(0, insertIndex),
-            ...mixedSpotlight,
-            ...baseWave.slice(insertIndex)
-        ];
+        // Insert lead Spotlight video at startIndex, then distribute extra Spotlight videos across the feed by spreadGap
+        finalOrder = [...baseWave];
+        mixedSpotlight.forEach((spotItem, idx) => {
+            const targetPos = Math.min(startIndex + (idx * spreadGap), finalOrder.length);
+            finalOrder.splice(targetPos, 0, spotItem);
+        });
     }
+
+    // Final safety pass so no creator ever appears back-to-back
+    finalOrder = preventBackToBack(finalOrder);
 
     if (finalOrder.length === 0) return;
 
-    // Remove buried slides cleanly
     const keepSlides = new Set(finalOrder.map((e) => e.slide));
     for (const entry of slideEntries) {
         if (!keepSlides.has(entry.slide)) entry.slide.remove();
