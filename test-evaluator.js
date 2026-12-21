@@ -1,4 +1,4 @@
-// test-evaluator.js — Test-Window Tracker, 10-Day Grinder Split & Catch-Up Re-Test Evaluator
+// test-evaluator.js — Test-Window Tracker, 10-Day Grinder Split & Universal Catch-Up Re-Test Evaluator
 
 import { supabaseClient } from "./script.js";
 
@@ -15,13 +15,11 @@ function videoScore(v) {
 
 // Picks the 3 videos currently under test:
 // - 'testing': first 3 uploads
-// - 'catch_up': first 3 uploads posted AFTER they were buried (ignoring their failed first 3)
+// - 'catch_up': 3 newest uploads for ANY creator (good or bad)
 function getActiveTestBatch(profile, userVideos) {
-    const tier = profile.creator_tier || "testing";
-    if (tier === "catch_up" && profile.flagged_at) {
-        const flaggedMs = new Date(profile.flagged_at).getTime();
-        const postBury = userVideos.filter((v) => new Date(v.created_at).getTime() > flaggedMs);
-        return postBury.slice(0, 3);
+    const tier = (profile.creator_tier || "testing").trim().toLowerCase();
+    if (tier === "catch_up") {
+        return userVideos.slice(-3);
     }
     return userVideos.slice(0, 3);
 }
@@ -51,7 +49,7 @@ async function recordTestSignal(videoId, type) {
         .eq("id", video.user_id)
         .maybeSingle();
 
-    const tier = profile?.creator_tier || "testing";
+    const tier = (profile?.creator_tier || "testing").trim().toLowerCase();
     if (tier !== "testing" && tier !== "catch_up") return;
 
     const { data: userVideos } = await supabaseClient
@@ -99,7 +97,7 @@ export async function evaluateAllCreators() {
 
     for (const profile of profiles) {
         const list = byUser.get(profile.id) || [];
-        const tier = profile.creator_tier || "testing";
+        const tier = (profile.creator_tier || "testing").trim().toLowerCase();
 
         // 1. Evaluate 'testing' OR 'catch_up' creators across their active 3-video test batch
         if ((tier === "testing" || tier === "catch_up") && list.length > 0) {
@@ -130,10 +128,11 @@ export async function evaluateAllCreators() {
             const cap1 = scores[0] >= 8 ? 20 : 15;
             const cap2 = (scores[0] < 8 && scores[1] < 8) ? 10 : 15;
 
+            // Strictly measure first-impression test_views (ignoring extra underdog grace views)
             const finished =
-                Math.max(Number(batch[0].test_views) || 0, Number(batch[0].views) || 0) >= cap0 &&
-                Math.max(Number(batch[1].test_views) || 0, Number(batch[1].views) || 0) >= cap1 &&
-                Math.max(Number(batch[2].test_views) || 0, Number(batch[2].views) || 0) >= cap2;
+                (Number(batch[0].test_views) || 0) >= cap0 &&
+                (Number(batch[1].test_views) || 0) >= cap1 &&
+                (Number(batch[2].test_views) || 0) >= cap2;
 
             const topTwoScore = [...scores]
                 .sort((a, b) => b - a)
@@ -142,22 +141,18 @@ export async function evaluateAllCreators() {
 
             if (!finished && topTwoScore < 18) continue;
 
-            if (tier === "catch_up") {
-                const updates = {
-                    test_passes: topTwoScore >= 18 ? 2 : topTwoScore >= 8 ? 1 : 0,
-                    creator_tier: topTwoScore >= 18 ? "catch_up" : topTwoScore >= 8 ? "remaining" : "buried",
-                    review_bucket: topTwoScore >= 18 ? "catch_up_2_of_3_review" : topTwoScore >= 8 ? "1_of_3_remaining" : "0_of_3_quitter"
-                };
-                await supabaseClient.from("profiles").update(updates).eq("id", profile.id);
-            } else {
-                const updates = {
-                    flagged_at: new Date().toISOString(),
-                    test_passes: topTwoScore >= 18 ? 2 : topTwoScore >= 8 ? 1 : 0,
-                    creator_tier: topTwoScore >= 18 ? "testing" : topTwoScore >= 8 ? "remaining" : "buried",
-                    review_bucket: topTwoScore >= 18 ? "2_of_3_review" : topTwoScore >= 8 ? "1_of_3_remaining" : "0_of_3_quitter"
-                };
-                await supabaseClient.from("profiles").update(updates).eq("id", profile.id);
-            }
+            const updates = {
+                flagged_at: new Date().toISOString(),
+                test_passes: topTwoScore >= 18 ? 2 : topTwoScore >= 8 ? 1 : 0,
+                creator_tier: topTwoScore >= 18 ? tier : topTwoScore >= 8 ? "remaining" : "buried",
+                review_bucket: topTwoScore >= 18
+                    ? (tier === "catch_up" ? "catch_up_2_of_3_review" : "2_of_3_review")
+                    : topTwoScore >= 8
+                        ? "1_of_3_remaining"
+                        : "0_of_3_quitter"
+            };
+
+            await supabaseClient.from("profiles").update(updates).eq("id", profile.id);
         }
 
         // 2. After 10 full days of being buried, separate Consistent Grinders from Quitters
@@ -186,7 +181,7 @@ function initTestTracker() {
     const timers = new Map();
     const observer = new IntersectionObserver((entries) => {
         for (const entry of entries) {
-            const videoId = entry.target.querySelector("[data-video-id]")?.dataset?.videoId;
+            const videoId = entry.target.querySelector("[data-video-id]")?.getAttribute("data-video-id");
             if (!videoId || TRACKED_STOPS.has(videoId)) continue;
 
             if (entry.isIntersecting && entry.intersectionRatio >= 0.7) {
@@ -218,7 +213,7 @@ function initTestTracker() {
 
     container.addEventListener("click", (e) => {
         const slide = e.target.closest(".video-slide");
-        const videoId = slide?.querySelector("[data-video-id]")?.dataset?.videoId;
+        const videoId = slide?.querySelector("[data-video-id]")?.getAttribute("data-video-id");
         if (!videoId) return;
 
         if (e.target.closest(".feed-like-btn") && !TRACKED_LIKES.has(videoId)) {

@@ -1,6 +1,6 @@
 // recents-testing-sorter.js — Standalone lifecycle & placement odds for Recents.testing
 // Active test odds: 0% swipe 1-2 | ~6% extremely rare scroll 3-4 | ~94% average deep in scroll
-// Post-cap phase: slows down for several hours (4 hrs) with 35% odds of extra underdog views (excluded from test_views), then buries/promotes
+// Post-cap phase: slows down for 4 hours with 35% odds of extra underdog views (excluded from test_views), then buries/promotes
 
 import { supabaseClient } from "./script.js";
 
@@ -72,7 +72,7 @@ async function applyRecentsTestingPlacement() {
     const graceUnderdogs = [];
     const otherSlides = [];
     const now = Date.now();
-    const COOLDOWN_HOURS_MS = 4 * 60 * 60 * 1000; // 4-hour post-test slowdown preparation window
+    const COOLDOWN_HOURS_MS = 4 * 60 * 60 * 1000;
 
     for (const entry of slideEntries) {
         const tier = tierMap.get(entry.userId) || "testing";
@@ -97,7 +97,7 @@ async function applyRecentsTestingPlacement() {
             // Strictly checks test_views (first-impression cap), ignoring bonus underdog views
             const recordedTestViews = Number(vData?.test_views) || 0;
 
-            if ((vData?.recents_bucket || "none") !== "recents_testing") {
+            if (vData && (vData.recents_bucket || "none") !== "recents_testing") {
                 supabaseClient
                     .from("videos")
                     .update({ recents_bucket: "recents_testing" })
@@ -117,15 +117,17 @@ async function applyRecentsTestingPlacement() {
 
                 if (!cooldownUntilMs || wonGrace === null || wonGrace === undefined) {
                     cooldownUntilMs = now + COOLDOWN_HOURS_MS;
-                    wonGrace = Math.random() < 0.35; // 35% odds of getting a few extra underdog views
-                    supabaseClient
-                        .from("videos")
-                        .update({
-                            test_cooldown_until: new Date(cooldownUntilMs).toISOString(),
-                            grace_roll_won: wonGrace
-                        })
-                        .eq("id", vData.id)
-                        .then(() => {});
+                    wonGrace = Math.random() < 0.35;
+                    if (vData) {
+                        supabaseClient
+                            .from("videos")
+                            .update({
+                                test_cooldown_until: new Date(cooldownUntilMs).toISOString(),
+                                grace_roll_won: wonGrace
+                            })
+                            .eq("id", vData.id)
+                            .then(() => {});
+                    }
                 }
 
                 // Slows down immensely (~85% throttled during the 4-hour window) & only allows 35% winners
@@ -135,7 +137,6 @@ async function applyRecentsTestingPlacement() {
                 if (wonGrace && withinGraceWindow && trickleAllowed) {
                     graceUnderdogs.push(entry);
                 } else {
-                    // Failed 35% odds or cooldown expired -> hidden while AI finalizes Spotlight / Remaining / Buried
                     entry.slide.remove();
                 }
             }
