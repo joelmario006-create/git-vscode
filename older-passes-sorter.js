@@ -1,6 +1,6 @@
-// older-passes-sorter.js — Standalone 6+ Day Visibility Flip for 'older_passes'
-// - 95% move below 'remaining' with unpredictable natural staggering (never stuck in a rigid block)
-// - Top 5% engagement leaders (likes + hook retention) roam naturally across the feed
+// older-passes-sorter.js — Standalone 6+ Day Visibility Flip for Top-Tier Passes ('recents_pass' -> 'older_passes')
+// - Top-tier passes (spotlight, grinder, cooldown_spotlight) at 6+ days -> 'older_passes'
+// - 95% move below 'remaining' with unpredictable natural staggering | Top 5% engagement leaders roam naturally
 
 import { supabaseClient } from "./script.js";
 
@@ -66,7 +66,7 @@ async function applyOlderPassesFlip() {
         profiles.map((p) => [String(p.id), (p.creator_tier || "testing").trim().toLowerCase()])
     );
 
-    const PASSED_TIERS = new Set(["grinder", "spotlight", "cooldown_spotlight", "remaining"]);
+    const TOP_PASS_TIERS = new Set(["grinder", "spotlight", "cooldown_spotlight"]);
     const SIX_DAYS_MS = 6 * 24 * 60 * 60 * 1000;
     const now = Date.now();
 
@@ -80,7 +80,7 @@ async function applyOlderPassesFlip() {
         const vData = videoMap.get(entry.videoId);
         const ageMs = vData?.created_at ? (now - new Date(vData.created_at).getTime()) : 0;
 
-        if (PASSED_TIERS.has(tier) && vData?.created_at && ageMs >= SIX_DAYS_MS) {
+        if (TOP_PASS_TIERS.has(tier) && vData?.created_at && ageMs >= SIX_DAYS_MS) {
             if ((vData.recents_bucket || "none") !== "older_passes") {
                 supabaseClient
                     .from("videos")
@@ -97,7 +97,6 @@ async function applyOlderPassesFlip() {
 
     if (olderPasses.length === 0) return;
 
-    // Rank strictly by engagement dominance (likes + hook retention)
     olderPasses.sort((a, b) => b.score - a.score);
 
     const topFivePercentCount = Math.max(1, Math.ceil(olderPasses.length * 0.05));
@@ -107,7 +106,6 @@ async function applyOlderPassesFlip() {
 
     let finalOrder = [...activeOrder];
 
-    // 1. 95% regular older_passes: move below 'remaining' with unpredictable natural staggering
     if (regularOlderPasses.length > 0) {
         for (let i = regularOlderPasses.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -126,7 +124,6 @@ async function applyOlderPassesFlip() {
         });
     }
 
-    // 2. Top 5% engagement leaders: roam naturally across the feed (never uncontrollably on swipe #1-2)
     if (roamingElite.length > 0) {
         roamingElite.forEach((item, idx) => {
             const minSlot = Math.min(2, finalOrder.length);
@@ -162,7 +159,6 @@ if (feedContainer) {
         if (!ran && feedContainer.querySelector(".video-slide")) {
             ran = true;
             observer.disconnect();
-            // Runs at 1150ms (right after recents-pass-sorter.js at 1000ms)
             setTimeout(applyOlderPassesFlip, 1150);
         }
     });
