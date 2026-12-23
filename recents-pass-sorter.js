@@ -1,4 +1,4 @@
-// recents-pass-sorter.js — Tags fresh uploads (0–6 days) from passed creators as 'recents_pass'
+// recents-pass-sorter.js — Tags fresh uploads (0–6 days) from top-tier passes as 'recents_pass'
 // Leaves 100% of their placement to their creator_tier sorter.
 
 import { supabaseClient } from "./script.js";
@@ -33,13 +33,13 @@ async function tagFreshRecentsPass() {
         profiles.map((p) => [String(p.id), (p.creator_tier || "testing").trim().toLowerCase()])
     );
 
-    const PASSED_TIERS = new Set(["grinder", "spotlight", "cooldown_spotlight", "remaining"]);
+    const TOP_PASS_TIERS = new Set(["grinder", "spotlight", "cooldown_spotlight"]);
     const SIX_DAYS_MS = 6 * 24 * 60 * 60 * 1000;
     const now = Date.now();
 
     for (const entry of slideEntries) {
         const tier = tierMap.get(entry.userId) || "testing";
-        if (!PASSED_TIERS.has(tier)) continue;
+        if (!TOP_PASS_TIERS.has(tier)) continue;
 
         const vData = videoMap.get(entry.videoId);
         if (!vData?.created_at) continue;
