@@ -1,12 +1,13 @@
-/* retu-scroll-lock.js — Prevents fast flicks or wheel bursts from skipping multiple videos */
+/* retu-scroll-lock.js — Prevents fast flicks from skipping videos & aligns with 28px slide spacing */
 (function () {
   let touchStartY = 0;
   let isLocked = false;
-  const SWIPE_THRESHOLD = 45; // Minimum pixels to count as an intentional swipe
-  const COOLDOWN_MS = 450;    // Blocks double-jumps while snapping to the next video
+  const SLIDE_GAP = 28;       // Must match --retu-slide-gap in retu-modern-frame.css
+  const SWIPE_THRESHOLD = 45;
+  const COOLDOWN_MS = 450;
 
   function getFeed() {
-    return document.querySelector('#video-feed, .feed-container') || document.scrollingElement;
+    return document.querySelector('#video-feed, .feed-container, main, section') || document.scrollingElement;
   }
 
   function stepOneVideo(direction) {
@@ -14,13 +15,13 @@
     const feed = getFeed();
     if (!feed) return;
 
-    const slideHeight = feed.clientHeight || window.innerHeight;
-    const currentIndex = Math.round(feed.scrollTop / slideHeight);
+    const stepHeight = (feed.clientHeight || window.innerHeight) + SLIDE_GAP;
+    const currentIndex = Math.round(feed.scrollTop / stepHeight);
     const nextIndex = Math.max(0, currentIndex + direction);
 
     isLocked = true;
     feed.scrollTo({
-      top: nextIndex * slideHeight,
+      top: nextIndex * stepHeight,
       behavior: 'smooth'
     });
 
@@ -29,13 +30,10 @@
     }, COOLDOWN_MS);
   }
 
-  // 1. Touch swipe guard (mobile fast flick protection)
   window.addEventListener(
     'touchstart',
     (e) => {
-      if (e.touches.length === 1) {
-        touchStartY = e.touches[0].clientY;
-      }
+      if (e.touches.length === 1) touchStartY = e.touches[0].clientY;
     },
     { passive: true }
   );
@@ -43,10 +41,7 @@
   window.addEventListener(
     'touchmove',
     (e) => {
-      // Prevent native momentum from flinging past multiple videos during a fast drag
-      if (isLocked && e.cancelable) {
-        e.preventDefault();
-      }
+      if (isLocked && e.cancelable) e.preventDefault();
     },
     { passive: false }
   );
@@ -63,7 +58,6 @@
     { passive: true }
   );
 
-  // 2. Desktop trackpad / mouse-wheel guard
   window.addEventListener(
     'wheel',
     (e) => {
