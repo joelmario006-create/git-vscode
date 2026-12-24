@@ -1,15 +1,12 @@
-/* retu-silver-dropdown.css — Matches the top-center dropdown pill by position & structure */
+/* retu-silver-dropdown.css — Applies subtle silver glass strictly to the top dropdown & Active today pill */
 
-/* Target any top-pinned pill/button centered horizontally on screen */
+/* 1. Top-center dropdown toggle button */
+#retuTopDropToggle,
+.retuTopDropToggle,
+#retuTopDropdownWrap > button,
+.retuTopDropdownWrap > button,
 button[style*="left: 50%"],
-div[style*="left: 50%"] > button,
-[class*="pill"],
-[class*="chevron"],
-[class*="selector"],
-[class*="filter"],
-[class*="dropdown"],
-body > button:first-of-type,
-body > div > button:first-of-type {
+div[style*="left: 50%"] > button {
   background: rgba(215, 220, 228, 0.14) !important;
   background-color: rgba(215, 220, 228, 0.14) !important;
   backdrop-filter: blur(10px) !important;
@@ -19,14 +16,27 @@ body > div > button:first-of-type {
   box-shadow: none !important;
 }
 
-/* Make the downward arrow inside it subtle silver */
-button[style*="left: 50%"] svg,
-div[style*="left: 50%"] > button svg,
-[class*="pill"] svg,
-[class*="chevron"] svg,
-[class*="selector"] svg,
-[class*="filter"] svg,
-[class*="dropdown"] svg {
+#retuTopDropToggle svg,
+.retuTopDropToggle svg,
+#retuTopDropdownWrap > button svg,
+button[style*="left: 50%"] svg {
   stroke: rgba(235, 238, 242, 0.78) !important;
   color: rgba(235, 238, 242, 0.78) !important;
+}
+
+/* 2. Top-right "Active today" status pill */
+[id*="active" i],
+[class*="active-pill" i],
+[class*="status-pill" i],
+[class*="online" i],
+div[style*="right:"] > button:first-child,
+header > div:last-child,
+header > button:last-child {
+  background: rgba(215, 220, 228, 0.14) !important;
+  background-color: rgba(215, 220, 228, 0.14) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: rgba(235, 238, 242, 0.78) !important;
+  box-shadow: none !important;
 }
