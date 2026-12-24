@@ -1,39 +1,54 @@
-/* retu-silver-dropdown.css — Front-end toggle button & Active today pill only (inside menu untouched) */
+/* retu-silver-dropdown.css — Compact silver dropdown toggle + Active today pill (inside menu untouched) */
 
-/* 1. Outer closed top-center dropdown toggle button */
+/* 1. Compact, low-profile outer dropdown toggle button */
 #retuTopDropToggle,
 .retuTopDropToggle,
 #retuTopDropdownWrap > button:first-child,
 .retuTopDropdownWrap > button:first-child,
 button[style*="left: 50%"],
 div[style*="left: 50%"] > button:first-child {
-  background: rgba(215, 220, 228, 0.14) !important;
-  background-color: rgba(215, 220, 228, 0.14) !important;
-  backdrop-filter: blur(10px) !important;
-  -webkit-backdrop-filter: blur(10px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  color: rgba(235, 238, 242, 0.78) !important;
+  background: rgba(215, 220, 228, 0.12) !important;
+  background-color: rgba(215, 220, 228, 0.12) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: rgba(235, 238, 242, 0.72) !important;
   box-shadow: none !important;
+  padding: 4px 12px !important;
+  min-height: 24px !important;
+  height: 24px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
 }
 
+/* Smaller, subtler downward chevron inside the toggle */
 #retuTopDropToggle svg,
 .retuTopDropToggle svg,
 #retuTopDropdownWrap > button:first-child svg,
-button[style*="left: 50%"] svg {
-  stroke: rgba(235, 238, 242, 0.78) !important;
-  color: rgba(235, 238, 242, 0.78) !important;
+button[style*="left: 50%"] svg,
+div[style*="left: 50%"] > button:first-child svg {
+  width: 13px !important;
+  height: 13px !important;
+  stroke: rgba(235, 238, 242, 0.72) !important;
+  color: rgba(235, 238, 242, 0.72) !important;
 }
 
-/* 2. Top-right "Active today" pill */
+/* 2. Top-right "Active today" pill (catches badge/pill/status containers at top-right) */
 [id*="active" i],
-[class*="active-pill" i],
-[class*="status-pill" i],
-[class*="online" i] {
-  background: rgba(215, 220, 228, 0.14) !important;
-  background-color: rgba(215, 220, 228, 0.14) !important;
-  backdrop-filter: blur(10px) !important;
-  -webkit-backdrop-filter: blur(10px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+[class*="active" i]:not(button):not(a):not(.video-slide):not(.video-card),
+[id*="status" i],
+[class*="status" i],
+[id*="online" i],
+[class*="online" i],
+[id*="badge" i]:not([class*="verified"]),
+[class*="badge" i]:not([class*="verified"]),
+div[style*="right:"][style*="top:"],
+span[style*="right:"][style*="top:"] {
+  background: rgba(215, 220, 228, 0.12) !important;
+  background-color: rgba(215, 220, 228, 0.12) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
   color: rgba(235, 238, 242, 0.78) !important;
   box-shadow: none !important;
 }
