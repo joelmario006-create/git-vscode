@@ -1,4 +1,4 @@
-/* retu-dots-loader.js — Freezes crisp 1st video frame behind glowing dots until final video lands */
+/* retu-dots-loader.js — Shows & locks the exact video it froze on until dots fade & play */
 (function () {
   document.documentElement.classList.add('retu-boot-freezing');
 
@@ -15,11 +15,12 @@
   document.documentElement.appendChild(overlay);
 
   const canvas = overlay.querySelector('#retu-frozen-frame');
-  let frameCaptured = false;
+  let frozenVideoUrl = null;
+  let lastPaintedUrl = null;
   let isReady = false;
   let settleTimer = null;
 
-  // Hard-block video playback while booting
+  // Hard-block video playback during boot
   const nativePlay = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function () {
     if (!isReady) {
@@ -29,26 +30,34 @@
     return nativePlay.apply(this, arguments);
   };
 
-  // Capture the crisp first frame of Video #1 as soon as its pixels load
-  function tryCaptureFirstFrame() {
-    if (frameCaptured || isReady) return;
+  // Paint the exact video frame onto the frozen canvas and remember its URL
+  function syncFrozenFrame() {
+    if (isReady) return;
     const v = document.querySelector('video');
-    if (v && v.readyState >= 2 && v.videoWidth > 0) {
-      try {
-        canvas.width = v.videoWidth;
-        canvas.height = v.videoHeight;
-        canvas.getContext('2d').drawImage(v, 0, 0, canvas.width, canvas.height);
-        canvas.style.display = 'block';
-        frameCaptured = true;
-      } catch (e) {
-        // Fallback if CORS blocks canvas read: keep clean dark backdrop behind dots
+    const currentUrl = v ? (v.currentSrc || v.src) : '';
+
+    if (v && currentUrl && v.readyState >= 2 && v.videoWidth > 0) {
+      if (!frozenVideoUrl) {
+        frozenVideoUrl = currentUrl; // Lock onto the exact video it froze on
+      }
+      if (lastPaintedUrl !== frozenVideoUrl && currentUrl === frozenVideoUrl) {
+        try {
+          canvas.width = v.videoWidth;
+          canvas.height = v.videoHeight;
+          canvas.getContext('2d').drawImage(v, 0, 0, canvas.width, canvas.height);
+          canvas.style.display = 'block';
+          lastPaintedUrl = frozenVideoUrl;
+        } catch (e) {
+          // If CORS blocks canvas pixel read, keep clean dark backdrop behind dots
+        }
       }
     }
-    if (!frameCaptured && !isReady) {
-      requestAnimationFrame(tryCaptureFirstFrame);
+
+    if (!isReady) {
+      requestAnimationFrame(syncFrozenFrame);
     }
   }
-  requestAnimationFrame(tryCaptureFirstFrame);
+  requestAnimationFrame(syncFrozenFrame);
 
   const maxFallback = setTimeout(unlockAndPlay, 3500);
 
@@ -61,15 +70,19 @@
     document.documentElement.classList.remove('retu-boot-freezing');
     overlay.classList.add('hidden');
 
-    const videos = document.querySelectorAll('video');
-    if (videos[0]) {
-      videos[0].currentTime = 0;
-      nativePlay.call(videos[0]).catch(() => {});
+    const v = document.querySelector('video');
+    if (v) {
+      // Guarantee the video that plays is the exact same video shown frozen behind the dots
+      if (frozenVideoUrl && (v.currentSrc || v.src) !== frozenVideoUrl) {
+        v.src = frozenVideoUrl;
+      }
+      v.currentTime = 0;
+      nativePlay.call(v).catch(() => {});
     }
     setTimeout(() => overlay.remove(), 300);
   }
 
-  // Wait 600ms after the last background video swap before lifting the frozen frame & playing
+  // Wait 600ms after the last startup swap before lifting the frozen frame & playing
   const observer = new MutationObserver(() => {
     if (isReady) return;
     clearTimeout(settleTimer);
