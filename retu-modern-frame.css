@@ -1,22 +1,29 @@
-/* retu-modern-frame.css — Seamless pitch-black modern framing without cropping video content */
+/* retu-modern-frame.css — Consistent, undistracting lightweight dark slate-blue framing */
+
+:root {
+  --retu-frame-bg: #0d111a; /* Ultra-muted dark blue-slate: soft, consistent & undistracting */
+}
 
 html, body {
   margin: 0 !important;
   padding: 0 !important;
   width: 100vw !important;
   height: 100dvh !important;
-  background: #000000 !important;
+  background: var(--retu-frame-bg) !important;
   overflow: hidden !important;
 }
 
-/* Remove any navy/grey outer card backgrounds, borders, or box shadows */
+/* Lock every wrapper & card to the exact same muted dark blue-slate */
 #video-feed,
 .feed-container,
 .video-slide,
 .video-card,
 main,
-section {
-  background: #000000 !important;
+section,
+div[class*="feed"],
+div[class*="video"],
+div[class*="player"] {
+  background-color: var(--retu-frame-bg) !important;
   border: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
@@ -26,20 +33,20 @@ section {
   max-width: 100vw !important;
 }
 
-/* Keep the video uncropped while blending its outer edges seamlessly into #000 */
+/* Keep video uncropped while matching the outer canvas */
 video {
   width: 100vw !important;
   max-width: 100vw !important;
   height: 100dvh !important;
   object-fit: contain !important;
-  background: #000000 !important;
+  background-color: var(--retu-frame-bg) !important;
   border: none !important;
   border-radius: 0 !important;
   outline: none !important;
   display: block !important;
 }
 
-/* Soft top & bottom edge feathering so top pill & bottom UI float cleanly with zero harsh lines */
+/* Soft top & bottom gradient feathering in #0d111a so baked-in black video bars blend smoothly */
 body::before,
 body::after {
   content: "";
@@ -52,17 +59,27 @@ body::after {
 
 body::before {
   top: 0;
-  height: 130px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0) 100%);
+  height: 165px;
+  background: linear-gradient(
+    to bottom,
+    #0d111a 0%,
+    rgba(13, 17, 26, 0.94) 55%,
+    rgba(13, 17, 26, 0) 100%
+  );
 }
 
 body::after {
   bottom: 0;
-  height: 190px;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0) 100%);
+  height: 215px;
+  background: linear-gradient(
+    to top,
+    #0d111a 0%,
+    rgba(13, 17, 26, 0.96) 55%,
+    rgba(13, 17, 26, 0) 100%
+  );
 }
 
-/* Keep your top pill, heart button, and bottom profile/caption controls sharp above the edge feather */
+/* Keep top pill, heart button & bottom creator info crisp above the feathered edges */
 header, nav, button, a, .controls, .overlay, [class*="ui"], [class*="info"], [class*="meta"] {
   z-index: 10;
 }
