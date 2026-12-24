@@ -1,11 +1,11 @@
-/* retu-dots-loader.css — Transparent overlay with glowing Red, Yellow & Green dots directly on video */
+/* retu-dots-loader.css — Frosted ambient overlay with glowing Red, Yellow & Green dots */
 #retu-dots-overlay {
   position: fixed;
   inset: 0;
   z-index: 99999;
-  background: rgba(0, 0, 0, 0.35); /* Semi-transparent so video frame shows directly behind */
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   display: flex;
   align-items: center;
   justify-content: center;
