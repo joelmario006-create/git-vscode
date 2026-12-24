@@ -1,4 +1,8 @@
-/* retu-modern-frame.css — Seamless pitch-black modern framing without cropping video content */
+/* retu-modern-frame.css — Pure black top bar behind the 2 tabs + vertical video framed cleanly beneath them */
+
+:root {
+  --retu-top-bar-h: 52px;
+}
 
 html, body {
   margin: 0 !important;
@@ -9,60 +13,39 @@ html, body {
   overflow: hidden !important;
 }
 
-/* Remove any navy/grey outer card backgrounds, borders, or box shadows */
-#video-feed,
-.feed-container,
-.video-slide,
-.video-card,
-main,
-section {
-  background: #000000 !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  width: 100vw !important;
-  max-width: 100vw !important;
+/* Solid pure-black top strip behind the dropdown & "Active today" pill */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: var(--retu-top-bar-h);
+  background: #000000;
+  z-index: 20;
+  pointer-events: none;
 }
 
-/* Keep the video uncropped while blending its outer edges seamlessly into #000 */
+/* Keep the 2 top controls sharp above the pure-black top strip */
+#retuTopDropdownWrap,
+#retuTopDropToggle,
+[id*="active" i],
+[class*="active-pill" i],
+[class*="status" i],
+header,
+nav {
+  z-index: 30 !important;
+}
+
+/* Frame every video vertically right beneath the 52px top bar (works on any wrapper name) */
 video {
   width: 100vw !important;
   max-width: 100vw !important;
-  height: 100dvh !important;
-  object-fit: contain !important;
+  height: calc(100dvh - var(--retu-top-bar-h)) !important;
+  margin-top: var(--retu-top-bar-h) !important;
+  object-fit: cover !important;
   background: #000000 !important;
   border: none !important;
   border-radius: 0 !important;
-  outline: none !important;
   display: block !important;
-}
-
-/* Soft top & bottom edge feathering so top pill & bottom UI float cleanly with zero harsh lines */
-body::before,
-body::after {
-  content: "";
-  position: fixed;
-  left: 0;
-  width: 100vw;
-  pointer-events: none;
-  z-index: 5;
-}
-
-body::before {
-  top: 0;
-  height: 130px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0) 100%);
-}
-
-body::after {
-  bottom: 0;
-  height: 190px;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0) 100%);
-}
-
-/* Keep your top pill, heart button, and bottom profile/caption controls sharp above the edge feather */
-header, nav, button, a, .controls, .overlay, [class*="ui"], [class*="info"], [class*="meta"] {
-  z-index: 10;
 }
