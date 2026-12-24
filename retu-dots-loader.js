@@ -1,4 +1,4 @@
-/* retu-dots-loader.js — Shows & locks the exact video it froze on until dots fade & play */
+/* retu-dots-loader.js — Freezes crisp video frame behind 3 dots without altering Tier slots */
 (function () {
   document.documentElement.classList.add('retu-boot-freezing');
 
@@ -15,12 +15,11 @@
   document.documentElement.appendChild(overlay);
 
   const canvas = overlay.querySelector('#retu-frozen-frame');
-  let frozenVideoUrl = null;
   let lastPaintedUrl = null;
   let isReady = false;
   let settleTimer = null;
 
-  // Hard-block video playback during boot
+  // Hard-block video playback while booting
   const nativePlay = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function () {
     if (!isReady) {
@@ -30,34 +29,30 @@
     return nativePlay.apply(this, arguments);
   };
 
-  // Paint the exact video frame onto the frozen canvas and remember its URL
-  function syncFrozenFrame() {
-    if (isReady) return;
+  // Always keep the frozen canvas synced with the latest Tier-sorted video frame
+  function paintLatestFrame() {
     const v = document.querySelector('video');
     const currentUrl = v ? (v.currentSrc || v.src) : '';
 
-    if (v && currentUrl && v.readyState >= 2 && v.videoWidth > 0) {
-      if (!frozenVideoUrl) {
-        frozenVideoUrl = currentUrl; // Lock onto the exact video it froze on
+    if (v && currentUrl && v.readyState >= 2 && v.videoWidth > 0 && lastPaintedUrl !== currentUrl) {
+      try {
+        canvas.width = v.videoWidth;
+        canvas.height = v.videoHeight;
+        canvas.getContext('2d').drawImage(v, 0, 0, canvas.width, canvas.height);
+        canvas.style.display = 'block';
+        lastPaintedUrl = currentUrl;
+      } catch (e) {
+        // Fallback if CORS blocks canvas read: clean dark backdrop stays behind dots
       }
-      if (lastPaintedUrl !== frozenVideoUrl && currentUrl === frozenVideoUrl) {
-        try {
-          canvas.width = v.videoWidth;
-          canvas.height = v.videoHeight;
-          canvas.getContext('2d').drawImage(v, 0, 0, canvas.width, canvas.height);
-          canvas.style.display = 'block';
-          lastPaintedUrl = frozenVideoUrl;
-        } catch (e) {
-          // If CORS blocks canvas pixel read, keep clean dark backdrop behind dots
-        }
-      }
-    }
-
-    if (!isReady) {
-      requestAnimationFrame(syncFrozenFrame);
     }
   }
-  requestAnimationFrame(syncFrozenFrame);
+
+  function frameLoop() {
+    if (isReady) return;
+    paintLatestFrame();
+    requestAnimationFrame(frameLoop);
+  }
+  requestAnimationFrame(frameLoop);
 
   const maxFallback = setTimeout(unlockAndPlay, 3500);
 
@@ -66,23 +61,23 @@
     isReady = true;
     clearTimeout(maxFallback);
 
+    // Paint the final landed Tier video frame one last time so frame & playback match 100%
+    paintLatestFrame();
+
     HTMLMediaElement.prototype.play = nativePlay;
     document.documentElement.classList.remove('retu-boot-freezing');
     overlay.classList.add('hidden');
 
     const v = document.querySelector('video');
     if (v) {
-      // Guarantee the video that plays is the exact same video shown frozen behind the dots
-      if (frozenVideoUrl && (v.currentSrc || v.src) !== frozenVideoUrl) {
-        v.src = frozenVideoUrl;
-      }
+      // Never overwrites v.src — plays your exact final Tier-sorted video from 0:00
       v.currentTime = 0;
       nativePlay.call(v).catch(() => {});
     }
     setTimeout(() => overlay.remove(), 300);
   }
 
-  // Wait 600ms after the last startup swap before lifting the frozen frame & playing
+  // Wait 600ms after your Tier sorter finishes before lifting the frozen frame & playing
   const observer = new MutationObserver(() => {
     if (isReady) return;
     clearTimeout(settleTimer);
