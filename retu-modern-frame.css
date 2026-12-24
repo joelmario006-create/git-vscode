@@ -4,13 +4,11 @@
   --retu-slide-gap: 28px; /* Clean black space separating each video from the next */
 }
 
+/* retu-modern-frame.css — Clean reset (zero 28px offset, zero peeking scrubber) */
 html, body {
-  margin: 0 !important;
-  padding: 0 !important;
-  width: 100vw !important;
-  height: 100dvh !important;
-  background: #000000 !important;
-  overflow: hidden !important;
+  margin: 0;
+  padding: 0;
+  background: #000;
 }
 
 /* Feed wrapper: full screen with zero top/bottom gaps */
