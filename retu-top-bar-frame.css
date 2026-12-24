@@ -1,0 +1,70 @@
+/* retu-top-bar-frame.css — Places a clean pure-black bar behind the 2 top tabs & starts the vertical video right beneath them */
+
+:root {
+  --retu-top-bar-h: 52px; /* Clean top strip height holding the dropdown & Active today pill */
+}
+
+html, body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  background: #000000 !important;
+  overflow: hidden !important;
+}
+
+/* Solid pure-black top strip behind the 2 tabs so video content never clashes behind them */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: var(--retu-top-bar-h);
+  background: #000000;
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* Keep the top dropdown and "Active today" pill above the solid black top strip */
+#retuTopDropdownWrap,
+#retuTopDropToggle,
+[id*="active" i],
+[class*="active-pill" i],
+[class*="status" i],
+header,
+nav {
+  z-index: 30 !important;
+}
+
+/* Shift the video feed container to start cleanly right beneath the 52px top strip */
+#video-feed,
+.feed-container {
+  position: fixed !important;
+  top: var(--retu-top-bar-h) !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: calc(100dvh - var(--retu-top-bar-h)) !important;
+  background: #000000 !important;
+}
+
+/* Match each slide height to the space beneath the top bar so 1-video scroll lock stays exact */
+#video-feed > *,
+.feed-container > *,
+.video-slide,
+.video-card {
+  width: 100vw !important;
+  height: calc(100dvh - var(--retu-top-bar-h)) !important;
+  min-height: calc(100dvh - var(--retu-top-bar-h)) !important;
+  max-height: calc(100dvh - var(--retu-top-bar-h)) !important;
+  background: #000000 !important;
+}
+
+/* Fit the vertical video cleanly beneath the 2 tabs without spilling behind them */
+video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  background: #000000 !important;
+  display: block !important;
+}
