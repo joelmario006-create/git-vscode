@@ -1,12 +1,12 @@
-/* retu-silver-dropdown.css — Applies subtle silver glass strictly to the top dropdown & Active today pill */
+/* retu-silver-dropdown.css — Front-end toggle button & Active today pill only (inside menu untouched) */
 
-/* 1. Top-center dropdown toggle button */
+/* 1. Outer closed top-center dropdown toggle button */
 #retuTopDropToggle,
 .retuTopDropToggle,
-#retuTopDropdownWrap > button,
-.retuTopDropdownWrap > button,
+#retuTopDropdownWrap > button:first-child,
+.retuTopDropdownWrap > button:first-child,
 button[style*="left: 50%"],
-div[style*="left: 50%"] > button {
+div[style*="left: 50%"] > button:first-child {
   background: rgba(215, 220, 228, 0.14) !important;
   background-color: rgba(215, 220, 228, 0.14) !important;
   backdrop-filter: blur(10px) !important;
@@ -18,20 +18,17 @@ div[style*="left: 50%"] > button {
 
 #retuTopDropToggle svg,
 .retuTopDropToggle svg,
-#retuTopDropdownWrap > button svg,
+#retuTopDropdownWrap > button:first-child svg,
 button[style*="left: 50%"] svg {
   stroke: rgba(235, 238, 242, 0.78) !important;
   color: rgba(235, 238, 242, 0.78) !important;
 }
 
-/* 2. Top-right "Active today" status pill */
+/* 2. Top-right "Active today" pill */
 [id*="active" i],
 [class*="active-pill" i],
 [class*="status-pill" i],
-[class*="online" i],
-div[style*="right:"] > button:first-child,
-header > div:last-child,
-header > button:last-child {
+[class*="online" i] {
   background: rgba(215, 220, 228, 0.14) !important;
   background-color: rgba(215, 220, 228, 0.14) !important;
   backdrop-filter: blur(10px) !important;
