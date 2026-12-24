@@ -1,0 +1,34 @@
+/* retu-silver-dropdown.css — Soft, undistracting translucent silver look for top dropdown */
+
+/* Target the top-center dropdown pill/button */
+header button:has(svg),
+nav button:has(svg),
+[class*="dropdown"] > button,
+[class*="menu-toggle"],
+[class*="top-pill"],
+button[aria-expanded] {
+  background: rgba(215, 220, 228, 0.14) !important; /* Muted translucent silver */
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: rgba(235, 238, 242, 0.78) !important;
+  box-shadow: none !important;
+  transition: background 0.2s ease, opacity 0.2s ease !important;
+}
+
+/* Keep the chevron icon subtle silver */
+header button:has(svg) svg,
+nav button:has(svg) svg,
+[class*="dropdown"] > button svg,
+button[aria-expanded] svg {
+  stroke: rgba(235, 238, 242, 0.78) !important;
+  color: rgba(235, 238, 242, 0.78) !important;
+}
+
+/* Soft press/hover state without bright distraction */
+header button:has(svg):active,
+header button:has(svg):hover,
+button[aria-expanded]:active,
+button[aria-expanded]:hover {
+  background: rgba(215, 220, 228, 0.22) !important;
+}
