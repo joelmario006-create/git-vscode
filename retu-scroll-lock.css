@@ -1,0 +1,24 @@
+/* retu-scroll-lock.css — Forces native scroll snapping to stop on 1 video at a time */
+
+#video-feed,
+.feed-container {
+  overflow-y: scroll !important;
+  scroll-snap-type: y mandatory !important;
+  scroll-behavior: smooth !important;
+  overscroll-behavior-y: contain !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+#video-feed::-webkit-scrollbar,
+.feed-container::-webkit-scrollbar {
+  display: none !important;
+}
+
+#video-feed > *,
+.feed-container > *,
+.video-slide,
+.video-card {
+  scroll-snap-align: start !important;
+  scroll-snap-stop: always !important;
+}
