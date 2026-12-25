@@ -1,4 +1,4 @@
-/* retu-scroller-full-height.css — Extends the scrolling container full 100dvh top-to-bottom so zero clipping occurs */
+/* retu-scroller-full-height.css — Removes visible rounded card edges & stretches video card 100% edge-to-edge */
 
 html,
 body {
@@ -10,22 +10,32 @@ body {
   overflow: hidden !important;
 }
 
-/* Stretch the scrolling feed container itself from top: 0 all the way to bottom: 0 */
+/* Remove the visible rounded dark-navy card border & top gap so edges disappear completely */
 div:has(> div > div > video),
-div:has(> div > video):not(:has(div:has(> div > video))),
+div:has(> div > video),
 [id*="feed" i],
 [class*="feed" i],
+[class*="card" i],
+[class*="slide" i],
+[class*="frame" i],
 main,
 section {
   top: 0 !important;
   bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
   height: 100dvh !important;
   min-height: 100dvh !important;
   max-height: 100dvh !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #000000 !important;
 }
 
 /* Keep your top dropdown & "Active today" pill visible above the full-bleed video */
