@@ -1,0 +1,38 @@
+/* retu-scroller-full-height.css — Extends the scrolling container all the way to the bottom edge so it stops clipping the video */
+
+html,
+body {
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #000000 !important;
+  overflow: hidden !important;
+}
+
+/* Stretch the scrolling feed container itself down to bottom: 0 so its bottom edge never slices off the video */
+div:has(> div > div > video),
+div:has(> div > video):not(:has(div:has(> div > video))) {
+  max-height: none !important;
+  bottom: 0 !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Target any scrollable feed wrapper directly so its bottom boundary reaches the very bottom of the screen */
+[id*="feed" i],
+[class*="feed" i],
+main,
+section {
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  max-height: 100dvh !important;
+  bottom: 0 !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Give your 2-line caption + profile + 4s skip bar clean space inside the full-height frame */
+div:has(> video) ~ div:last-of-type {
+  bottom: 26px !important;
+}
