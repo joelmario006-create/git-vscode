@@ -1,26 +1,50 @@
-/* retu-scroll-lock.js — Prevents fast flicks or wheel bursts from skipping multiple videos */
+/* retu-scroll-lock.js — Auto-detects your feed container & locks fast swipes to 1 video at a time */
 (function () {
   let touchStartY = 0;
   let isLocked = false;
-  const SWIPE_THRESHOLD = 45; // Minimum pixels to count as an intentional swipe
+  const SWIPE_THRESHOLD = 45; // Minimum drag in px to count as an intentional swipe
   const COOLDOWN_MS = 450;    // Blocks double-jumps while snapping to the next video
 
-  function getFeed() {
-    return document.querySelector('#video-feed, .feed-container') || document.scrollingElement;
+  // Automatically finds the real scrollable container holding your <video> elements
+  function findFeedScroller() {
+    const firstVideo = document.querySelector('video');
+    let el = firstVideo ? firstVideo.parentElement : null;
+    while (el && el !== document.body) {
+      const style = window.getComputedStyle(el);
+      const canScroll = /(auto|scroll)/.test(style.overflowY);
+      if (canScroll && el.scrollHeight > el.clientHeight + 20) {
+        return el;
+      }
+      el = el.parentElement;
+    }
+    return document.scrollingElement || document.documentElement;
+  }
+
+  // Measures the exact pixel step between Video #1 and Video #2 (including any card gaps)
+  function getExactStepHeight(scroller) {
+    const videos = Array.from(document.querySelectorAll('video'));
+    if (videos.length >= 2) {
+      const top1 = videos[0].getBoundingClientRect().top;
+      const top2 = videos[1].getBoundingClientRect().top;
+      const diff = Math.abs(top2 - top1);
+      if (diff > 150) return diff;
+    }
+    return scroller.clientHeight || window.innerHeight;
   }
 
   function stepOneVideo(direction) {
     if (isLocked) return;
-    const feed = getFeed();
-    if (!feed) return;
+    const scroller = findFeedScroller();
+    if (!scroller) return;
 
-    const slideHeight = feed.clientHeight || window.innerHeight;
-    const currentIndex = Math.round(feed.scrollTop / slideHeight);
-    const nextIndex = Math.max(0, currentIndex + direction);
+    const step = getExactStepHeight(scroller);
+    const currentIndex = Math.round(scroller.scrollTop / step);
+    const maxIndex = Math.max(0, document.querySelectorAll('video').length - 1);
+    const nextIndex = Math.min(maxIndex, Math.max(0, currentIndex + direction));
 
     isLocked = true;
-    feed.scrollTo({
-      top: nextIndex * slideHeight,
+    scroller.scrollTo({
+      top: nextIndex * step,
       behavior: 'smooth'
     });
 
@@ -29,13 +53,11 @@
     }, COOLDOWN_MS);
   }
 
-  // 1. Touch swipe guard (mobile fast flick protection)
+  // 1. Mobile touch swipe guard
   window.addEventListener(
     'touchstart',
     (e) => {
-      if (e.touches.length === 1) {
-        touchStartY = e.touches[0].clientY;
-      }
+      if (e.touches.length === 1) touchStartY = e.touches[0].clientY;
     },
     { passive: true }
   );
@@ -43,10 +65,8 @@
   window.addEventListener(
     'touchmove',
     (e) => {
-      // Prevent native momentum from flinging past multiple videos during a fast drag
-      if (isLocked && e.cancelable) {
-        e.preventDefault();
-      }
+      // Stops native momentum from flinging past multiple videos during a fast flick
+      if (isLocked && e.cancelable) e.preventDefault();
     },
     { passive: false }
   );
