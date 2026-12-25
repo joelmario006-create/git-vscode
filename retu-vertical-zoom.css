@@ -1,4 +1,4 @@
-/* retu-vertical-zoom.css — Expands the video wrapper & video vertically between your two white lines */
+/* retu-vertical-zoom.css — Expands video vertically + gives the caption clean breathing room */
 
 /* Expand whichever immediate container wraps <video> to span from top white line to bottom white line */
 div:has(> video) {
@@ -31,4 +31,14 @@ video {
 div:has(> video) ~ * {
   position: relative;
   z-index: 10 !important;
+}
+
+/* Give the caption extra vertical breathing room from the username row & bottom edge */
+div:has(> video) ~ * p,
+div:has(> video) ~ * [class*="caption" i],
+div:has(> video) ~ * [class*="desc" i],
+div:has(> video) ~ * [class*="text" i]:last-child {
+  margin-top: 10px !important;
+  margin-bottom: 10px !important;
+  line-height: 1.45 !important;
 }
