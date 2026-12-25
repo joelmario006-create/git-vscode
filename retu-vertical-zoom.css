@@ -1,4 +1,4 @@
-/* retu-vertical-zoom.css — Full bottom fill (no tiny black bar) + keeps 4s skip controls pinned above username */
+/* retu-vertical-zoom.css — Full bottom fill + tiny extra bottom breathing room for caption */
 
 /* Expand video wrapper from right below top bar (44px) all the way to the very bottom (0px) */
 div:has(> video) {
@@ -34,9 +34,10 @@ div:has(> video) ~ * {
 
 div:has(> video) ~ div:last-of-type {
   position: absolute !important;
-  bottom: 12px !important;
+  bottom: 22px !important;            /* Lifts caption slightly off the very bottom edge */
   left: 12px !important;
   right: 68px !important;
+  padding-bottom: 4px !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: flex-end !important;
