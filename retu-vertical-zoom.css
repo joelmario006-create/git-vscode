@@ -1,21 +1,20 @@
-/* retu-vertical-zoom.css — Full bottom fill (zero dark strip) + 4s skip bar always above profile across 2-line captions */
+/* retu-vertical-zoom.css — Full 100% top-to-bottom vertical video + 4s skip bar always above profile */
 
-/* Allow the video wrapper to extend past any inner card padding at the bottom */
 div:has(> div > video),
 div:has(> video) {
   overflow: visible !important;
   border-radius: 0 !important;
 }
 
-/* Extend video wrapper fully beneath the bottom edge so zero dark strip shows */
+/* Fill 100% of the slide from top: 0 to bottom: 0 with zero top or bottom black bars */
 div:has(> video) {
   position: absolute !important;
-  top: 44px !important;               /* Keeps top edge aligned beneath top bar */
-  bottom: -18px !important;           /* Extends past the remaining bottom dark navy strip */
+  top: 0 !important;
+  bottom: 0 !important;
   left: 0 !important;
   right: 0 !important;
   width: 100% !important;
-  height: calc(100% - 26px) !important;
+  height: 100% !important;
   max-height: none !important;
   margin: 0 !important;
   padding: 0 !important;
@@ -42,7 +41,7 @@ div:has(> video) ~ * {
 
 div:has(> video) ~ div:last-of-type {
   position: absolute !important;
-  bottom: 22px !important;            /* Clean breathing room above the bottom edge */
+  bottom: 26px !important;
   left: 12px !important;
   right: 68px !important;
   padding-bottom: 4px !important;
@@ -53,7 +52,7 @@ div:has(> video) ~ div:last-of-type {
   gap: 6px !important;
 }
 
-/* 1. Always pin the « 4s || 4s » bar at the very top of the bottom stack (directly above profile) */
+/* 1. Always pin the « 4s || 4s » bar directly above the profile row */
 div:has(> video) ~ div:last-of-type > *:first-child,
 div:has(> video) ~ div:last-of-type [class*="control" i],
 div:has(> video) ~ div:last-of-type [class*="seek" i],

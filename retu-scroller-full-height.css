@@ -1,4 +1,4 @@
-/* retu-scroller-full-height.css — Extends the scrolling container all the way to the bottom edge so it stops clipping the video */
+/* retu-scroller-full-height.css — Extends the scrolling container full 100dvh top-to-bottom so zero clipping occurs */
 
 html,
 body {
@@ -10,29 +10,36 @@ body {
   overflow: hidden !important;
 }
 
-/* Stretch the scrolling feed container itself down to bottom: 0 so its bottom edge never slices off the video */
+/* Stretch the scrolling feed container itself from top: 0 all the way to bottom: 0 */
 div:has(> div > div > video),
-div:has(> div > video):not(:has(div:has(> div > video))) {
-  max-height: none !important;
-  bottom: 0 !important;
-  padding-bottom: 0 !important;
-  margin-bottom: 0 !important;
-}
-
-/* Target any scrollable feed wrapper directly so its bottom boundary reaches the very bottom of the screen */
+div:has(> div > video):not(:has(div:has(> div > video))),
 [id*="feed" i],
 [class*="feed" i],
 main,
 section {
+  top: 0 !important;
+  bottom: 0 !important;
   height: 100dvh !important;
   min-height: 100dvh !important;
   max-height: 100dvh !important;
-  bottom: 0 !important;
+  padding-top: 0 !important;
   padding-bottom: 0 !important;
+  margin-top: 0 !important;
   margin-bottom: 0 !important;
 }
 
-/* Give your 2-line caption + profile + 4s skip bar clean space inside the full-height frame */
+/* Keep your top dropdown & "Active today" pill visible above the full-bleed video */
+#retuTopDropdownWrap,
+#retuTopDropToggle,
+[id*="active" i],
+[class*="active-pill" i],
+[class*="status" i],
+header,
+nav {
+  z-index: 30 !important;
+}
+
+/* Keep your 2-line caption + profile + 4s skip bar comfortably above the bottom edge */
 div:has(> video) ~ div:last-of-type {
   bottom: 26px !important;
 }
