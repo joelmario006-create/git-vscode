@@ -1,20 +1,14 @@
-/* retu-vertical-zoom.css — Full 100% top-to-bottom vertical video + 4s skip bar always above profile */
+/* retu-vertical-zoom.css — Full bottom fill + tiny extra bottom breathing room for caption */
 
-div:has(> div > video),
-div:has(> video) {
-  overflow: visible !important;
-  border-radius: 0 !important;
-}
-
-/* Fill 100% of the slide from top: 0 to bottom: 0 with zero top or bottom black bars */
+/* Expand video wrapper from right below top bar (44px) all the way to the very bottom (0px) */
 div:has(> video) {
   position: absolute !important;
-  top: 0 !important;
-  bottom: 0 !important;
+  top: 44px !important;               /* Starts right beneath top bar */
+  bottom: 0 !important;               /* Eliminates the tiny bottom black bar */
   left: 0 !important;
   right: 0 !important;
   width: 100% !important;
-  height: 100% !important;
+  height: calc(100% - 44px) !important;
   max-height: none !important;
   margin: 0 !important;
   padding: 0 !important;
@@ -28,12 +22,11 @@ video {
   height: 100% !important;
   max-height: none !important;
   object-fit: cover !important;
-  border-radius: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
 }
 
-/* Keep bottom overlay stacked from the bottom upward so 2-line captions push profile & 4s bar up cleanly */
+/* Keep bottom overlay stacked from the bottom upward so long captions push the username & 4s bar up together */
 div:has(> video) ~ * {
   position: relative;
   z-index: 10 !important;
@@ -41,51 +34,31 @@ div:has(> video) ~ * {
 
 div:has(> video) ~ div:last-of-type {
   position: absolute !important;
-  bottom: 26px !important;
+  bottom: 22px !important;            /* Lifts caption slightly off the very bottom edge */
   left: 12px !important;
   right: 68px !important;
   padding-bottom: 4px !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: flex-end !important;
-  align-items: flex-start !important;
   gap: 6px !important;
 }
 
-/* 1. Always pin the « 4s || 4s » bar directly above the profile row */
-div:has(> video) ~ div:last-of-type > *:first-child,
-div:has(> video) ~ div:last-of-type [class*="control" i],
-div:has(> video) ~ div:last-of-type [class*="seek" i],
-div:has(> video) ~ div:last-of-type [class*="skip" i] {
+/* Lock the 4s skip / pause / timer row cleanly directly above the username row */
+div:has(> video) ~ div:last-of-type > *:first-child {
   order: 1 !important;
-  position: relative !important;
-  top: auto !important;
-  bottom: auto !important;
-  margin: 0 0 6px 0 !important;
-  z-index: 12 !important;
+  margin-bottom: 4px !important;
 }
 
-/* 2. Profile picture + username + timestamp row sits cleanly right below the 4s controls */
-div:has(> video) ~ div:last-of-type > *:nth-child(2),
-div:has(> video) ~ div:last-of-type [class*="user" i],
-div:has(> video) ~ div:last-of-type [class*="author" i],
-div:has(> video) ~ div:last-of-type [class*="profile" i] {
+div:has(> video) ~ div:last-of-type > *:nth-child(2) {
   order: 2 !important;
-  position: relative !important;
-  top: auto !important;
-  bottom: auto !important;
-  margin: 0 !important;
 }
 
-/* 3. 2-line caption sits cleanly at the bottom below the profile row */
 div:has(> video) ~ div:last-of-type p,
 div:has(> video) ~ div:last-of-type [class*="caption" i],
 div:has(> video) ~ div:last-of-type [class*="desc" i],
 div:has(> video) ~ div:last-of-type > *:last-child:not(:first-child):not(:nth-child(2)) {
   order: 3 !important;
-  position: relative !important;
-  top: auto !important;
-  bottom: auto !important;
   margin: 4px 0 0 0 !important;
   line-height: 1.4 !important;
 }
