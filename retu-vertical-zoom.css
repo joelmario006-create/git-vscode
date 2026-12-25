@@ -1,0 +1,33 @@
+/* retu-vertical-zoom.css — Expands video vertically between your top & bottom white lines (sides untouched) */
+
+video {
+  position: absolute !important;
+  top: 44px !important;               /* Matches your top white line right beside the dropdown */
+  bottom: 24px !important;            /* Matches your bottom white line right below the caption */
+  left: 0 !important;
+  width: 100% !important;             /* Keeps left & right sides untouched */
+  height: calc(100% - 68px) !important;
+  max-height: none !important;
+  object-fit: cover !important;       /* Fills the vertical height cleanly without stretching faces/text */
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Keep your top bar, heart button, and bottom profile/caption layered cleanly on top of the zoomed video */
+#retuTopDropdownWrap,
+#retuTopDropToggle,
+[id*="active" i],
+[class*="active-pill" i],
+[class*="status" i],
+header,
+nav,
+button,
+a,
+[class*="info"],
+[class*="meta"],
+[class*="caption"],
+[class*="user"],
+[class*="overlay"] {
+  position: relative;
+  z-index: 10;
+}
