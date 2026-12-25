@@ -1,7 +1,7 @@
-/* retu-scroller-full-height.css — Exact surgical layout for main.scroll-container & div.video-slide */
+/* retu-scroller-full-height.css — Extends the scrolling container full 100dvh top-to-bottom so zero clipping occurs */
 
 html,
-body.feed-body {
+body {
   height: 100dvh !important;
   min-height: 100dvh !important;
   margin: 0 !important;
@@ -10,42 +10,25 @@ body.feed-body {
   overflow: hidden !important;
 }
 
-/* 1. Stretch the exact scroll container top-to-bottom with zero visible edges */
-main.scroll-container {
-  position: fixed !important;
-  inset: 0 !important;
-  width: 100vw !important;
+/* Stretch the scrolling feed container itself from top: 0 all the way to bottom: 0 */
+div:has(> div > div > video),
+div:has(> div > video):not(:has(div:has(> div > video))),
+[id*="feed" i],
+[class*="feed" i],
+main,
+section {
+  top: 0 !important;
+  bottom: 0 !important;
   height: 100dvh !important;
   min-height: 100dvh !important;
   max-height: 100dvh !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: none !important;
-  border-radius: 0 !important;
-  background: #000000 !important;
-  overflow-y: scroll !important;
-  scroll-snap-type: y mandatory !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
 }
 
-/* 2. Make each video slide fill 100% of the screen edge-to-edge with zero rounded border */
-div.video-slide {
-  position: relative !important;
-  width: 100vw !important;
-  height: 100dvh !important;
-  min-height: 100dvh !important;
-  max-height: 100dvh !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  background: #000000 !important;
-  scroll-snap-align: start !important;
-  scroll-snap-stop: always !important;
-  overflow: hidden !important;
-}
-
-/* 3. Keep your top dropdown & "Active today" pill visible above the full-bleed video */
+/* Keep your top dropdown & "Active today" pill visible above the full-bleed video */
 #retuTopDropdownWrap,
 #retuTopDropToggle,
 [id*="active" i],
@@ -56,7 +39,7 @@ nav {
   z-index: 30 !important;
 }
 
-/* 4. Keep your 2-line caption + profile + 4s skip bar comfortably above the bottom edge */
-div.video-slide div:has(> video) ~ div:last-of-type {
+/* Keep your 2-line caption + profile + 4s skip bar comfortably above the bottom edge */
+div:has(> video) ~ div:last-of-type {
   bottom: 26px !important;
 }
