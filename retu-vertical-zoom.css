@@ -1,33 +1,34 @@
-/* retu-vertical-zoom.css — Expands video vertically between your top & bottom white lines (sides untouched) */
+/* retu-vertical-zoom.css — Expands the video wrapper & video vertically between your two white lines */
 
-video {
+/* Expand whichever immediate container wraps <video> to span from top white line to bottom white line */
+div:has(> video) {
   position: absolute !important;
-  top: 44px !important;               /* Matches your top white line right beside the dropdown */
-  bottom: 24px !important;            /* Matches your bottom white line right below the caption */
+  top: 44px !important;               /* Top white line beside the dropdown */
+  bottom: 24px !important;            /* Bottom white line below the caption */
   left: 0 !important;
-  width: 100% !important;             /* Keeps left & right sides untouched */
+  right: 0 !important;
+  width: 100% !important;             /* Sides stay untouched */
   height: calc(100% - 68px) !important;
   max-height: none !important;
-  object-fit: cover !important;       /* Fills the vertical height cleanly without stretching faces/text */
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 1 !important;
+}
+
+/* Fill that vertical frame cleanly without stretching faces or text */
+video {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  object-fit: cover !important;
   margin: 0 !important;
   padding: 0 !important;
 }
 
-/* Keep your top bar, heart button, and bottom profile/caption layered cleanly on top of the zoomed video */
-#retuTopDropdownWrap,
-#retuTopDropToggle,
-[id*="active" i],
-[class*="active-pill" i],
-[class*="status" i],
-header,
-nav,
-button,
-a,
-[class*="info"],
-[class*="meta"],
-[class*="caption"],
-[class*="user"],
-[class*="overlay"] {
+/* Keep your heart button, profile pic, username, Follow button & caption layered on top */
+div:has(> video) ~ * {
   position: relative;
-  z-index: 10;
+  z-index: 10 !important;
 }
