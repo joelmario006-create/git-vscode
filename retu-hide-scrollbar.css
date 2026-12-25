@@ -1,0 +1,17 @@
+/* retu-hide-scrollbar.css — Hides the right-edge browser scrollbar cleanly */
+
+html,
+body,
+* {
+  scrollbar-width: none !important;       /* Firefox */
+  -ms-overflow-style: none !important;    /* Edge / IE */
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none !important;               /* Chrome, Safari, Android, iOS */
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
