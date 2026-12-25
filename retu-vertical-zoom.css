@@ -1,21 +1,20 @@
-/* retu-vertical-zoom.css — Expands video vertically + gives the caption clean breathing room */
+/* retu-vertical-zoom.css — Full bottom fill (no tiny black bar) + keeps 4s skip controls pinned above username */
 
-/* Expand whichever immediate container wraps <video> to span from top white line to bottom white line */
+/* Expand video wrapper from right below top bar (44px) all the way to the very bottom (0px) */
 div:has(> video) {
   position: absolute !important;
-  top: 44px !important;               /* Top white line beside the dropdown */
-  bottom: 24px !important;            /* Bottom white line below the caption */
+  top: 44px !important;               /* Starts right beneath top bar */
+  bottom: 0 !important;               /* Eliminates the tiny bottom black bar */
   left: 0 !important;
   right: 0 !important;
-  width: 100% !important;             /* Sides stay untouched */
-  height: calc(100% - 68px) !important;
+  width: 100% !important;
+  height: calc(100% - 44px) !important;
   max-height: none !important;
   margin: 0 !important;
   padding: 0 !important;
   z-index: 1 !important;
 }
 
-/* Fill that vertical frame cleanly without stretching faces or text */
 video {
   position: absolute !important;
   inset: 0 !important;
@@ -27,18 +26,38 @@ video {
   padding: 0 !important;
 }
 
-/* Keep your heart button, profile pic, username, Follow button & caption layered on top */
+/* Keep bottom overlay stacked from the bottom upward so long captions push the username & 4s bar up together */
 div:has(> video) ~ * {
   position: relative;
   z-index: 10 !important;
 }
 
-/* Give the caption extra vertical breathing room from the username row & bottom edge */
-div:has(> video) ~ * p,
-div:has(> video) ~ * [class*="caption" i],
-div:has(> video) ~ * [class*="desc" i],
-div:has(> video) ~ * [class*="text" i]:last-child {
-  margin-top: 10px !important;
-  margin-bottom: 10px !important;
-  line-height: 1.45 !important;
+div:has(> video) ~ div:last-of-type {
+  position: absolute !important;
+  bottom: 12px !important;
+  left: 12px !important;
+  right: 68px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+}
+
+/* Lock the 4s skip / pause / timer row cleanly directly above the username row */
+div:has(> video) ~ div:last-of-type > *:first-child {
+  order: 1 !important;
+  margin-bottom: 4px !important;
+}
+
+div:has(> video) ~ div:last-of-type > *:nth-child(2) {
+  order: 2 !important;
+}
+
+div:has(> video) ~ div:last-of-type p,
+div:has(> video) ~ div:last-of-type [class*="caption" i],
+div:has(> video) ~ div:last-of-type [class*="desc" i],
+div:has(> video) ~ div:last-of-type > *:last-child:not(:first-child):not(:nth-child(2)) {
+  order: 3 !important;
+  margin: 4px 0 0 0 !important;
+  line-height: 1.4 !important;
 }
