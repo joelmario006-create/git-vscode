@@ -1,0 +1,127 @@
+/* retu-pure-vertical.css — Pure full-screen vertical video with zero visible edges or borders */
+
+html,
+body.feed-body {
+  width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #000000 !important;
+  overflow: hidden !important;
+}
+
+/* 1. Full-bleed scroll container (zero top/bottom/side gaps, zero rounded borders) */
+main.scroll-container {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  max-height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #000000 !important;
+  overflow-y: scroll !important;
+  scroll-snap-type: y mandatory !important;
+  scrollbar-width: none !important;
+}
+
+main.scroll-container::-webkit-scrollbar {
+  display: none !important;
+}
+
+/* 2. Each video slide fills 100% of the screen edge-to-edge */
+div.video-slide {
+  position: relative !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  max-height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #000000 !important;
+  scroll-snap-align: start !important;
+  scroll-snap-stop: always !important;
+  overflow: hidden !important;
+}
+
+/* 3. Stretch video wrapper & <video> to cover 100% of the slide with zero edges */
+div.video-slide div:has(> video) {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  z-index: 1 !important;
+}
+
+div.video-slide video {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  border: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* 4. Float top dropdown, "Active today" pill, right-side icons & bottom caption cleanly on top */
+#retuTopDropdownWrap,
+#retuTopDropToggle,
+[id*="active" i],
+[class*="active-pill" i],
+[class*="status" i],
+header,
+nav {
+  z-index: 30 !important;
+}
+
+div.video-slide div:has(> video) ~ * {
+  z-index: 10 !important;
+}
+
+div.video-slide div:has(> video) ~ div:last-of-type {
+  position: absolute !important;
+  bottom: 24px !important;
+  left: 12px !important;
+  right: 68px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+}
+
+/* Pin « 4s || 4s » controls above profile row across 2-line captions */
+div.video-slide div:has(> video) ~ div:last-of-type > *:first-child {
+  order: 1 !important;
+  margin-bottom: 6px !important;
+}
+
+div.video-slide div:has(> video) ~ div:last-of-type > *:nth-child(2) {
+  order: 2 !important;
+}
+
+div.video-slide div:has(> video) ~ div:last-of-type p,
+div.video-slide div:has(> video) ~ div:last-of-type > *:last-child:not(:first-child):not(:nth-child(2)) {
+  order: 3 !important;
+  margin: 4px 0 0 0 !important;
+  line-height: 1.4 !important;
+}
