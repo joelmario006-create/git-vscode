@@ -1,0 +1,18 @@
+/* retu-slide-gap.css — Pushes the next video cleanly off-screen below & spaces slides apart */
+
+div.video-slide {
+  height: calc(100dvh + 28px) !important;
+  min-height: calc(100dvh + 28px) !important;
+  max-height: none !important;
+  margin-top: 0 !important;
+  margin-bottom: 18px !important; /* Clean separation so Video #2 never peeks up at the bottom */
+}
+
+div.video-slide:last-child {
+  margin-bottom: 0 !important;
+}
+
+/* Keep the caption comfortably above the bottom navigation bar */
+div.video-slide div:has(> video) ~ div:last-of-type {
+  bottom: 34px !important;
+}
