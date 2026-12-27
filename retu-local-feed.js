@@ -1,47 +1,67 @@
-/* retu-local-feed.js — Injects your real Cloudinary videos into slides when Supabase API is paused (Dec 27 – Jan 7) */
+/* retu-local-feed.js — Matches each slide to its own real Cloudinary .mp4 file so channels never repeat */
 (function () {
   const CLOUD_BASE = 'https://' + 'res' + '.' + 'cloudinary' + '.com/ofdzxqbj/video/upload/';
 
-  // Real videos from your Cloudinary Media Library
-  const CLIPS = [
-    { file: '1797965930885.mp4', user: 'veltix_arijames', caption: 'Watch full video😎', date: 'Dec 14' },
-    { file: '1797181303485.mp4', user: 'veltix_arijames', caption: 'Finally no school😎', date: 'Dec 13' },
-    { file: '1797014797089.mp4', user: 'veltix_arijames', caption: 'One of my older videos', date: 'Dec 13' }
-  ];
+  // Extracts the exact .mp4 filename already attached to that slide (from src, source tag, or data attributes)
+  function extractRealFilename(slide, video) {
+    const candidates = [
+      video.getAttribute('src'),
+      video.currentSrc,
+      video.dataset && video.dataset.src,
+      video.dataset && video.dataset.url,
+      slide && slide.dataset && slide.dataset.videoUrl,
+      slide && slide.dataset && slide.dataset.src
+    ];
 
-  function hydrateEmptyVideos() {
-    const videos = Array.from(document.querySelectorAll('div.video-slide video'));
-    if (!videos.length) return;
+    const sourceEl = video.querySelector('source');
+    if (sourceEl) candidates.push(sourceEl.getAttribute('src'));
 
-    videos.forEach((video, i) => {
-      const currentSrc = video.getAttribute('src') || video.src || '';
-      const clip = CLIPS[i % CLIPS.length];
-      const targetUrl = CLOUD_BASE + clip.file;
+    for (const raw of candidates) {
+      if (!raw) continue;
+      const clean = raw.split('?')[0].split('#')[0];
+      const match = clean.match(/([0-9a-zA-Z_-]+\.mp4)$/i);
+      if (match) return match[1];
+    }
 
-      // Only replace if empty, pointing to paused supabase.co, or broken
-      if (!currentSrc || currentSrc.includes('supabase.co') || video.networkState === 3) {
-        video.setAttribute('src', targetUrl);
-        video.src = targetUrl;
-        video.setAttribute('playsinline', '');
-        video.setAttribute('loop', '');
-        video.muted = i !== 0; // Unmute first video on tap, keep others muted until scrolled
-        video.load();
-        if (i === 0) {
-          video.play().catch(() => {
-            video.muted = true;
-            video.play().catch(() => {});
-          });
-        }
+    // Fallback: scan slide HTML for any .mp4 filename
+    if (slide) {
+      const htmlMatch = slide.innerHTML.match(/([0-9a-zA-Z_-]+\.mp4)/i);
+      if (htmlMatch) return htmlMatch[1];
+    }
+    return null;
+  }
+
+  function hydrateEachChannelVideo() {
+    const slides = Array.from(document.querySelectorAll('div.video-slide'));
+    slides.forEach((slide, i) => {
+      const video = slide.querySelector('video');
+      if (!video || video.dataset.cloudinaryBound === 'true') return;
+
+      const filename = extractRealFilename(slide, video);
+      if (!filename) return;
+
+      const targetUrl = CLOUD_BASE + filename;
+      video.dataset.cloudinaryBound = 'true';
+      video.setAttribute('src', targetUrl);
+      video.src = targetUrl;
+      video.setAttribute('playsinline', '');
+      video.setAttribute('loop', '');
+      video.load();
+
+      if (i === 0) {
+        video.play().catch(() => {
+          video.muted = true;
+          video.play().catch(() => {});
+        });
       }
     });
   }
 
-  // Run after page loads and whenever slides are rendered
   window.addEventListener('DOMContentLoaded', () => {
-    setTimeout(hydrateEmptyVideos, 600);
-    setTimeout(hydrateEmptyVideos, 1800);
+    setTimeout(hydrateEachChannelVideo, 400);
+    setTimeout(hydrateEachChannelVideo, 1500);
   });
 
-  const observer = new MutationObserver(() => hydrateEmptyVideos());
+  const observer = new MutationObserver(() => hydrateEachChannelVideo());
   observer.observe(document.documentElement, { childList: true, subtree: true });
 })();
