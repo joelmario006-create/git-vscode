@@ -1,4 +1,4 @@
-/* retu-pure-vertical.css — Pushes all 4 rounded card corners off-screen & stops cleanly at your bottom white line */
+/* retu-pure-vertical.css — Pure full-screen vertical video, zero outer edges, zero bottom scrubber, zero peeking */
 
 html,
 body.feed-body {
@@ -11,18 +11,18 @@ body.feed-body {
   overflow: hidden !important;
 }
 
-/* Push the rounded outer frame's 4 corners off-screen while stopping cleanly at your bottom white line */
+/* 1. Full-bleed scroll container hiding all 4 outer corners */
 body.feed-body > div:has(main.scroll-container),
 main.scroll-container {
   position: fixed !important;
-  top: -14px !important;               /* Hides top-left & top-right rounded corners completely */
-  bottom: -6px !important;             /* Stops right at your bottom white line without pushing caption off */
-  left: -8px !important;               /* Hides left rounded edge */
-  right: -8px !important;              /* Hides right rounded edge */
+  top: -14px !important;
+  bottom: -24px !important;
+  left: -8px !important;
+  right: -8px !important;
   width: calc(100vw + 16px) !important;
   max-width: none !important;
-  height: calc(100dvh + 20px) !important;
-  min-height: calc(100dvh + 20px) !important;
+  height: calc(100dvh + 38px) !important;
+  min-height: calc(100dvh + 38px) !important;
   max-height: none !important;
   margin: 0 !important;
   padding: 0 !important;
@@ -40,14 +40,14 @@ main.scroll-container::-webkit-scrollbar {
   display: none !important;
 }
 
-/* Each video slide matches that exact full-bleed box with zero rounded edges */
+/* 2. Each slide matches the full container height + separates cleanly so Video #2 never peeks */
 div.video-slide {
   position: relative !important;
   width: 100% !important;
-  height: 100% !important;
-  min-height: 100% !important;
-  max-height: 100% !important;
-  margin: 0 !important;
+  height: calc(100dvh + 38px) !important;
+  min-height: calc(100dvh + 38px) !important;
+  max-height: none !important;
+  margin: 0 0 18px 0 !important;
   padding: 0 !important;
   border: none !important;
   outline: none !important;
@@ -59,7 +59,11 @@ div.video-slide {
   overflow: hidden !important;
 }
 
-/* Fill the entire slide with <video> */
+div.video-slide:last-child {
+  margin-bottom: 0 !important;
+}
+
+/* 3. Fill 100% of each slide with <video> */
 div.video-slide div:has(> video),
 div.video-slide video {
   position: absolute !important;
@@ -74,7 +78,19 @@ div.video-slide video {
   padding: 0 !important;
 }
 
-/* Keep top dropdown & "Active today" pill cleanly inside the visible screen */
+/* 4. Hide that bottom red-dot scrubber / progress bar completely */
+div.video-slide input[type="range"],
+div.video-slide progress,
+div.video-slide [class*="scrubber" i],
+div.video-slide [class*="progress" i],
+div.video-slide [class*="seekbar" i],
+div.video-slide [class*="timeline" i] {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* 5. Keep top dropdown & "Active today" pill cleanly inside the visible screen */
 #retuTopDropdownWrap,
 #retuTopDropToggle,
 [id*="active" i],
@@ -85,10 +101,10 @@ nav {
   z-index: 30 !important;
 }
 
-/* Keep your caption ("Watch full video😎") safely above your bottom white line */
+/* 6. Keep caption ("Finally no school😎") & « 4s ▶ 4s » controls comfortably above the bottom bar */
 div.video-slide div:has(> video) ~ div:last-of-type {
   position: absolute !important;
-  bottom: 24px !important;
+  bottom: 42px !important;
   left: 20px !important;
   right: 76px !important;
   z-index: 10 !important;
