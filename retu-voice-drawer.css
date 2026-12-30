@@ -1,0 +1,295 @@
+/* retu-voice-drawer.css — Exact layout matching your Voice Comments reference design */
+
+.retu-vd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99995;
+  background: rgba(0, 0, 0, 0.55);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.retu-vd-backdrop.open {
+  display: flex;
+}
+
+.retu-vd-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: 56dvh;
+  min-height: 410px;
+  background: #13161d;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 22px 22px 0 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 18px 20px 18px;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #ffffff;
+  box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.75);
+  animation: retuSheetSlideUp 0.22s ease-out;
+}
+
+@keyframes retuSheetSlideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+/* Top centered drag handle pill */
+.retu-vd-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  margin: 0 auto 12px auto;
+  flex-shrink: 0;
+}
+
+/* Header row: Speech-wave icon + "Voice Comments" + X button */
+.retu-vd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.retu-vd-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.retu-vd-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  color: #f8fafc;
+}
+
+.retu-vd-close {
+  background: transparent;
+  border: none;
+  color: #e2e8f0;
+  font-size: 20px;
+  line-height: 1;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+/* "Approved by creator" badge row */
+.retu-vd-approved-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.retu-vd-check-circle {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #3b82f6;
+  color: #0b1120;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+/* Scrollable comments list */
+.retu-vd-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: 84px; /* Keeps bottom item clear of Hold to Record button */
+  scrollbar-width: none;
+}
+
+.retu-vd-list::-webkit-scrollbar {
+  display: none;
+}
+
+.retu-vd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Left column: Circular avatar + centered username underneath */
+.retu-vd-user-col {
+  width: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.retu-vd-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1e293b;
+}
+
+.retu-vd-username {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #e2e8f0;
+  text-align: center;
+  max-width: 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Center column: Play/Pause circle + timer above + 9-bar audio waveform */
+.retu-vd-audio-col {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.retu-vd-play-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.retu-vd-timer {
+  position: absolute;
+  top: -17px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.retu-vd-row.playing .retu-vd-timer {
+  opacity: 1;
+}
+
+.retu-vd-play-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: #232732;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.retu-vd-row.playing .retu-vd-play-btn {
+  background: #0d1b2a;
+  border-color: #1d9bf0;
+  box-shadow: 0 0 14px rgba(29, 155, 240, 0.65);
+  color: #ffffff;
+}
+
+/* 9-Bar Symmetric Audio Waveform */
+.retu-vd-waveform {
+  display: flex;
+  align-items: center;
+  gap: 3.5px;
+  height: 28px;
+}
+
+.retu-vd-bar {
+  width: 3px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.retu-vd-row.playing .retu-vd-bar {
+  background: #1d9bf0;
+  animation: retuWavePulse 0.65s ease-in-out infinite alternate;
+}
+
+.retu-vd-row.playing .retu-vd-bar:nth-child(odd) {
+  animation-delay: 0.15s;
+}
+
+@keyframes retuWavePulse {
+  from { transform: scaleY(0.65); }
+  to { transform: scaleY(1.18); }
+}
+
+/* Right column: Three dots menu */
+.retu-vd-more-btn {
+  background: transparent;
+  border: none;
+  color: #e2e8f0;
+  font-size: 18px;
+  letter-spacing: 1px;
+  padding: 6px;
+  cursor: pointer;
+}
+
+/* Bottom-right floating "Hold to Record" glowing blue mic button */
+.retu-vd-hold-wrap {
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  z-index: 10;
+}
+
+.retu-vd-hold-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2.5px solid #1d9bf0;
+  background: #0d1624;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(29, 155, 240, 0.7), inset 0 0 10px rgba(29, 155, 240, 0.35);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.retu-vd-hold-btn.recording {
+  transform: scale(1.1);
+  border-color: #ef4444;
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.85), inset 0 0 12px rgba(239, 68, 68, 0.45);
+}
+
+.retu-vd-hold-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f8fafc;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+}
