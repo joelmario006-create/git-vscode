@@ -1,0 +1,135 @@
+/* retu-voice-pending.css — Pending voice comment bar matching your exact mockup */
+
+.retu-vp-container {
+  position: absolute;
+  left: 16px;
+  right: 92px; /* Leaves clean room on the right for the glowing Tap to Record mic button */
+  bottom: 16px;
+  z-index: 12;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.retu-vp-container.visible {
+  display: flex;
+}
+
+/* Status row: ⓘ + "Creator haven't approved your voice comment as yet 🟠" */
+.retu-vp-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #cbd5e1;
+}
+
+.retu-vp-info-icon {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1.4px solid #94a3b8;
+  color: #cbd5e1;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.retu-vp-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f97316;
+  margin-left: 3px;
+  vertical-align: middle;
+}
+
+/* Rounded dark capsule audio bar */
+.retu-vp-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #1a1f2b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  padding: 7px 14px 7px 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.retu-vp-play {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.retu-vp-wave {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 22px;
+  overflow: hidden;
+}
+
+.retu-vp-bar {
+  width: 2.5px;
+  border-radius: 999px;
+  background: #64748b;
+  transition: background 0.12s ease;
+}
+
+.retu-vp-bar.active {
+  background: #38bdf8;
+}
+
+.retu-vp-time {
+  font-size: 12px;
+  font-weight: 600;
+  color: #e2e8f0;
+  flex-shrink: 0;
+}
+
+.retu-vp-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+}
+
+.retu-vp-delete {
+  background: transparent;
+  border: none;
+  color: #e2e8f0;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.retu-vp-delete:active {
+  color: #ef4444;
+  transform: scale(0.92);
+}
+
+/* Give extra scroll padding at bottom of list when pending bar is visible */
+.retu-vd-sheet.has-pending .retu-vd-list {
+  padding-bottom: 124px;
+}
