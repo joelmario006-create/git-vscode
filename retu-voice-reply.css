@@ -1,0 +1,135 @@
+/* retu-voice-reply.css — Inline "Tap to record a reply..." bar & threaded voice reply bubble */
+
+.retu-reply-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding-left: 10px;
+  animation: retuReplySlideIn 0.16s ease-out;
+}
+
+@keyframes retuReplySlideIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.retu-reply-mic-icon {
+  color: #1d9bf0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.retu-reply-mic-icon.recording {
+  color: #ef4444;
+  transform: scale(1.15);
+}
+
+.retu-reply-pill {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #171b24;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 6px 6px 6px 16px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.retu-reply-pill.recording {
+  border-color: rgba(239, 68, 68, 0.65);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.25);
+}
+
+.retu-reply-text {
+  font-size: 13px;
+  font-weight: 500;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.retu-reply-pill.recording .retu-reply-text {
+  color: #f87171;
+  font-weight: 600;
+}
+
+.retu-reply-send-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: #1d9bf0;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.retu-reply-send-btn:active {
+  transform: scale(0.92);
+}
+
+/* Posted threaded voice reply underneath the parent comment */
+.retu-reply-thread-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  margin-left: 34px;
+  padding: 8px 12px;
+  background: #181d28;
+  border-left: 2px solid #1d9bf0;
+  border-radius: 12px;
+}
+
+.retu-reply-play-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: #1d9bf0;
+  color: #ffffff;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.retu-reply-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.retu-reply-author {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.retu-reply-status {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.retu-reply-del-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px;
+}
