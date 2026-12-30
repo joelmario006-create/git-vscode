@@ -3,7 +3,7 @@
   const MAX_SECONDS = 40;
   const CLOUDINARY_UPLOAD_URL = 'https://' + 'api' + '.' + 'cloudinary' + '.com/v1_1/ofdzxqbj/video/upload';
   const CLOUDINARY_UPLOAD_PRESET = 'retu_unsigned';
-  const WAVE_HEIGHTS = [18, 24, 30, 16, 26, 34, 20, 28, 14, 22, 32, 18, 25, 12, 21, 30];
+  const WAVE_HEIGHTS = [8, 14, 22, 12, 18, 26, 16, 10, 20, 28, 13, 24, 17, 30, 15, 21, 11, 27, 19, 9];
 
   let mediaRecorder = null;
   let audioChunks = [];
@@ -95,7 +95,7 @@
       if (e.target === backdrop) closeDrawer();
     });
 
-    // Clean single-tap toggle to start / stop recording
+    // Single-tap toggle to start & stop recording
     document.getElementById('retuVdHoldBtn').addEventListener('click', toggleTapRecording);
 
     document.addEventListener('click', (e) => {
@@ -195,7 +195,7 @@
             <div class="retu-vd-play-wrap">
               <span class="retu-vd-timer" id="vd-timer-${item.id}">0:00 / ${fmt(item.durationSec)}</span>
               <button type="button" class="retu-vd-play-btn" data-play-id="${item.id}">
-                ${isPlaying ? '❚❚' : '▶'}
+                ${isPlaying ? '❚❚' : '▶️'}
               </button>
             </div>
             <div class="retu-vd-waveform">${barsHtml}</div>
@@ -283,8 +283,8 @@
           mediaRecorder.stop();
         }
       }, 1000);
-    } catch (_) {
-      holdLabel.textContent = 'Tap to Record';
-    }
+    } catch (_) {}
   }
+
+  buildDrawer();
 })();
