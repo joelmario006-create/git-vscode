@@ -1,0 +1,71 @@
+/* retu-voice-dots-menu.css — Sleek 3-option popover menu (Reply, Caption, React) on ••• tap */
+
+.retu-vd-row {
+  position: relative;
+}
+
+.retu-dots-popover {
+  position: absolute;
+  top: 34px;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: #141821;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  padding: 7px 8px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  animation: retuDotsPopIn 0.14s ease-out;
+}
+
+@keyframes retuDotsPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.retu-dots-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 54px;
+  padding: 5px 8px;
+  border: none;
+  background: transparent;
+  border-radius: 11px;
+  color: #f8fafc;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.12s ease;
+}
+
+.retu-dots-item:active {
+  background: rgba(255, 255, 255, 0.08);
+  transform: scale(0.94);
+}
+
+.retu-dots-icon {
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.retu-dots-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #e2e8f0;
+  line-height: 1;
+}
