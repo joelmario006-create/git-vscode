@@ -26,18 +26,18 @@
   flex-shrink: 0 !important;
 }
 
-/* Slim, compact waveform (hides extra bars beyond 9 so it never crowds the row) */
+/* Medium 12-bar waveform: bold enough to see clearly without crowding the row */
 .retu-vd-waveform {
-  gap: 2.5px !important;
-  height: 24px !important;
+  gap: 3px !important;
+  height: 26px !important;
   flex-shrink: 0 !important;
 }
 
 .retu-vd-bar {
-  width: 2.5px !important;
+  width: 3px !important;
 }
 
-.retu-vd-bar:nth-child(n+10) {
+.retu-vd-bar:nth-child(n+13) {
   display: none !important;
 }
 
