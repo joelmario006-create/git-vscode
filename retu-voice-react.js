@@ -1,4 +1,4 @@
-/* retu-voice-react.js — Opens the 3-phrase React bubble & increments .Reactions by +1 */
+/* retu-voice-react.js — Safe non-looping React bubble & .Reactions +1 counter */
 (function () {
   const REACTION_PHRASES = [
     "I'm crying 😭😂",
@@ -6,7 +6,6 @@
     "This cannot be real 😂"
   ];
 
-  // Track exact integer counts per comment row so every tap adds +1 cleanly
   const reactionCounts = {
     '1': 4200,
     '2': 15700,
@@ -14,21 +13,20 @@
   };
 
   let lastMoreBtnRect = null;
+  let isSyncing = false;
 
   function formatCount(num) {
-    if (num >= 1000) {
-      // Show exact +1 increments clearly while keeping compact display
-      return num.toLocaleString();
-    }
-    return String(num);
+    return num >= 1000 ? num.toLocaleString() : String(num);
   }
 
   function closeReactPopover() {
     document.querySelectorAll('.retu-react-popover').forEach((el) => el.remove());
   }
 
-  // Ensure every voice comment row displays ".Reactions • count" right beside its waveform
   function syncReactionCounters() {
+    if (isSyncing) return;
+    isSyncing = true;
+
     document.querySelectorAll('.retu-vd-row').forEach((row) => {
       const rowId = row.getAttribute('data-row') || '0';
       if (!(rowId in reactionCounts)) {
@@ -38,14 +36,20 @@
       const audioCol = row.querySelector('.retu-vd-audio-col');
       if (!audioCol) return;
 
+      const expectedText = `.Reactions • ${formatCount(reactionCounts[rowId])}`;
       let stat = audioCol.querySelector('.retu-react-stat');
+
       if (!stat) {
         stat = document.createElement('span');
         stat.className = 'retu-react-stat';
+        stat.textContent = expectedText;
         audioCol.appendChild(stat);
+      } else if (stat.textContent !== expectedText) {
+        stat.textContent = expectedText;
       }
-      stat.textContent = `.Reactions • ${formatCount(reactionCounts[rowId])}`;
     });
+
+    isSyncing = false;
   }
 
   function openReactPopover(rowId) {
@@ -55,7 +59,6 @@
     pop.className = 'retu-react-popover';
     pop.setAttribute('role', 'menu');
 
-    // Position directly below the ••• / React menu location
     if (lastMoreBtnRect) {
       const rightOffset = Math.max(12, window.innerWidth - lastMoreBtnRect.right);
       const topOffset = Math.min(window.innerHeight - 150, lastMoreBtnRect.bottom + 10);
@@ -91,14 +94,13 @@
       if (stat) {
         stat.textContent = `.Reactions • ${formatCount(reactionCounts[key])}`;
         stat.classList.remove('bump');
-        void stat.offsetWidth; // Restart pulse animation
+        void stat.offsetWidth;
         stat.classList.add('bump');
         setTimeout(() => stat.classList.remove('bump'), 250);
       }
     }
   }
 
-  // Remember where the ••• button was tapped so the React bubble opens right below it
   document.addEventListener(
     'click',
     (e) => {
@@ -113,7 +115,6 @@
     true
   );
 
-  // Listen for "React" action from retu-voice-dots-menu.js
   window.addEventListener('retu:voiceDotsAction', (e) => {
     const detail = e.detail || {};
     if (detail.action === 'react') {
@@ -121,8 +122,19 @@
     }
   });
 
-  // Automatically attach ".Reactions • count" whenever the drawer list renders or updates
-  const observer = new MutationObserver(syncReactionCounters);
-  observer.observe(document.documentElement, { childList: true, subtree: true });
-  setTimeout(syncReactionCounters, 250);
+  // Attach observer strictly to #retuVdList once it exists (zero full-page looping)
+  function attachSafeObserver() {
+    const list = document.getElementById('retuVdList');
+    if (!list) {
+      setTimeout(attachSafeObserver, 200);
+      return;
+    }
+    syncReactionCounters();
+    const obs = new MutationObserver(() => {
+      if (!isSyncing) syncReactionCounters();
+    });
+    obs.observe(list, { childList: true });
+  }
+
+  attachSafeObserver();
 })();
