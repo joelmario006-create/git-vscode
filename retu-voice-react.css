@@ -1,47 +1,5 @@
-/* retu-voice-react.css — Slim waveform spacing, 0-start .Reactions counter & 3-phrase React popover */
+/* retu-voice-react.css — .Reactions +1 counter & 3-phrase React popover */
 
-/* Keep every row sleek so Avatar (left), Waveform + .Reactions (center), and ••• (right) fit cleanly */
-.retu-vd-row {
-  gap: 8px !important;
-}
-
-.retu-vd-user-col {
-  width: 58px !important;
-  flex-shrink: 0 !important;
-}
-
-.retu-vd-avatar {
-  width: 40px !important;
-  height: 40px !important;
-}
-
-.retu-vd-audio-col {
-  gap: 8px !important;
-  min-width: 0 !important;
-}
-
-.retu-vd-play-btn {
-  width: 36px !important;
-  height: 36px !important;
-  flex-shrink: 0 !important;
-}
-
-/* Medium 12-bar waveform: bold enough to see clearly without crowding the row */
-.retu-vd-waveform {
-  gap: 3px !important;
-  height: 26px !important;
-  flex-shrink: 0 !important;
-}
-
-.retu-vd-bar {
-  width: 3px !important;
-}
-
-.retu-vd-bar:nth-child(n+13) {
-  display: none !important;
-}
-
-/* Inline ".Reactions • 0" label next to the slim waveform */
 .retu-react-stat {
   font-size: 11px;
   font-weight: 600;
@@ -59,7 +17,6 @@
   transform: scale(1.1);
 }
 
-/* Dark rounded reaction phrase bubble under React */
 .retu-react-popover {
   position: fixed;
   z-index: 1000000;

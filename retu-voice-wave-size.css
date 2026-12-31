@@ -1,0 +1,42 @@
+/* retu-voice-wave-size.css — Standalone waveform size & row spacing control */
+
+.retu-vd-row {
+  gap: 8px !important;
+}
+
+.retu-vd-user-col {
+  width: 58px !important;
+  flex-shrink: 0 !important;
+}
+
+.retu-vd-avatar {
+  width: 40px !important;
+  height: 40px !important;
+}
+
+.retu-vd-audio-col {
+  gap: 8px !important;
+  min-width: 0 !important;
+}
+
+.retu-vd-play-btn {
+  width: 36px !important;
+  height: 36px !important;
+  flex-shrink: 0 !important;
+}
+
+/* Tall, bold 11-bar waveform: expressive height while staying compact horizontally */
+.retu-vd-waveform {
+  gap: 3px !important;
+  height: 36px !important;
+  flex-shrink: 0 !important;
+}
+
+.retu-vd-bar {
+  width: 3.5px !important;
+  transform: scaleY(1.22);
+}
+
+.retu-vd-bar:nth-child(n+12) {
+  display: none !important;
+}
