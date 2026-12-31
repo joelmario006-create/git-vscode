@@ -1,13 +1,32 @@
-/* retu-voice-react.js — 0-start .Reactions counter & single-vote 3-phrase React popover */
+/* retu-voice-react.js — Scrollable categorized React popover & single-vote .Reactions +1 counter */
 (function () {
-  const REACTION_PHRASES = [
-    "I'm crying 😭😂",
-    "The audacity 😭",
-    "This cannot be real 😂"
+  const REACTION_GROUPS = [
+    {
+      title: null,
+      items: [
+        "I'm crying 😭😂",
+        "The audacity 😭",
+        "This cannot be real 😂"
+      ]
+    },
+    {
+      title: ".Respect",
+      items: [
+        "salute 🫡",
+        "You ate that!"
+      ]
+    },
+    {
+      title: ".emotional",
+      items: [
+        "This hit different🥺",
+        "stay strong❤️‍🩹"
+      ]
+    }
   ];
 
   const reactionCounts = {};
-  const userReacted = {}; // Tracks whether you already reacted to each comment (max 1 reaction)
+  const userReacted = {};
 
   let lastMoreBtnRect = null;
   let isSyncing = false;
@@ -57,26 +76,33 @@
 
     if (lastMoreBtnRect) {
       const rightOffset = Math.max(12, window.innerWidth - lastMoreBtnRect.right);
-      const topOffset = Math.min(window.innerHeight - 150, lastMoreBtnRect.bottom + 10);
+      const topOffset = Math.min(window.innerHeight - 230, lastMoreBtnRect.bottom + 10);
       pop.style.top = `${topOffset}px`;
       pop.style.right = `${rightOffset}px`;
     } else {
-      pop.style.top = '52%';
+      pop.style.top = '48%';
       pop.style.right = '18px';
     }
 
+    const scrollBox = document.createElement('div');
+    scrollBox.className = 'retu-react-scroll';
+
     if (userReacted[key]) {
-      pop.innerHTML = `<button type="button" class="retu-react-option" style="color:#38bdf8;">Already reacted ✓</button>`;
-      pop.querySelector('.retu-react-option').addEventListener('click', (e) => {
+      scrollBox.innerHTML = `<button type="button" class="retu-react-option" style="color:#38bdf8;">Already reacted ✓</button>`;
+      scrollBox.querySelector('.retu-react-option').addEventListener('click', (e) => {
         e.stopPropagation();
         closeReactPopover();
       });
     } else {
-      pop.innerHTML = REACTION_PHRASES.map(
-        (phrase) => `<button type="button" class="retu-react-option">${phrase}</button>`
-      ).join('');
+      scrollBox.innerHTML = REACTION_GROUPS.map((group) => {
+        const titleHtml = group.title ? `<div class="retu-react-cat-title">${group.title}</div>` : '';
+        const optionsHtml = group.items
+          .map((phrase) => `<button type="button" class="retu-react-option">${phrase}</button>`)
+          .join('');
+        return titleHtml + optionsHtml;
+      }).join('');
 
-      pop.querySelectorAll('.retu-react-option').forEach((btn) => {
+      scrollBox.querySelectorAll('.retu-react-option').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           addSingleReaction(key);
@@ -85,11 +111,12 @@
       });
     }
 
+    pop.appendChild(scrollBox);
     document.body.appendChild(pop);
   }
 
   function addSingleReaction(key) {
-    if (userReacted[key]) return; // Enforce strictly 1 reaction per comment
+    if (userReacted[key]) return;
 
     userReacted[key] = true;
     reactionCounts[key] = (reactionCounts[key] || 0) + 1;
