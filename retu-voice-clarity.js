@@ -1,23 +1,7 @@
-/* retu-voice-clarity.js — Aggressive background music/noise gate + higher vocal pitch & brightness */
+/* retu-voice-clarity.js — Natural raw human voice with aggressive 95% background noise suppression */
 (function () {
-  const VOICE_PITCH_RATE = 1.18; // Raises voice pitch ~3 semitones higher & brighter (1.0 = normal, 1.18 = noticeably higher)
-
-  // 1. Raise voice pitch cleanly during playback across drawer, pending capsule, and replies
-  const NativeAudio = window.Audio;
-  window.Audio = function (src) {
-    const audio = new NativeAudio(src);
-    if (src) {
-      audio.preservesPitch = false;
-      audio.mozPreservesPitch = false;
-      audio.webkitPreservesPitch = false;
-      audio.playbackRate = VOICE_PITCH_RATE;
-    }
-    return audio;
-  };
-  window.Audio.prototype = NativeAudio.prototype;
-
-  // 2. Strip background music, bass beats & room hiss while recording
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+
   const nativeGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
 
   navigator.mediaDevices.getUserMedia = async function (constraints) {
@@ -25,6 +9,7 @@
       return nativeGetUserMedia(constraints);
     }
 
+    // 1. Enable browser/hardware WebRTC noise suppression & echo cancellation at full strength
     const enhancedConstraints = {
       ...constraints,
       audio: {
@@ -44,45 +29,54 @@
       const ctx = new AudioCtx();
       const source = ctx.createMediaStreamSource(rawStream);
 
-      // Cut low-end music bass, beats & room rumble (< 180 Hz)
+      // 2. Steep High-Pass Filter (140 Hz): wipes out fan hum, AC rumble, traffic & wind noise
       const highPass = ctx.createBiquadFilter();
       highPass.type = 'highpass';
-      highPass.frequency.value = 180;
-      highPass.Q.value = 0.85;
+      highPass.frequency.value = 140;
+      highPass.Q.value = 1.1;
 
-      // Brighten upper vocal harmonics for a lighter, higher-pitched tone (3.4 kHz)
-      const highToneBoost = ctx.createBiquadFilter();
-      highToneBoost.type = 'peaking';
-      highToneBoost.frequency.value = 3400;
-      highToneBoost.gain.value = 5.5;
-      highToneBoost.Q.value = 1.0;
+      // 3. Mud Cut (320 Hz): removes boxy room echo so the voice sounds close & direct
+      const mudCut = ctx.createBiquadFilter();
+      mudCut.type = 'peaking';
+      mudCut.frequency.value = 320;
+      mudCut.gain.value = -3.5;
+      mudCut.Q.value = 1.2;
 
-      // Cut high-frequency background music cymbals & static (> 5,200 Hz)
+      // 4. Vocal Clarity Boost (2.9 kHz): makes consonants & human speech cut through clearly
+      const vocalClarity = ctx.createBiquadFilter();
+      vocalClarity.type = 'peaking';
+      vocalClarity.frequency.value = 2900;
+      vocalClarity.gain.value = 4.5;
+      vocalClarity.Q.value = 1.0;
+
+      // 5. Steep Low-Pass Filter (6,200 Hz): cuts static, white noise & high-pitched mic hiss
       const lowPass = ctx.createBiquadFilter();
       lowPass.type = 'lowpass';
-      lowPass.frequency.value = 5200;
-      lowPass.Q.value = 0.85;
+      lowPass.frequency.value = 6200;
+      lowPass.Q.value = 1.1;
 
-      // Real-time Noise Gate: mutes background music/noise between spoken words
+      // 6. Tight Noise Gate: drops background noise by ~95% whenever the person pauses speaking
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 512;
       const timeData = new Uint8Array(analyser.frequencyBinCount);
 
       const gateGain = ctx.createGain();
-      gateGain.gain.value = 1.0;
+      gateGain.gain.value = 0.04;
 
+      // 7. Broadcast Vocal Compressor: brings the raw human voice forward evenly
       const compressor = ctx.createDynamicsCompressor();
-      compressor.threshold.value = -22;
-      compressor.knee.value = 16;
-      compressor.ratio.value = 5;
-      compressor.attack.value = 0.004;
-      compressor.release.value = 0.12;
+      compressor.threshold.value = -24;
+      compressor.knee.value = 14;
+      compressor.ratio.value = 5.5;
+      compressor.attack.value = 0.003;
+      compressor.release.value = 0.14;
 
       const destination = ctx.createMediaStreamDestination();
 
       source
         .connect(highPass)
-        .connect(highToneBoost)
+        .connect(mudCut)
+        .connect(vocalClarity)
         .connect(lowPass)
         .connect(analyser)
         .connect(gateGain)
@@ -90,6 +84,8 @@
         .connect(destination);
 
       let gateActive = true;
+      let holdFrames = 0;
+
       function updateNoiseGate() {
         if (!gateActive || ctx.state === 'closed') return;
         analyser.getByteTimeDomainData(timeData);
@@ -101,9 +97,18 @@
         }
         const rms = Math.sqrt(sumSquares / timeData.length);
 
-        // If volume is below speaking threshold, smoothly duck background music/noise
-        const targetGain = rms > 0.022 ? 1.0 : 0.06;
-        gateGain.gain.setTargetAtTime(targetGain, ctx.currentTime, 0.025);
+        if (rms > 0.024) {
+          holdFrames = 14; // Keeps gate smoothly open between syllables so words never chop
+        }
+
+        if (holdFrames > 0) {
+          holdFrames -= 1;
+          gateGain.gain.setTargetAtTime(1.0, ctx.currentTime, 0.012);
+        } else {
+          // Drops background noise to near-silent (~95% reduction) during pauses
+          gateGain.gain.setTargetAtTime(0.03, ctx.currentTime, 0.035);
+        }
+
         requestAnimationFrame(updateNoiseGate);
       }
       updateNoiseGate();
