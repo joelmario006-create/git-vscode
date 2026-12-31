@@ -1,4 +1,4 @@
-/* retu-voice-react.js — Safe non-looping React bubble & .Reactions +1 counter */
+/* retu-voice-react.js — 0-start .Reactions counter & single-vote 3-phrase React popover */
 (function () {
   const REACTION_PHRASES = [
     "I'm crying 😭😂",
@@ -6,18 +6,11 @@
     "This cannot be real 😂"
   ];
 
-  const reactionCounts = {
-    '1': 4200,
-    '2': 15700,
-    '3': 8900
-  };
+  const reactionCounts = {};
+  const userReacted = {}; // Tracks whether you already reacted to each comment (max 1 reaction)
 
   let lastMoreBtnRect = null;
   let isSyncing = false;
-
-  function formatCount(num) {
-    return num >= 1000 ? num.toLocaleString() : String(num);
-  }
 
   function closeReactPopover() {
     document.querySelectorAll('.retu-react-popover').forEach((el) => el.remove());
@@ -28,7 +21,7 @@
     isSyncing = true;
 
     document.querySelectorAll('.retu-vd-row').forEach((row) => {
-      const rowId = row.getAttribute('data-row') || '0';
+      const rowId = String(row.getAttribute('data-row') || '0');
       if (!(rowId in reactionCounts)) {
         reactionCounts[rowId] = 0;
       }
@@ -36,7 +29,7 @@
       const audioCol = row.querySelector('.retu-vd-audio-col');
       if (!audioCol) return;
 
-      const expectedText = `.Reactions • ${formatCount(reactionCounts[rowId])}`;
+      const expectedText = `.Reactions • ${reactionCounts[rowId]}`;
       let stat = audioCol.querySelector('.retu-react-stat');
 
       if (!stat) {
@@ -47,6 +40,8 @@
       } else if (stat.textContent !== expectedText) {
         stat.textContent = expectedText;
       }
+
+      stat.classList.toggle('reacted', Boolean(userReacted[rowId]));
     });
 
     isSyncing = false;
@@ -54,6 +49,7 @@
 
   function openReactPopover(rowId) {
     closeReactPopover();
+    const key = String(rowId || '0');
 
     const pop = document.createElement('div');
     pop.className = 'retu-react-popover';
@@ -69,33 +65,41 @@
       pop.style.right = '18px';
     }
 
-    pop.innerHTML = REACTION_PHRASES.map(
-      (phrase) => `<button type="button" class="retu-react-option">${phrase}</button>`
-    ).join('');
-
-    pop.querySelectorAll('.retu-react-option').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
+    if (userReacted[key]) {
+      pop.innerHTML = `<button type="button" class="retu-react-option" style="color:#38bdf8;">Already reacted ✓</button>`;
+      pop.querySelector('.retu-react-option').addEventListener('click', (e) => {
         e.stopPropagation();
-        incrementReaction(rowId);
         closeReactPopover();
       });
-    });
+    } else {
+      pop.innerHTML = REACTION_PHRASES.map(
+        (phrase) => `<button type="button" class="retu-react-option">${phrase}</button>`
+      ).join('');
+
+      pop.querySelectorAll('.retu-react-option').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          addSingleReaction(key);
+          closeReactPopover();
+        });
+      });
+    }
 
     document.body.appendChild(pop);
   }
 
-  function incrementReaction(rowId) {
-    const key = String(rowId || '0');
+  function addSingleReaction(key) {
+    if (userReacted[key]) return; // Enforce strictly 1 reaction per comment
+
+    userReacted[key] = true;
     reactionCounts[key] = (reactionCounts[key] || 0) + 1;
 
     const row = document.querySelector(`.retu-vd-row[data-row="${key}"]`);
     if (row) {
       const stat = row.querySelector('.retu-react-stat');
       if (stat) {
-        stat.textContent = `.Reactions • ${formatCount(reactionCounts[key])}`;
-        stat.classList.remove('bump');
-        void stat.offsetWidth;
-        stat.classList.add('bump');
+        stat.textContent = `.Reactions • ${reactionCounts[key]}`;
+        stat.classList.add('reacted', 'bump');
         setTimeout(() => stat.classList.remove('bump'), 250);
       }
     }
@@ -122,7 +126,6 @@
     }
   });
 
-  // Attach observer strictly to #retuVdList once it exists (zero full-page looping)
   function attachSafeObserver() {
     const list = document.getElementById('retuVdList');
     if (!list) {
