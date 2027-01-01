@@ -36,7 +36,7 @@
               <rect x="14" y="14" width="7" height="7" rx="1.5"/>
             </svg>
           </span>
-          <span class="retu-hub-label">Hub</span>
+          <span class="retu-hub-label">Subscriptions</span>
         </button>
 
         <button type="button" class="retu-hub-row" data-hub-action="following">
