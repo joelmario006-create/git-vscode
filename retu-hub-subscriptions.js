@@ -80,7 +80,7 @@
       orbitLeft: '🔥',
       orbitRightTop: '⚡',
       orbitRightBot: '✨',
-      priceNumber: '2,500',
+      priceNumber: '900 - 1,500',
       periodText: 'GYD / One-Time Upfront',
       sixMonthText: 'Instant Feed Promotion • <strong>No Auto-Renewal</strong>',
       ctaText: 'Promote Now',
@@ -93,7 +93,7 @@
         {
           icon: '🎯',
           titleHtml: 'Pay-As-You-Go <em>Reach</em>',
-          desc: 'One upfront payment whenever you want extra views.'
+          desc: 'Flexible upfront boost options whenever you want extra views.'
         }
       ]
     }
