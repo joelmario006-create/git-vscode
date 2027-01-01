@@ -1,4 +1,4 @@
-/* retu-hub-subscriptions.css — Horizontal right-scroll Subscription carousel & exact dark-neon cards */
+/* retu-hub-subscriptions.css — Compact, balanced Subscription carousel with zero wasted space */
 
 .retu-sub-overlay {
   position: fixed;
@@ -9,8 +9,8 @@
   -webkit-backdrop-filter: blur(14px);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 16px 0 24px 0;
+  justify-content: flex-start;
+  padding: 14px 0 18px 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   animation: retuSubFadeIn 0.18s ease-out;
 }
@@ -20,16 +20,16 @@
   to { opacity: 1; }
 }
 
-/* Top bar: "Subscription" on left, "1/4" counter in center, "✕" on right */
 .retu-sub-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 20px 12px 20px;
+  padding: 0 20px 10px 20px;
+  flex-shrink: 0;
 }
 
 .retu-sub-title {
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 800;
   color: #ffffff;
   letter-spacing: 0.2px;
@@ -61,14 +61,16 @@
   cursor: pointer;
 }
 
-/* Sideways horizontal swipe track (starts at 1/4 and scrolls right) */
+/* Horizontal right-scroll carousel track */
 .retu-sub-track {
   display: flex;
+  align-items: flex-start;
   overflow-x: auto;
+  overflow-y: visible;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
   gap: 14px;
-  padding: 4px 18px 12px 18px;
+  padding: 2px 16px 12px 16px;
   scrollbar-width: none;
 }
 
@@ -76,45 +78,54 @@
   display: none;
 }
 
-/* Individual full-width dark-neon subscription card matching your mockup */
+/* Balanced card: stacks tightly from top to bottom with zero blank black void */
 .retu-sub-slide {
   flex: 0 0 100%;
+  box-sizing: border-box;
   scroll-snap-align: center;
-  background: radial-gradient(circle at 50% 16%, rgba(29, 78, 216, 0.28), #070912 62%);
+  background: radial-gradient(circle at 50% 18%, rgba(29, 78, 216, 0.28), #070912 65%);
   border: 1.5px solid rgba(59, 130, 246, 0.38);
-  border-radius: 26px;
-  padding: 20px 18px 22px 18px;
+  border-radius: 24px;
+  padding: 16px 16px 18px 16px;
   text-align: center;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.9);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 12px;
+  max-height: calc(100dvh - 82px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.retu-sub-slide::-webkit-scrollbar {
+  display: none;
 }
 
 .retu-sub-slide.gold-theme {
-  background: radial-gradient(circle at 50% 16%, rgba(168, 85, 247, 0.25), #070912 62%);
+  background: radial-gradient(circle at 50% 18%, rgba(168, 85, 247, 0.25), #070912 65%);
   border-color: rgba(250, 204, 21, 0.42);
 }
 
 .retu-sub-slide.boost-theme {
-  background: radial-gradient(circle at 50% 16%, rgba(192, 132, 252, 0.26), #070912 62%);
+  background: radial-gradient(circle at 50% 18%, rgba(192, 132, 252, 0.26), #070912 65%);
   border-color: rgba(192, 132, 252, 0.42);
 }
 
-/* Orbital badge hero graphic matching your mockup */
+/* Compact orbital badge hero graphic */
 .retu-sub-orbital-wrap {
   position: relative;
-  height: 112px;
+  height: 92px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .retu-sub-orbital-ring {
   position: absolute;
-  width: 175px;
-  height: 62px;
+  width: 160px;
+  height: 54px;
   border: 2px solid rgba(56, 189, 248, 0.55);
   border-radius: 50%;
   transform: rotate(-18deg);
@@ -130,57 +141,57 @@
 .retu-sub-center-emblem {
   position: relative;
   z-index: 2;
-  width: 74px;
-  height: 74px;
-  border-radius: 22px;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
   background: linear-gradient(145deg, #38bdf8, #1d4ed8);
   border: 2px solid #7dd3fc;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 36px;
-  box-shadow: 0 0 26px rgba(56, 189, 248, 0.75);
+  font-size: 32px;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.75);
 }
 
 .retu-sub-slide.gold-theme .retu-sub-center-emblem {
   background: linear-gradient(145deg, #fde047, #d97706);
   border-color: #fef08a;
-  box-shadow: 0 0 26px rgba(250, 204, 21, 0.7);
+  box-shadow: 0 0 24px rgba(250, 204, 21, 0.7);
 }
 
 .retu-sub-slide.boost-theme .retu-sub-center-emblem {
   background: linear-gradient(145deg, #c084fc, #7e22ce);
   border-color: #e9d5ff;
-  box-shadow: 0 0 26px rgba(192, 132, 252, 0.7);
+  box-shadow: 0 0 24px rgba(192, 132, 252, 0.7);
 }
 
 .retu-sub-orbit-left {
   position: absolute;
-  left: 16%;
-  top: 14px;
-  font-size: 28px;
+  left: 17%;
+  top: 10px;
+  font-size: 25px;
   z-index: 3;
 }
 
 .retu-sub-orbit-right-top {
   position: absolute;
-  right: 17%;
-  top: 12px;
-  font-size: 25px;
+  right: 18%;
+  top: 8px;
+  font-size: 23px;
   z-index: 3;
 }
 
 .retu-sub-orbit-right-bot {
   position: absolute;
-  right: 19%;
-  bottom: 10px;
-  font-size: 22px;
+  right: 20%;
+  bottom: 6px;
+  font-size: 20px;
   z-index: 3;
 }
 
 /* Bold price + "Or 3,600 GYD / Every 6 Months" */
 .retu-sub-price {
-  font-size: 32px;
+  font-size: 29px;
   font-weight: 900;
   color: #38bdf8;
   line-height: 1.1;
@@ -188,7 +199,7 @@
 
 .retu-sub-price span {
   color: #e2e8f0;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -201,9 +212,9 @@
 }
 
 .retu-sub-or-six {
-  margin-top: 5px;
-  margin-bottom: 14px;
-  font-size: 13.5px;
+  margin-top: 4px;
+  margin-bottom: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: #cbd5e1;
 }
@@ -219,49 +230,49 @@
 /* Glowing "Subscribe Now" pill button */
 .retu-sub-cta-btn {
   width: 92%;
-  margin: 0 auto 16px auto;
-  padding: 13px 18px;
+  margin: 0 auto;
+  padding: 12px 18px;
   border-radius: 999px;
   border: none;
   background: linear-gradient(90deg, #0284c7, #38bdf8);
   color: #ffffff;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 0 22px rgba(56, 189, 248, 0.65);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.6);
   transition: transform 0.13s ease;
 }
 
 .retu-sub-slide.gold-theme .retu-sub-cta-btn {
   background: linear-gradient(90deg, #eab308, #fde047);
   color: #070912;
-  box-shadow: 0 0 22px rgba(250, 204, 21, 0.6);
+  box-shadow: 0 0 20px rgba(250, 204, 21, 0.55);
 }
 
 .retu-sub-slide.boost-theme .retu-sub-cta-btn {
   background: linear-gradient(90deg, #9333ea, #c084fc);
   color: #ffffff;
-  box-shadow: 0 0 22px rgba(192, 132, 252, 0.6);
+  box-shadow: 0 0 20px rgba(192, 132, 252, 0.55);
 }
 
 .retu-sub-cta-btn:active {
   transform: scale(0.97);
 }
 
-/* Unified rounded dark container with vertical icon divider & horizontal row divider matching your mockup */
+/* Unified rounded dark container sitting directly below Subscribe Now */
 .retu-sub-features-box {
-  background: rgba(11, 15, 26, 0.92);
+  background: rgba(11, 15, 26, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 18px;
-  padding: 4px 14px;
+  border-radius: 16px;
+  padding: 2px 12px;
   text-align: left;
 }
 
 .retu-sub-feature-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 0;
+  gap: 10px;
+  padding: 10px 0;
 }
 
 .retu-sub-feature-row + .retu-sub-feature-row {
@@ -269,24 +280,24 @@
 }
 
 .retu-sub-feature-icon {
-  width: 34px;
-  font-size: 22px;
+  width: 30px;
+  font-size: 20px;
   text-align: center;
   flex-shrink: 0;
 }
 
 .retu-sub-feature-copy {
   border-left: 1px solid rgba(255, 255, 255, 0.18);
-  padding-left: 12px;
+  padding-left: 10px;
 }
 
 .retu-sub-feature-copy strong {
   display: block;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   color: #f8fafc;
-  margin-bottom: 3px;
-  line-height: 1.3;
+  margin-bottom: 2px;
+  line-height: 1.28;
 }
 
 .retu-sub-feature-copy strong em {
@@ -300,13 +311,13 @@
 
 .retu-sub-feature-copy p {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.38;
+  font-size: 11.5px;
+  line-height: 1.35;
   color: #cbd5e1;
 }
 
 .retu-sub-pay-notice {
-  margin-top: 10px;
+  margin-top: 8px;
   padding: 9px 12px;
   border-radius: 12px;
   background: rgba(29, 155, 240, 0.14);
