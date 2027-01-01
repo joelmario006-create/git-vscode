@@ -1,0 +1,179 @@
+/* retu-hub-menu.css — Glowing top-right "Hub" pill & dropdown panel */
+
+.retu-hub-anchor {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 999990;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Double-ring glowing neon-blue "Hub" pill matching your mockup */
+.retu-hub-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(6, 10, 20, 0.85);
+  border: 2px solid #2563eb;
+  box-shadow:
+    0 0 0 3px rgba(37, 99, 235, 0.25),
+    0 0 14px rgba(59, 130, 246, 0.7),
+    inset 0 0 8px rgba(59, 130, 246, 0.45);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  user-select: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.retu-hub-pill-btn:active {
+  transform: scale(0.95);
+}
+
+.retu-hub-caret {
+  font-size: 11px;
+  color: #e2e8f0;
+  display: none;
+  transition: transform 0.16s ease;
+}
+
+/* Show the white downward caret when dropdown is open (matching image 1) */
+.retu-hub-pill-btn.open .retu-hub-caret {
+  display: inline-block;
+}
+
+/* Dark dropdown card with top pointer triangle */
+.retu-hub-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 268px;
+  background: rgba(14, 17, 24, 0.96);
+  border: 1.5px solid rgba(59, 130, 246, 0.45);
+  border-radius: 18px;
+  padding: 6px 0;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.88),
+    0 0 18px rgba(37, 99, 235, 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: none;
+  animation: retuHubDropIn 0.16s ease-out;
+}
+
+.retu-hub-dropdown.open {
+  display: block;
+}
+
+/* Upward pointer triangle pointing into the "Hub" pill */
+.retu-hub-dropdown::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  right: 36px;
+  width: 12px;
+  height: 12px;
+  background: #0e1118;
+  border-left: 1.5px solid rgba(59, 130, 246, 0.45);
+  border-top: 1.5px solid rgba(59, 130, 246, 0.45);
+  transform: rotate(45deg);
+}
+
+@keyframes retuHubDropIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.retu-hub-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 16px;
+  background: transparent;
+  border: none;
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.retu-hub-row:active {
+  background: rgba(59, 130, 246, 0.16);
+}
+
+.retu-hub-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.retu-hub-label {
+  flex: 1;
+  line-height: 1.28;
+  color: #f1f5f9;
+}
+
+/* Drawn divider line separating Following from 😎 2 and separating coin rows */
+.retu-hub-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 2px 14px;
+}
+
+/* Dedicated 😎 2 row separated cleanly below Following */
+.retu-hub-mood-row {
+  display: flex;
+  align-items: center;
+  padding: 9px 16px 9px 53px;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.retu-hub-mood-row:active {
+  background: rgba(59, 130, 246, 0.16);
+}
+
+.retu-hub-mood-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.retu-hub-mood-count {
+  position: relative;
+  top: -6px;
+  margin-left: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+/* Gold coin stack SVG icon on the right */
+.retu-hub-coins {
+  width: 26px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
