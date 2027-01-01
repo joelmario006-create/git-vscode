@@ -1,0 +1,31 @@
+/* retu-verified-badge.css — Standalone glowing scalloped Verified Badge */
+
+.retu-sub-slide[data-slide-index="2"] .retu-sub-center-emblem {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  width: 78px !important;
+  height: 78px !important;
+  padding: 0 !important;
+}
+
+.retu-verified-seal-hero {
+  width: 72px;
+  height: 72px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.95));
+  animation: retuBadgePulse 2.4s ease-in-out infinite;
+}
+
+@keyframes retuBadgePulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.85));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 20px rgba(125, 211, 252, 1));
+    transform: scale(1.04);
+  }
+}
