@@ -1,4 +1,4 @@
-/* retu-hub-subscriptions.js — Sideways-scroll Subscription carousel with 1/4 counter & 6-month pricing */
+/* retu-hub-subscriptions.js — Sideways-scroll Subscription carousel (opens reliably on any "Hub" menu tap) */
 (function () {
   const SLIDES = [
     {
@@ -167,8 +167,6 @@
 
     const track = document.getElementById('retuSubTrack');
     const counter = document.getElementById('retuSubCounter');
-
-    // Start at slide 0 (1/4) so user scrolls right through 2/4, 3/4, 4/4
     track.scrollLeft = 0;
 
     track.addEventListener('scroll', () => {
@@ -199,10 +197,25 @@
     });
   }
 
+  // 1. Direct capture-phase click listener (catches the tap BEFORE the dropdown closes)
+  document.addEventListener(
+    'click',
+    (e) => {
+      const hubItem = e.target.closest('[data-hub-action="hub"]');
+      if (hubItem) {
+        setTimeout(openSubscriptionsModal, 10);
+      }
+    },
+    true
+  );
+
+  // 2. Also listen for custom event from retu-hub-menu.js
   window.addEventListener('retu:hubAction', (e) => {
     const detail = e.detail || {};
     if (detail.action === 'hub') {
       openSubscriptionsModal();
     }
   });
+
+  window.openRetuSubscriptions = openSubscriptionsModal;
 })();
