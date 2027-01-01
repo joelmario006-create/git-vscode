@@ -1,0 +1,156 @@
+/* retu-boost-picker.css — Standalone 24h (900 GYD) vs 48h (1,500 GYD) selector popup */
+
+.retu-boost-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000020;
+  background: rgba(4, 6, 12, 0.84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  animation: retuBoostFade 0.16s ease-out;
+}
+
+@keyframes retuBoostFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.retu-boost-modal-card {
+  width: 100%;
+  max-width: 340px;
+  background: radial-gradient(circle at top, rgba(168, 85, 247, 0.24), #0c0f1a 68%);
+  border: 1.5px solid rgba(192, 132, 252, 0.45);
+  border-radius: 22px;
+  padding: 18px 16px 20px 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.92), 0 0 22px rgba(168, 85, 247, 0.25);
+  text-align: center;
+  animation: retuBoostPop 0.18s ease-out;
+}
+
+@keyframes retuBoostPop {
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.retu-boost-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.retu-boost-modal-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.retu-boost-modal-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Two selectable duration cards (24h highlighted by default) */
+.retu-boost-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.retu-boost-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 15px;
+  border-radius: 15px;
+  background: rgba(14, 18, 30, 0.92);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.retu-boost-opt.selected {
+  background: rgba(168, 85, 247, 0.22);
+  border-color: #c084fc;
+  box-shadow: 0 0 16px rgba(192, 132, 252, 0.42);
+  color: #ffffff;
+}
+
+.retu-boost-opt-left {
+  text-align: left;
+}
+
+.retu-boost-opt-duration {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 800;
+}
+
+.retu-boost-opt-sub {
+  display: block;
+  font-size: 11.5px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.retu-boost-opt.selected .retu-boost-opt-sub {
+  color: #e9d5ff;
+}
+
+.retu-boost-opt-price {
+  font-size: 16px;
+  font-weight: 900;
+  color: #c084fc;
+}
+
+.retu-boost-opt.selected .retu-boost-opt-price {
+  color: #ffffff;
+}
+
+/* Glowing "Buy" button directly below the 2 options */
+.retu-boost-buy-btn {
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(90deg, #9333ea, #c084fc);
+  color: #ffffff;
+  font-size: 16.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 0 20px rgba(192, 132, 252, 0.55);
+  transition: transform 0.13s ease;
+}
+
+.retu-boost-buy-btn:active {
+  transform: scale(0.97);
+}
+
+.retu-boost-status-msg {
+  margin-top: 11px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: rgba(168, 85, 247, 0.15);
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  color: #f3e8ff;
+  font-size: 11.5px;
+  line-height: 1.4;
+  text-align: left;
+}
